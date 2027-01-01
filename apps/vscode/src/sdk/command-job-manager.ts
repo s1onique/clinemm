@@ -60,6 +60,7 @@ import {
 	resolveWorkspaceToolchain,
 	selectWorkspaceToolchainWorkspace,
 	type WorkspaceToolchainAuthorityContext,
+	type WorkspaceToolchainExecutionPolicy,
 	type WorkspaceToolchainUnavailable,
 } from "./workspace-toolchain-resolution"
 
@@ -2657,6 +2658,32 @@ export class CommandJobManager {
 			// FIRST root's declaration or authority.
 			selectWorkspaceToolchainWorkspace(this.experimentalSandboxWorkspaceRoots, spawnCwd),
 			this.workspaceToolchainAuthority,
+			// R01 — THE REAL EXECUTION-POLICY FACTS of THIS launch: the
+			// containment actually in force, how the admitted env merges with the
+			// parent, whether the host asserted containment is mandatory, and the
+			// permission grant actually handed to the sandbox backend. Two
+			// launches with identical env bytes but different permission or
+			// containment are NOT equivalent and never share cached readiness.
+			{
+				...(sandboxMode !== undefined ? { sandboxMode } : {}),
+				...(preparedEnvSemantics !== undefined ? { envSemantics: preparedEnvSemantics } : {}),
+				mandatoryContainment: context?.mandatorySeatbeltExecution === true,
+				...(capabilityHandedToPrepare !== undefined
+					? {
+							capability: {
+								readonlyRoots: capabilityHandedToPrepare.readonlyRoots,
+								writableRoots: capabilityHandedToPrepare.writableRoots,
+								...(capabilityHandedToPrepare.denyReadSubpaths !== undefined
+									? { denyReadSubpaths: capabilityHandedToPrepare.denyReadSubpaths }
+									: {}),
+								...(capabilityHandedToPrepare.createOnlyRoots !== undefined
+									? { createOnlyRoots: capabilityHandedToPrepare.createOnlyRoots }
+									: {}),
+								network: capabilityHandedToPrepare.network,
+							},
+						}
+					: {}),
+			},
 		)
 		// F04 — the facade ownership this launch acquired, released exactly once
 		// at its terminal ownership boundary (spawn failure, terminal exit,
@@ -5151,12 +5178,16 @@ async function applyWorkspaceToolchainToSpawnEnv(
 	spawnEnv: Record<string, string>,
 	workspaceRoot: string | undefined,
 	authority: WorkspaceToolchainAuthorityContext | undefined,
+	executionPolicy: WorkspaceToolchainExecutionPolicy | undefined,
 ): Promise<WorkspaceToolchainReceivingOutcome> {
 	// F03 — the version probe runs in this launch's ADMITTED effective
 	// environment (the sandbox's sanitized allowlist when it prepared one,
 	// otherwise the receiver's own env), never the extension-host environment.
+	// R01 — the REAL execution-policy facts travel with it, so readiness
+	// admitted for one containment/permission grant is never consumed by another.
 	const resolution = await resolveWorkspaceToolchain(workspaceRoot, {
 		...(authority !== undefined ? { authority } : {}),
+		...(executionPolicy !== undefined ? { executionPolicy } : {}),
 		executionEnvironment: spawnEnv,
 	})
 	if (resolution.kind === "not_configured") {
@@ -5178,9 +5209,27 @@ async function applyWorkspaceToolchainToSpawnEnv(
 	// F04 — the launch OWNS this exact validated immutable facade until its
 	// terminal ownership boundary. A generation refresh RETIRES the facade but
 	// cannot remove it while this launch still depends on it.
+	//
+	// R03 — A CONFIGURED LAUNCH CANNOT PROCEED WITHOUT A VALID EXACT LEASE. An
+	// already-retired, disposed, superseded or unowned facade refuses
+	// acquisition (acquisition never resurrects ownership), and the receiver
+	// then REFUSES the launch rather than projecting a stale facade or falling
+	// back to an ambient executable.
 	const lease = acquireWorkspaceToolchainFacadeLease(resolution)
+	if (lease === undefined) {
+		Logger.warn("[CommandJobManager] workspace toolchain facade lease unavailable: " + "facade_retired_or_unowned")
+		return {
+			kind: "refused",
+			failure: {
+				kind: "unavailable",
+				code: "STALE",
+				reason: "toolchain_facade_lease_unavailable",
+				reopen: "refresh the workspace runtime to authorize a current toolchain generation",
+			},
+		}
+	}
 	const inheritedPath = spawnEnv.PATH ?? process.env.PATH
 	const composed = composeWorkspaceToolchainPath(resolution.pathProjection, inheritedPath)
 	const env = composed === inheritedPath ? spawnEnv : { ...spawnEnv, PATH: composed }
-	return { kind: "applied", env, ...(lease !== undefined ? { releaseFacade: lease.release } : {}) }
+	return { kind: "applied", env, releaseFacade: lease.release }
 }

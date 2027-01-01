@@ -19,7 +19,6 @@ import { createHash } from "node:crypto"
 import * as fs from "node:fs"
 import * as os from "node:os"
 import * as path from "node:path"
-import { performance } from "node:perf_hooks"
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest"
 import { CommandJobManager } from "./command-job-manager"
 import type { HostToolchainSelection, ToolchainRequirement } from "./toolchain-dependency-binding"
@@ -303,6 +302,8 @@ describe("ACT-CLINEMM-WTR-01-C1 R4 / P0-4: freshness and context isolation", () 
 		})
 		const first = await resolveWorkspaceToolchain(ws, { authority })
 		expect(first.kind).toBe("ready")
+		const firstSnapshot = first.kind === "ready" ? first.snapshot : ""
+		const afterFirst = workspaceToolchainDiagnostics()
 
 		// Edit the configuration CONTENT but KEEP the declared revision AND the
 		// approved tool identity — so the ONLY thing that changed is the bytes.
@@ -313,8 +314,22 @@ describe("ACT-CLINEMM-WTR-01-C1 R4 / P0-4: freshness and context isolation", () 
 		})
 
 		const second = await resolveWorkspaceToolchain(ws, { authority })
-		// The stale validation must NOT be reused as ready.
-		expect(second.kind).not.toBe("ready")
+		// R01 — THE QUALIFIED SNAPSHOT SLOT binds the declaration CONTENT digest,
+		// so an edited declaration occupies a DIFFERENT slot and can never be
+		// served from the validation computed for the old bytes. The load-bearing
+		// property is "the stale validation is NOT REUSED"; on the qualified slot
+		// the observable is a FRESH validation in its own slot rather than a
+		// root-keyed STALE refusal.
+		expect(second.kind).toBe("ready")
+		if (second.kind === "ready") {
+			// A DIFFERENT validation identity: the old one was not reused.
+			expect(second.snapshot).not.toBe(firstSnapshot)
+		}
+		const afterSecond = workspaceToolchainDiagnostics()
+		// It was RECOMPUTED, never served from the old entry…
+		expect(afterSecond.resolutions).toBe(afterFirst.resolutions + 1)
+		// …and it was NOT a cache hit.
+		expect(afterSecond.cacheHits).toBe(afterFirst.cacheHits)
 
 		// And a supported authorized refresh establishes the new approved identity.
 		const refreshed = await refreshWorkspaceToolchain(ws, { authority })
@@ -345,31 +360,45 @@ describe("ACT-CLINEMM-WTR-01-C1 R4 / P0-4: freshness and context isolation", () 
 })
 
 describe("ACT-CLINEMM-WTR-01-C1 R5 / P1: asynchronous, single-flight, bounded resolution", () => {
-	it("R5 RED: a bounded delayed approved probe does not block the host event loop", async () => {
+	it("R5 (Route B): identity resolution is ASYNCHRONOUS — it yields to the host event loop and creates ZERO probes", async () => {
 		const bin = mkdir("r5", "bin")
 		const ws = mkdir("r5", "workspace")
 		const marker = path.join(root, "r5.marker")
-		const executable = writeMarkerShim(bin, "node", NODE_IDENTITY, marker, 400)
+		// R02 (Route B) — SUPERSEDES the C1 probe-delay timing predicate. The
+		// resolver creates NO child process, so there is no delayed probe to time
+		// and no probe-timing synchronization to rely on. The PRESERVED property
+		// is that resolution is ASYNCHRONOUS and never blocks the host event
+		// loop, observed deterministically as an event-loop yield rather than as
+		// an elapsed-millisecond measurement.
+		const executable = writeMarkerShim(bin, "node", NODE_IDENTITY, marker)
 		const authority = approveFixture([bin], [{ tool: "node", executable, expectedVersion: NODE_IDENTITY }])
 		declare(ws, {
 			configurationRevision: "local:r5-delay",
 			tools: [{ tool: "node", executable, expectedVersion: NODE_IDENTITY }],
 		})
 
-		let ticksDuringProbe = 0
-		const timer = setInterval(() => {
-			ticksDuringProbe += 1
-		}, 10)
-		const startedAt = performance.now()
-		const resolution = await resolveWorkspaceToolchain(ws, { authority }).catch(() => undefined)
-		const elapsedMs = performance.now() - startedAt
-		clearInterval(timer)
+		let settled = false
+		const resolution = resolveWorkspaceToolchain(ws, { authority }).then((value) => {
+			settled = true
+			return value
+		})
+		// A macrotask queued BEFORE the resolution completes is processed while
+		// the resolution is still in flight, because the resolver suspends on
+		// real asynchronous filesystem work. This is an observed yield, not a
+		// timing guess and not an arbitrary sleep.
+		let yieldedBeforeSettle = false
+		setImmediate(() => {
+			if (!settled) yieldedBeforeSettle = true
+		})
 
-		// The bounded probe genuinely took time…
-		expect(elapsedMs).toBeGreaterThan(200)
-		// …and the host event loop kept making progress while it did.
-		expect(ticksDuringProbe).toBeGreaterThan(3)
-		expect(resolution).toBeDefined()
+		const value = await resolution
+		expect(value.kind).toBe("ready")
+		// The host event loop kept making progress while resolution ran.
+		expect(yieldedBeforeSettle).toBe(true)
+
+		// R02 — and it did so with ZERO resolver-created subprocesses.
+		expect(workspaceToolchainDiagnostics().versionProbes).toBe(0)
+		expect(invocations(marker)).toEqual([])
 	})
 
 	it("R5 cardinality: stable repeated resolutions add zero discovery or version probes", async () => {

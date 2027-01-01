@@ -119,7 +119,7 @@ function readyDeclaration(): unknown {
 }
 
 describe("ACT-CLINEMM-WTR-01 Q04: multiple invocations reuse ONE resolution per valid context", () => {
-	it("twenty repeated resolutions of the same context compute exactly one resolution and one version probe", async () => {
+	it("twenty repeated resolutions of the same context compute exactly one resolution and ZERO version probes", async () => {
 		declare(workspaceA, readyDeclaration())
 		resetWorkspaceToolchainSnapshots()
 		resetWorkspaceToolchainDiagnostics()
@@ -128,7 +128,10 @@ describe("ACT-CLINEMM-WTR-01 Q04: multiple invocations reuse ONE resolution per 
 		expect(first.kind).toBe("ready")
 		const afterFirst = workspaceToolchainDiagnostics()
 		expect(afterFirst.resolutions).toBe(1)
-		expect(afterFirst.versionProbes).toBe(1)
+		// R02 (Route B) — the trusted version/content binding REPLACED the runtime
+		// probe, so a cold identity resolution spawns NOTHING. The incumbent
+		// cardinality predicate is conserved; its expected probe count is zero.
+		expect(afterFirst.versionProbes).toBe(0)
 
 		for (let i = 0; i < 20; i += 1) {
 			const again = await resolveWorkspaceToolchain(workspaceA, { authority: readyAuthority })
@@ -139,9 +142,9 @@ describe("ACT-CLINEMM-WTR-01 Q04: multiple invocations reuse ONE resolution per 
 		}
 
 		const afterWarm = workspaceToolchainDiagnostics()
-		// ZERO repeated discovery and ZERO repeated version probes on the warm path.
+		// ZERO repeated discovery and ZERO version probes on the warm path either.
 		expect(afterWarm.resolutions).toBe(1)
-		expect(afterWarm.versionProbes).toBe(1)
+		expect(afterWarm.versionProbes).toBe(0)
 		expect(afterWarm.cacheHits).toBe(20)
 	})
 })
@@ -167,8 +170,13 @@ describe("ACT-CLINEMM-WTR-01 Q05: two contexts do not leak, invalidation is type
 		expect(a.workspaceRoot).not.toBe(b.workspaceRoot)
 		expect(a.snapshot).not.toBe(b.snapshot)
 		expect(a.pathProjection).not.toEqual(b.pathProjection)
-		expect(a.tools[0].observedVersion).toBe(NODE_IDENTITY)
-		expect(b.tools[0].observedVersion).toBe("v22.11.0")
+		// R02 — the field is the TRUSTED version binding, explicitly discriminated
+		// as an operator assertion rather than an observed `--version` result.
+		expect(a.tools[0].trustedVersion).toBe(NODE_IDENTITY)
+		expect(a.tools[0].versionProvenance).toBe("trusted_operator_binding")
+		expect(b.tools[0].trustedVersion).toBe("v22.11.0")
+		// The retired evidence label must not reappear on the result.
+		expect("observedVersion" in a.tools[0]).toBe(false)
 	})
 
 	it("a workspace with no declaration is not configured, and never borrows another workspace's selection", async () => {

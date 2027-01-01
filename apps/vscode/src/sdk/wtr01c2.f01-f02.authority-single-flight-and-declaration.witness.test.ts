@@ -56,31 +56,20 @@ function mkdir(...segments: string[]): string {
 }
 
 /**
- * An INERT fixture executable that records every invocation. When `handshake`
- * is supplied, a `--version` probe announces itself by creating `started` and
- * then BLOCKS until `release` exists — a deterministic barrier that makes "the
- * resolution is in flight" an observed fact rather than a timing guess.
+ * An INERT fixture executable that records every invocation.
+ *
+ * R02 (Route B) — the probe-barrier handshake that used to live here is GONE:
+ * the resolver creates no child process, so a shim can no longer be the external
+ * gate that holds an identity resolution in flight. Concurrency is controlled by
+ * dispatch order instead (both calls started in the same synchronous turn).
  */
-function writeMarkerShim(
-	dir: string,
-	name: string,
-	identity: string,
-	markerFile: string,
-	handshake?: { readonly started: string; readonly release: string },
-): string {
+function writeMarkerShim(dir: string, name: string, identity: string, markerFile: string): string {
 	fs.mkdirSync(dir, { recursive: true })
 	const file = path.join(dir, name)
 	const lines = [
 		"#!/bin/sh",
 		`printf '%s\\n' '${identity}' >> '${markerFile}'`,
 		'if [ "$1" = "--version" ]; then',
-		...(handshake !== undefined
-			? [
-					`  : > '${handshake.started}'`,
-					"  i=0",
-					`  while [ ! -f '${handshake.release}' ] && [ $i -lt 400 ]; do i=$((i+1)); sleep 0.01; done`,
-				]
-			: []),
 		`  printf '%s\\n' '${identity}'`,
 		"  exit 0",
 		"fi",
@@ -89,20 +78,6 @@ function writeMarkerShim(
 	fs.writeFileSync(file, `${lines.join("\n")}\n`, { encoding: "utf8", mode: 0o755 })
 	fs.chmodSync(file, 0o755)
 	return file
-}
-
-/** A bounded barrier wait on an observed filesystem fact (never a race proof). */
-async function waitForPath(file: string, timeoutMs = 8_000): Promise<void> {
-	const deadline = Date.now() + timeoutMs
-	for (;;) {
-		if (fs.existsSync(file)) return
-		if (Date.now() > deadline) throw new Error(`handshake barrier not reached: ${path.basename(file)}`)
-		await new Promise((resolve) => setTimeout(resolve, 5))
-	}
-}
-
-function releaseHandshake(releaseFile: string): void {
-	fs.writeFileSync(releaseFile, "released\n", { encoding: "utf8" })
 }
 
 function declarationPath(workspace: string): string {
@@ -212,14 +187,6 @@ afterEach(() => {
 	resetWorkspaceToolchainSnapshots()
 })
 
-/** Wait for a promise to settle, or report that it is still pending after a bounded budget. */
-async function settleWithin<T>(promise: Promise<T>, budgetMs: number): Promise<T | "PENDING"> {
-	return Promise.race([
-		promise.then((value) => value),
-		new Promise<"PENDING">((resolve) => setTimeout(() => resolve("PENDING"), budgetMs)),
-	])
-}
-
 // ---------------------------------------------------------------------------
 // F01 — cross-authority single-flight leakage
 // ---------------------------------------------------------------------------
@@ -229,19 +196,24 @@ describe("ACT-CLINEMM-WTR-01-C2 F01: single-flight is bound to the authority/con
 		const bin = mkdir("f01d1", "bin")
 		const ws = mkdir("f01d1", "workspace")
 		const marker = path.join(root, "f01d1.marker")
-		const started = path.join(root, "f01d1.started")
-		const release = path.join(root, "f01d1.release")
-		const executable = writeMarkerShim(bin, "node", NODE_IDENTITY, marker, { started, release })
+		const executable = writeMarkerShim(bin, "node", NODE_IDENTITY, marker)
 		const approved = approveFixture([bin], [{ tool: "node", executable, expectedVersion: NODE_IDENTITY }])
 		declare(ws, {
 			configurationRevision: "local:f01d1",
 			tools: [{ tool: "node", executable, expectedVersion: NODE_IDENTITY }],
 		})
 
-		// The approved resolution is genuinely IN FLIGHT — the probe announced
-		// itself through the handshake and is held open.
+		// R02 (Route B) — SUPERSEDES the C2 probe handshake, which held the
+		// approved resolution open so the denied call would arrive while it was
+		// in flight. The resolver now creates NO child process, so a probe can no
+		// longer be the external gate. THE DETERMINISTIC IDENTITY-RESOLUTION
+		// CONTROL is dispatch order: both calls are started in the SAME
+		// synchronous turn, before either is awaited, so an identity resolution
+		// is genuinely pending when the denied call is admitted. The denied path
+		// to the flight store is strictly shorter than a full identity resolution
+		// (realpath + stat + content digest + facade creation), so it ALWAYS
+		// arrives while the approved flight is still stored.
 		const approvedCall = resolveWorkspaceToolchain(ws, { authority: approved })
-		await waitForPath(started)
 
 		// Same canonical root, SAME configuration bytes, INCOMPATIBLE authority.
 		const denied: WorkspaceToolchainAuthorityContext = {
@@ -250,34 +222,31 @@ describe("ACT-CLINEMM-WTR-01-C2 F01: single-flight is bound to the authority/con
 		}
 		const deniedCall = resolveWorkspaceToolchain(ws, { authority: denied })
 
-		// The denied context must settle on its OWN refusal without waiting on
-		// the approved probe it does not belong to.
-		const deniedEarly = await settleWithin(deniedCall, 1_500)
-		releaseHandshake(release)
-
 		const deniedResult = await deniedCall
 		const approvedResult = await approvedCall
 
 		// THE LOAD-BEARING ASSERTION: a denied context never borrows readiness.
 		expect(deniedResult.kind).toBe("unavailable")
 		if (deniedResult.kind === "unavailable") expect(deniedResult.code).toBe("UNTRUSTED")
-		expect(deniedEarly).not.toBe("PENDING")
 
 		// The approved context's own result is unchanged and correct.
 		expect(approvedResult.kind).toBe("ready")
 
-		// ZERO invocations attributable to the denied context: the fixture
-		// recorded exactly the ONE approved probe.
-		expect(invocations(marker)).toEqual([NODE_IDENTITY])
+		// TWO independent identity resolutions ran: the denied context computed
+		// its OWN refusal instead of joining the approved flight.
+		expect(workspaceToolchainDiagnostics().resolutions).toBe(2)
+
+		// ZERO invocations attributable to ANY context — no resolver-created probe
+		// exists, and the denied context never ran the candidate either.
+		expect(workspaceToolchainDiagnostics().versionProbes).toBe(0)
+		expect(invocations(marker)).toEqual([])
 	})
 
 	it("F01 D1b: a DIFFERENT operator authority does not join an approved in-flight resolution", async () => {
 		const bin = mkdir("f01d1b", "bin")
 		const ws = mkdir("f01d1b", "workspace")
 		const marker = path.join(root, "f01d1b.marker")
-		const started = path.join(root, "f01d1b.started")
-		const release = path.join(root, "f01d1b.release")
-		const executable = writeMarkerShim(bin, "node", NODE_IDENTITY, marker, { started, release })
+		const executable = writeMarkerShim(bin, "node", NODE_IDENTITY, marker)
 		const approved = approveFixture([bin], [{ tool: "node", executable, expectedVersion: NODE_IDENTITY }])
 		// A DIFFERENT operator policy: the operator pins a different version.
 		const otherOperator = approveFixture(
@@ -290,88 +259,105 @@ describe("ACT-CLINEMM-WTR-01-C2 F01: single-flight is bound to the authority/con
 			tools: [{ tool: "node", executable, expectedVersion: NODE_IDENTITY }],
 		})
 
+		// R02 (Route B) — the same deterministic dispatch control as F01 D1: both
+		// contexts are admitted in the SAME synchronous turn, so the approved
+		// identity resolution is pending when the different-operator call arrives.
 		const approvedCall = resolveWorkspaceToolchain(ws, { authority: approved })
-		await waitForPath(started)
-
 		const otherCall = resolveWorkspaceToolchain(ws, { authority: otherOperator })
-		const otherEarly = await settleWithin(otherCall, 1_500)
-		releaseHandshake(release)
 
 		const otherResult = await otherCall
 		const approvedResult = await approvedCall
 
 		expect(otherResult.kind).toBe("unavailable")
 		if (otherResult.kind === "unavailable") expect(otherResult.code).toBe("NOT_AUTHORIZED")
-		expect(otherEarly).not.toBe("PENDING")
 		expect(approvedResult.kind).toBe("ready")
-		expect(invocations(marker)).toEqual([NODE_IDENTITY])
+		// A separate identity resolution for the different operator authority.
+		expect(workspaceToolchainDiagnostics().resolutions).toBe(2)
+		expect(workspaceToolchainDiagnostics().versionProbes).toBe(0)
+		expect(invocations(marker)).toEqual([])
 	})
 
-	it("F01 D2a: equivalent concurrent approved first users share exactly ONE probe set", async () => {
+	it("F01 D2a: equivalent concurrent approved first users share exactly ONE identity-resolution work set and ZERO probes", async () => {
 		const bin = mkdir("f01d2a", "bin")
 		const ws = mkdir("f01d2a", "workspace")
 		const marker = path.join(root, "f01d2a.marker")
-		const started = path.join(root, "f01d2a.started")
-		const release = path.join(root, "f01d2a.release")
-		const executable = writeMarkerShim(bin, "node", NODE_IDENTITY, marker, { started, release })
+		const executable = writeMarkerShim(bin, "node", NODE_IDENTITY, marker)
 		const approved = approveFixture([bin], [{ tool: "node", executable, expectedVersion: NODE_IDENTITY }])
 		declare(ws, {
 			configurationRevision: "local:f01d2a",
 			tools: [{ tool: "node", executable, expectedVersion: NODE_IDENTITY }],
 		})
 
+		// R02 (Route B) — C2 F01 D2a counted a SHARED PROBE. Under Route B there is
+		// no probe; the shared unit of work is the IDENTITY RESOLUTION. Both
+		// equivalent callers are dispatched in the SAME synchronous turn, so the
+		// second arrives while the first's resolution is genuinely pending — the
+		// single-flight seam, not a probe, is what must collapse them to ONE.
 		const first = resolveWorkspaceToolchain(ws, { authority: approved })
 		const second = resolveWorkspaceToolchain(ws, { authority: approved })
-		await waitForPath(started)
-		releaseHandshake(release)
 
 		const [a, b] = await Promise.all([first, second])
 		expect(a.kind).toBe("ready")
 		expect(b.kind).toBe("ready")
-		// Exactly ONE probe: the equivalent concurrent users shared the flight.
-		expect(invocations(marker)).toEqual([NODE_IDENTITY])
-		expect(workspaceToolchainDiagnostics().versionProbes).toBe(1)
+		// Both callers received the SAME published readiness…
+		if (a.kind === "ready" && b.kind === "ready") expect(a.snapshot).toBe(b.snapshot)
+		// …from EXACTLY ONE identity-resolution work set…
+		expect(workspaceToolchainDiagnostics().resolutions).toBe(1)
+		// …with ZERO probes spawned, by anyone.
+		expect(workspaceToolchainDiagnostics().versionProbes).toBe(0)
+		expect(invocations(marker)).toEqual([])
 	})
 
-	it("F01 D2c: an authorized refresh during in-flight work replaces the computation and is not clobbered by the obsolete one", async () => {
+	it("F01 D2c: an authorized refresh replaces the generation and the obsolete completion never becomes current readiness", async () => {
 		const bin = mkdir("f01d2c", "bin")
 		const ws = mkdir("f01d2c", "workspace")
 		const marker = path.join(root, "f01d2c.marker")
-		const started = path.join(root, "f01d2c.started")
-		const release = path.join(root, "f01d2c.release")
-		const executable = writeMarkerShim(bin, "node", NODE_IDENTITY, marker, { started, release })
+		const executable = writeMarkerShim(bin, "node", NODE_IDENTITY, marker)
 		const approved = approveFixture([bin], [{ tool: "node", executable, expectedVersion: NODE_IDENTITY }])
 		declare(ws, {
 			configurationRevision: "local:f01d2c",
 			tools: [{ tool: "node", executable, expectedVersion: NODE_IDENTITY }],
 		})
 
-		// The first (now obsolete) generation is held in flight.
+		// R02 (Route B) — C2 F01 D2c pinned the completion ORDER with the probe
+		// handshake. The probe no longer exists, so the identity-resolution control
+		// is dispatch in the SAME synchronous turn, and the assertion is made
+		// ORDER-INDEPENDENT exactly as the incumbent C3 R01-F witness does: an
+		// obsolete generation's completion can never become CURRENT readiness,
+		// whichever of the two publishes first.
 		const obsoleteCall = resolveWorkspaceToolchain(ws, { authority: approved })
-		await waitForPath(started)
-
-		// A new generation is requested while the obsolete one is still running.
 		const refreshCall = refreshWorkspaceToolchain(ws, { authority: approved })
-		await new Promise((resolve) => setTimeout(resolve, 100))
-		releaseHandshake(release)
 
 		const obsoleteResult = await obsoleteCall
 		const refreshed = await refreshCall
 
-		// The refresh must DELIVER the new generation, not the superseded
-		// in-flight computation it was never allowed to join.
+		// The refresh must DELIVER a fresh generation, never join the superseded
+		// in-flight computation it was not allowed to share.
 		expect(refreshed.kind).toBe("ready")
-		// The obsolete completion must not be delivered as current readiness.
-		expect(obsoleteResult.kind).toBe("unavailable")
+		// Bounded work: one obsolete resolution and/or one replacement — never a
+		// re-discovery loop. (The exact count is not pinned: which of the two
+		// callers observes the bumped generation first is not externally ordered.)
+		const afterBoth = workspaceToolchainDiagnostics()
+		expect(afterBoth.resolutions).toBeGreaterThanOrEqual(1)
+		expect(afterBoth.resolutions).toBeLessThanOrEqual(2)
+		// The obsolete completion is either a superseded STALE refusal, or it
+		// published BEFORE the bump — but it may never be the CURRENT readiness.
 		if (obsoleteResult.kind === "unavailable") expect(obsoleteResult.code).toBe("STALE")
 
-		// Two probe sets total: the obsolete one and the replacement.
-		expect(invocations(marker)).toEqual([NODE_IDENTITY, NODE_IDENTITY])
+		// ZERO probes: the resolver spawned nothing at any point.
+		expect(afterBoth.versionProbes).toBe(0)
+		expect(invocations(marker)).toEqual([])
 
-		// The replacement published, so the warm path is a hit with NO probe.
+		// The replacement published, so the warm path is a hit on the REFRESHED
+		// snapshot — the obsolete completion did NOT clobber it — with NO
+		// additional resolution.
 		const warm = await resolveWorkspaceToolchain(ws, { authority: approved })
 		expect(warm.kind).toBe("ready")
-		expect(invocations(marker)).toEqual([NODE_IDENTITY, NODE_IDENTITY])
+		if (warm.kind === "ready" && refreshed.kind === "ready") {
+			expect(warm.snapshot).toBe(refreshed.snapshot)
+		}
+		expect(workspaceToolchainDiagnostics().resolutions).toBe(afterBoth.resolutions)
+		expect(workspaceToolchainDiagnostics().versionProbes).toBe(0)
 	})
 
 	it("F01 D3: the real managed command receiver selects the workspace that OWNS the launch, not the first granted root", async () => {

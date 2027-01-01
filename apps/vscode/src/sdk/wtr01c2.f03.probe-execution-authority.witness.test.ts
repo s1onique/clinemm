@@ -29,9 +29,11 @@ import {
 	resolveWorkspaceToolchain,
 	WORKSPACE_TOOLCHAIN_CONFIGURATION_FILENAME,
 	type WorkspaceToolchainAuthorityContext,
+	workspaceToolchainDiagnostics,
 } from "./workspace-toolchain-resolution"
 
 const NODE_IDENTITY = "v26.0.0"
+const AMBIENT_IDENTITY = "AMBIENT-SUBSTITUTE"
 const SENTINEL_KEY = "CLINEMM_WTR01C2_SYNTHETIC_SENTINEL"
 const SENTINEL_VALUE = "SYNTHETIC-SENTINEL-NOT-A-REAL-SECRET"
 
@@ -100,12 +102,20 @@ function contentIdentity(file: string): string {
 
 function approveFixture(
 	admittedDirectories: readonly string[],
-	pins: readonly { readonly tool: string; readonly executable: string; readonly expectedVersion: string }[],
+	pins: readonly {
+		readonly tool: string
+		readonly executable: string
+		readonly expectedVersion: string
+		/** R02 — pin a DIFFERENT (incorrect/changed) content identity. */
+		readonly expectedIdentityOverride?: string
+		/** R02 — omit the version binding entirely (unpinned requirement). */
+		readonly omitVersion?: boolean
+	}[],
 ): WorkspaceToolchainAuthorityContext {
 	const required: ToolchainRequirement[] = pins.map((pin) => ({
 		tool: pin.tool,
-		expectedVersion: pin.expectedVersion,
-		expectedIdentity: contentIdentity(pin.executable),
+		...(pin.omitVersion === true ? {} : { expectedVersion: pin.expectedVersion }),
+		expectedIdentity: pin.expectedIdentityOverride ?? contentIdentity(pin.executable),
 	}))
 	const selection: HostToolchainSelection = {
 		configurationRevision: "cfg:wtr01c2-f03",
@@ -212,27 +222,51 @@ describe("ACT-CLINEMM-WTR-01-C2 F03: the version probe carries the admitted exec
 			configurationRevision: "local:f03d1",
 			tools: [{ tool: "node", executable, expectedVersion: NODE_IDENTITY }],
 		})
+		// An AMBIENT executable of the SAME NAME that would win if the launch fell
+		// back to the inherited ambient PATH the extension host hands a child.
+		const ambientMarker = path.join(root, "f03d1.ambient.marker")
+		writeProbeShim(ambientBin, "node", {
+			identity: AMBIENT_IDENTITY,
+			markerFile: ambientMarker,
+			observationFile: path.join(root, "f03d1.ambient.obs"),
+		})
 		// The ambient PATH is what the extension host would hand an inheriting child.
 		process.env.PATH = `${ambientBin}:/usr/bin:/bin:/usr/sbin:/sbin`
 
+		// R02 (Route B) — SUPERSEDES C2 F03 D1. C2 F03 D1 asserted the environment
+		// of a resolver-created PROBE child. Route B creates no probe subprocess at
+		// all, so the equivalent executable predicate is: the exact trusted
+		// version/content binding produces READY with correct provenance and ZERO
+		// resolver invocations, and the ordinary admitted managed command then
+		// reaches the EXACT mapped identity.
+		const resolution = await resolveWorkspaceToolchain(ws, { authority })
+		expect(resolution.kind).toBe("ready")
+		if (resolution.kind !== "ready") return
+
+		// PROVENANCE: a TRUSTED ASSERTION with an explicit discriminator — never an
+		// observed `--version` result.
+		expect(resolution.tools[0].trustedVersion).toBe(NODE_IDENTITY)
+		expect(resolution.tools[0].versionProvenance).toBe("trusted_operator_binding")
+		expect("observedVersion" in resolution.tools[0]).toBe(false)
+		// EXACT EXECUTABLE CORRESPONDENCE: the canonical approved bytes.
+		expect(resolution.tools[0].executable).toBe(fs.realpathSync(executable))
+		expect(resolution.tools[0].digest).toBe(contentIdentity(executable))
+
+		// ZERO resolver-created subprocesses for the cold identity resolution.
+		expect(workspaceToolchainDiagnostics().versionProbes).toBe(0)
+		expect(lines(marker)).toEqual([])
+		expect(lines(observation)).toEqual([])
+
 		const outcome = await runManagedCommand("node run", ws, authority)
 
-		// The approved control ran through the real managed receiver.
+		// The approved control ran through the real managed receiver…
 		expect(outcome.state).toBe("exited")
 		expect(outcome.stdout).toContain(`ran:${NODE_IDENTITY}`)
-
-		// The PROBE child's environment is observed, not assumed.
-		const probeObservation = observationFor(observation, "--version")
-		expect(probeObservation).toBeDefined()
-		// The synthetic sentinel from the extension host did NOT reach the probe.
-		expect(probeObservation).toContain("sentinel=<unset>")
-		expect(probeObservation).not.toContain(SENTINEL_VALUE)
-		// The operator's ambient PATH did NOT reach the probe either.
-		expect(probeObservation).not.toContain(ambientBin)
-		expect(probeObservation).toContain("path=/usr/bin:/bin")
-
-		// Exactly one probe, then exactly one launch.
-		expect(lines(marker).filter((role) => role === "--version")).toHaveLength(1)
+		// …reaching the EXACT mapped identity, never an ambient substitute.
+		expect(outcome.stdout).not.toContain(AMBIENT_IDENTITY)
+		// And the launch was an ordinary managed command, not a probe.
+		expect(lines(marker).filter((role) => role === "--version")).toHaveLength(0)
+		expect(workspaceToolchainDiagnostics().versionProbes).toBe(0)
 	})
 
 	it("F03 D2: a DENIED probe context performs ZERO invocations and projects nothing", async () => {
@@ -267,7 +301,7 @@ describe("ACT-CLINEMM-WTR-01-C2 F03: the version probe carries the admitted exec
 		expect(lines(observation)).toEqual([])
 	})
 
-	it("F03 D3: a NONZERO exit whose stdout is the exact expected version is a typed failure, never READY", async () => {
+	it("F03 D3 (Route B): a MISSING trusted version binding refuses READY even though the approved content identity matches — zero resolver invocations", async () => {
 		const bin = mkdir("f03d3", "bin")
 		const ws = mkdir("f03d3", "workspace")
 		const marker = path.join(root, "f03d3.marker")
@@ -276,9 +310,13 @@ describe("ACT-CLINEMM-WTR-01-C2 F03: the version probe carries the admitted exec
 			identity: NODE_IDENTITY,
 			markerFile: marker,
 			observationFile: observation,
-			terminal: { exitCode: 3 },
 		})
-		const authority = approveFixture([bin], [{ tool: "node", executable, expectedVersion: NODE_IDENTITY }])
+		// R02 — SUPERSEDES C2 F03 D3. C2 F03 D3 asserted the terminal status of a
+		// resolver-created probe whose stdout happened to contain the expected
+		// version. Under Route B no probe runs, so the equivalent predicate is:
+		// an INCOMPLETE trusted binding (content identity pinned, version binding
+		// ABSENT) cannot authorize READY — and the resolver still spawns NOTHING.
+		const authority = approveFixture([bin], [{ tool: "node", executable, expectedVersion: NODE_IDENTITY, omitVersion: true }])
 		declare(ws, {
 			configurationRevision: "local:f03d3",
 			tools: [{ tool: "node", executable, expectedVersion: NODE_IDENTITY }],
@@ -287,17 +325,24 @@ describe("ACT-CLINEMM-WTR-01-C2 F03: the version probe carries the admitted exec
 		const resolution = await resolveWorkspaceToolchain(ws, { authority })
 		expect(resolution.kind).toBe("unavailable")
 		if (resolution.kind === "unavailable") {
-			expect(resolution.code).toBe("PROBE_FAILED")
-			// The ACTUAL terminal status is reported, not the stdout text.
-			expect(resolution.reason).toContain("probe_exit_status:3")
+			// The operator authority refuses a requirement it cannot bind; it is
+			// never silently treated as an unpinned name-only lookup.
+			expect(resolution.code).toBe("NOT_AUTHORIZED")
+			expect(resolution.reason).toContain("tool_not_authorized:node")
 		}
+
+		// The inert candidate was NEVER executed: no probe, no version print.
+		expect(workspaceToolchainDiagnostics().versionProbes).toBe(0)
+		expect(lines(marker)).toEqual([])
+		expect(lines(observation)).toEqual([])
 
 		// And the real managed launch refuses rather than running the candidate.
 		const outcome = await runManagedCommand("node run", ws, authority)
 		expect(outcome.state).toBe("spawn_failed")
+		expect(lines(marker)).toEqual([])
 	})
 
-	it("F03 D4: a MAX-BUFFER termination whose stdout starts with the exact expected version is a typed failure, never READY", async () => {
+	it("F03 D4 (Route B): a CHANGED approved content identity refuses READY even though the candidate can still print the exact expected version — zero resolver invocations", async () => {
 		const bin = mkdir("f03d4", "bin")
 		const ws = mkdir("f03d4", "workspace")
 		const marker = path.join(root, "f03d4.marker")
@@ -306,9 +351,27 @@ describe("ACT-CLINEMM-WTR-01-C2 F03: the version probe carries the admitted exec
 			identity: NODE_IDENTITY,
 			markerFile: marker,
 			observationFile: observation,
-			terminal: { exitCode: 0, floodBytes: 200_000 },
 		})
-		const authority = approveFixture([bin], [{ tool: "node", executable, expectedVersion: NODE_IDENTITY }])
+		// R02 — SUPERSEDES C2 F03 D4. C2 F03 D4 asserted a resolver-created probe's
+		// max-buffer termination. Under Route B no probe runs, so the equivalent
+		// predicate is: the executable's CURRENT bytes must equal the operator's
+		// pinned CONTENT identity. The operator approved a DIFFERENT identity, and
+		// the inert candidate is still perfectly capable of printing the expected
+		// version — that self-report is not provenance and never authorizes READY.
+		const approvedDigest = contentIdentity(executable)
+		const authority = approveFixture(
+			[bin],
+			[
+				{
+					tool: "node",
+					executable,
+					expectedVersion: NODE_IDENTITY,
+					// A DIFFERENT pinned content identity: the approved bytes are not
+					// the bytes on disk.
+					expectedIdentityOverride: "0".repeat(64),
+				},
+			],
+		)
 		declare(ws, {
 			configurationRevision: "local:f03d4",
 			tools: [{ tool: "node", executable, expectedVersion: NODE_IDENTITY }],
@@ -316,10 +379,27 @@ describe("ACT-CLINEMM-WTR-01-C2 F03: the version probe carries the admitted exec
 
 		const resolution = await resolveWorkspaceToolchain(ws, { authority })
 		expect(resolution.kind).toBe("unavailable")
-		if (resolution.kind === "unavailable") expect(resolution.code).toBe("PROBE_FAILED")
+		if (resolution.kind === "unavailable") {
+			expect(resolution.code).toBe("NOT_AUTHORIZED")
+			expect(resolution.reason).toContain("tool_identity_not_authorized:node")
+			// The refusal reports the COMPUTED current content digest, not a
+			// version string the candidate volunteered.
+			expect(resolution.observed).toBe(approvedDigest)
+			expect(resolution.observed).not.toBe("0".repeat(64))
+		}
+
+		// ZERO resolver invocations: nothing was spawned to "check" the version.
+		expect(workspaceToolchainDiagnostics().versionProbes).toBe(0)
+		expect(lines(marker)).toEqual([])
+		expect(lines(observation)).toEqual([])
+
+		// And the real managed launch refuses rather than running the candidate.
+		const outcome = await runManagedCommand("node run", ws, authority)
+		expect(outcome.state).toBe("spawn_failed")
+		expect(lines(marker)).toEqual([])
 	})
 
-	it("F03 D5: cancelling ONE waiter cancels only that waiter — the shared flight still delivers ready with a single probe", async () => {
+	it("F03 D5 (Route B): same-context concurrent resolution performs ONE identity-resolution work set with ZERO probes, and per-caller cancellation preserves the valid other waiter", async () => {
 		const bin = mkdir("f03d5", "bin")
 		const ws = mkdir("f03d5", "workspace")
 		const marker = path.join(root, "f03d5.marker")
@@ -335,6 +415,11 @@ describe("ACT-CLINEMM-WTR-01-C2 F03: the version probe carries the admitted exec
 			tools: [{ tool: "node", executable, expectedVersion: NODE_IDENTITY }],
 		})
 
+		// R02 — SUPERSEDES C2 F03 D5. C2 F03 D5 counted resolver-created probe
+		// invocations shared by concurrent same-context callers. Under Route B
+		// there are no probe invocations at all; the shared unit of work is the
+		// IDENTITY RESOLUTION. Both callers are dispatched in the same turn, so
+		// they genuinely overlap.
 		const controller = new AbortController()
 		const cancelled = resolveWorkspaceToolchain(ws, { authority, signal: controller.signal })
 		const kept = resolveWorkspaceToolchain(ws, { authority })
@@ -347,7 +432,15 @@ describe("ACT-CLINEMM-WTR-01-C2 F03: the version probe carries the admitted exec
 		if (cancelledResult.kind === "unavailable") expect(cancelledResult.code).toBe("CANCELLED")
 		// The valid other waiter is unaffected and still gets readiness.
 		expect(keptResult.kind).toBe("ready")
-		// And the shared work ran the probe exactly ONCE.
-		expect(lines(marker).filter((role) => role === "--version")).toHaveLength(1)
+
+		// ONE identity-resolution work set for the shared context — whether the
+		// second caller joined the in-flight work or consumed the published
+		// snapshot, the resolution ran EXACTLY once…
+		const diagnostics = workspaceToolchainDiagnostics()
+		expect(diagnostics.resolutions).toBe(1)
+		// …and ZERO probes were spawned, by anyone.
+		expect(diagnostics.versionProbes).toBe(0)
+		expect(lines(marker)).toEqual([])
+		expect(lines(observation)).toEqual([])
 	})
 })
