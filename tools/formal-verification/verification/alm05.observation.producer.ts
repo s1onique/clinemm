@@ -147,8 +147,6 @@ async function main(): Promise<number> {
 	}
 
 	const observationsText = existsSync(observations) ? readFileSync(observations, "utf8") : ""
-	const rowLines = observationsText.split(/\r?\n/).filter((line) => line.trim().length > 0)
-	const rowCount = rowLines.length
 
 	// C11/W1a (C10-P0-01): `complete` is EXACT REQUIRED-CELL COVERAGE, never
 	// `rowCount > 0`. C10's predicate accepted a ONE-ROW artifact as complete.
@@ -165,6 +163,72 @@ async function main(): Promise<number> {
 			.filter((arm) => arm.arm === "R" || arm.arm === "T")
 			.map((arm) => `${arm.arm}:${spec.key}`),
 	)
+
+	// C12/W1b: the coverage predicate is EXTRACTED so the orchestration
+	// adversaries (one-row/truncated stream, zero-discovery child, omitted Q05,
+	// foreign and duplicate occurrence, stale run/source) can be exercised
+	// against the REAL predicate. The behaviour of this call site is unchanged.
+	const coverage = deriveAlm05ObservationCoverage({
+		observationsText,
+		requiredCells,
+		runId,
+		sourceDigest,
+		anyChildFailed: failed,
+	})
+
+	const summary = {
+		schema: "ALM05_OBSERVATION_PRODUCTION",
+		runId,
+		invocationRoot,
+		sourceDigest,
+		children,
+		observationsSha256: coverage.observationsSha256,
+		observationRowCount: coverage.rowCount,
+		requiredRowCount: requiredCells.length,
+		observedCellCount: coverage.observedCellCount,
+		missingCells: coverage.missingCells,
+		duplicateCells: coverage.duplicateCells,
+		foreignCells: coverage.foreignCells,
+		provenanceDefects: coverage.provenanceDefects,
+		complete: coverage.complete,
+	}
+	writeFileSync(join(outDir, "summary-observation-production.json"), `${JSON.stringify(summary, null, 2)}\n`, "utf8")
+	process.stdout.write(`${JSON.stringify(summary, null, 2)}\n`)
+	return summary.complete ? 0 : 1
+}
+
+/**
+ * ACT-CLINEMM-ALM-05-C12 — W1b: the producer's OWN coverage predicate, extracted
+ * (behaviour unchanged) so the orchestration adversaries can be exercised against
+ * the real predicate instead of a restatement of it.
+ *
+ * `complete` is EXACT REQUIRED-CELL COVERAGE — never `rowCount > 0`: a ONE-ROW
+ * or truncated stream is a refusal, a zero-discovery child (exit 0, no rows) is
+ * a refusal, and a stale run / foreign source digest / omitted required cell /
+ * duplicate or foreign occurrence is a refusal.
+ */
+export interface Alm05ObservationCoverageInput {
+	readonly observationsText: string
+	readonly requiredCells: readonly string[]
+	readonly runId: string
+	readonly sourceDigest: string
+	readonly anyChildFailed: boolean
+}
+
+export interface Alm05ObservationCoverage {
+	readonly observationsSha256: string
+	readonly rowCount: number
+	readonly observedCellCount: number
+	readonly missingCells: string[]
+	readonly duplicateCells: string[]
+	readonly foreignCells: string[]
+	readonly provenanceDefects: string[]
+	readonly complete: boolean
+}
+
+export function deriveAlm05ObservationCoverage(input: Alm05ObservationCoverageInput): Alm05ObservationCoverage {
+	const rowLines = input.observationsText.split(/\r?\n/).filter((line) => line.trim().length > 0)
+	const rowCount = rowLines.length
 
 	const observedCounts = new Map<string, number>()
 	const provenanceDefects: string[] = []
@@ -187,8 +251,8 @@ async function main(): Promise<number> {
 		}
 		// The row must carry THIS invocation's own binding — a stale run, a
 		// foreign source digest or an invented witness id is not an observation.
-		if (provenance.runId !== runId) provenanceDefects.push(`ALM05_OBSERVATION_ROW_STALE_RUN:${cell}`)
-		if (provenance.sourceDigest !== sourceDigest) {
+		if (provenance.runId !== input.runId) provenanceDefects.push(`ALM05_OBSERVATION_ROW_STALE_RUN:${cell}`)
+		if (provenance.sourceDigest !== input.sourceDigest) {
 			provenanceDefects.push(`ALM05_OBSERVATION_ROW_SOURCE_MISMATCH:${cell}`)
 		}
 		if (typeof provenance.witnessId !== "string" || provenance.witnessId.length === 0) {
@@ -196,29 +260,23 @@ async function main(): Promise<number> {
 		}
 	}
 
-	const requiredSet = new Set(requiredCells)
-	const missingCells = requiredCells.filter((cell) => !observedCounts.has(cell))
+	const requiredSet = new Set(input.requiredCells)
+	const missingCells = input.requiredCells.filter((cell) => !observedCounts.has(cell))
 	const duplicateCells = [...observedCounts.entries()]
 		.filter(([cell, count]) => count > 1 && requiredSet.has(cell))
 		.map(([cell, count]) => `${cell}:${count}`)
 	const foreignCells = [...observedCounts.keys()].filter((cell) => !requiredSet.has(cell))
 	const complete =
-		!failed &&
+		!input.anyChildFailed &&
 		missingCells.length === 0 &&
 		duplicateCells.length === 0 &&
 		foreignCells.length === 0 &&
 		provenanceDefects.length === 0 &&
 		rowCount > 0
 
-	const summary = {
-		schema: "ALM05_OBSERVATION_PRODUCTION",
-		runId,
-		invocationRoot,
-		sourceDigest,
-		children,
-		observationsSha256: sha256(observationsText),
-		observationRowCount: rowCount,
-		requiredRowCount: requiredCells.length,
+	return {
+		observationsSha256: sha256(input.observationsText),
+		rowCount,
 		observedCellCount: observedCounts.size,
 		missingCells,
 		duplicateCells,
@@ -226,9 +284,6 @@ async function main(): Promise<number> {
 		provenanceDefects,
 		complete,
 	}
-	writeFileSync(join(outDir, "summary-observation-production.json"), `${JSON.stringify(summary, null, 2)}\n`, "utf8")
-	process.stdout.write(`${JSON.stringify(summary, null, 2)}\n`)
-	return summary.complete ? 0 : 1
 }
 
 if (import.meta.main) {
