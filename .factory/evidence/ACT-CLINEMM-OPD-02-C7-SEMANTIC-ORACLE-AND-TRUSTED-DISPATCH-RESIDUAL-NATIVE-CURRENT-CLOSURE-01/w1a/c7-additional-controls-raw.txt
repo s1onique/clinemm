@@ -1,0 +1,26 @@
+clinemm formal-verification shell
+  dafny: /nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny (4.11.0)
+  z3   : /nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3 (Z3 version 4.16.0 - 64 bit)
+  node : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node (v22.22.3)
+  npm  : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/npm (10.9.8)
+oracle_raw_sha256=9cd5d3cb654c4d18bf172d556426bacbbd3fef3f79cc33dc9242322d488631e6
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+C7-CTL-1 near_miss_mutated=Opd02C4Transport.Transported.Elided(68)->[REDACTED_BY_TRACE_SCHEMA] semantic_baseline=12/12 semantic_after=12/12 additive_baseline=28/28 additive_after=28/28 additive_failures_after=0 parser_failures_after=0
+C7-CTL-1_parser_unchanged PASS
+C7-CTL-1_semantic_family_unchanged PASS
+C7-CTL-1_additive_family_unchanged PASS
+C7-CTL-2 model_w415=execution_stagnation_recovery_exhausted model_w416=execution_stagnation_reconnaissance_continuation_exhausted
+WRAPPER_DEBUG facts={"writerId":"session-event-turn-complete-interrupted-resumable","expectedOccurrence":"occ_opd02c7_wrapper_1","evidence":{"state":"unique","terminalStatus":"aborted","terminalOutcome":"applied","abortOrigin":"runtime_controlled_stop","stopAuthority":"terminal_authority","stopReason":"execution_stagnation_recovery_exhausted"}}
+WRAPPER_DEBUG committed={"cause":"execution_stagnation_exhausted","diagnosis":{"kind":"caused","cause":"execution_stagnation_exhausted"},"seq":2,"writerId":"session-event-turn-complete-interrupted-resumable","taskId":"conv_opd02c7_wrapper","epoch":7,"sourceOccurrence":"occ_opd02c7_wrapper_1","detail":{"stopReasonCode":"execution_stagnation_recovery_exhausted"}}
+WRAPPER_DEBUG state_keys=["phase","anchorTs","seq","pauseReason"]
+WRAPPER_DEBUG facts={"writerId":"session-event-turn-complete-interrupted-resumable","expectedOccurrence":"occ_opd02c7_wrapper_1","evidence":{"state":"unique","terminalStatus":"aborted","terminalOutcome":"applied","abortOrigin":"runtime_controlled_stop","stopAuthority":"terminal_authority","stopReason":"execution_stagnation_reconnaissance_continuation_exhausted"}}
+WRAPPER_DEBUG committed={"cause":"execution_stagnation_exhausted","diagnosis":{"kind":"caused","cause":"execution_stagnation_exhausted"},"seq":2,"writerId":"session-event-turn-complete-interrupted-resumable","taskId":"conv_opd02c7_wrapper","epoch":7,"sourceOccurrence":"occ_opd02c7_wrapper_1","detail":{"stopReasonCode":"execution_stagnation_reconnaissance_continuation_exhausted"}}
+WRAPPER_DEBUG state_keys=["phase","anchorTs","seq","pauseReason"]
+C7-CTL-2 driven_W4-15_selected_detail=execution_stagnation_recovery_exhausted driven_W4-16_selected_detail=execution_stagnation_reconnaissance_continuation_exhausted expected_W4-16_token=execution_stagnation_reconnaissance_continuation_exhausted
+C7-CTL-2_w415_drive_tracks_w415_stimulus PASS
+C7-CTL-2_w416_drive_tracks_w416_stimulus PASS
+C7-CTL-2_observation_differs_between_stimuli PASS
+C7-CTL-2 wrong_stimulus_row id=C7-W09-model-detail-maps-to-admitted-token expected=execution_stagnation_recovery_exhausted observed=execution_stagnation_reconnaissance_continuation_exhausted
+C7-CTL-2_wrong_stimulus_mismatches PASS
+CONTROL_FAILURES=0
+CONTROLS_ALL_PASS=true

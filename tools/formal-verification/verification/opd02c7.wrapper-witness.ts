@@ -69,8 +69,18 @@ export interface C7WrapperObservation {
 	readonly retainedRecords: number
 }
 
-/** Drive the REAL production wrapper and return the witness rows. */
-export function runWrapperWitness(modelDetailForW415: string | undefined): C7WrapperObservation {
+/**
+ * Drive the REAL production wrapper and return the witness rows.
+ *
+ * `stimulusRowId` exists ONLY so a NEGATIVE control can drive the wrapper with
+ * a DIFFERENT frozen typed stimulus and prove the observed side actually
+ * TRACKS the stimulus (a stimulus/observed correlation control). The qualifying
+ * call uses the default W4-15 row.
+ */
+export function runWrapperWitness(
+	modelDetailForW415: string | undefined,
+	stimulusRowId = "W4-15-rt-stagnation-recovery",
+): C7WrapperObservation {
 	const rows: C7WrapperRow[] = []
 	const push = (
 		id: string,
@@ -86,7 +96,7 @@ export function runWrapperWitness(modelDetailForW415: string | undefined): C7Wra
 		rows.push({ id, bound: true, expected, expectedSource, observed, observedSource })
 	}
 
-	const stim = stimulus("W4-15-rt-stagnation-recovery")
+	const stim = stimulus(stimulusRowId)
 	const runId = "occ_opd02c7_wrapper_1"
 
 	// The REAL reset seam runs FIRST: `_resetModelBehaviorTrace()` clears the
