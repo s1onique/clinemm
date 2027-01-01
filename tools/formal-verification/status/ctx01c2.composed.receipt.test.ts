@@ -67,6 +67,7 @@ const EXPECTED_UNION_KINDS = [
 	"iebc01-c9-composed-proof-receipt",
 	"tdi01c3-composed-proof-receipt",
 	"ctx01c2-composed-proof-receipt",
+	"alm05-composed-proof-receipt",
 ] as const;
 const EXPECTED_UNION_SUBJECTS = [
 	"espc02.epistemic-progress-authority",
@@ -77,6 +78,7 @@ const EXPECTED_UNION_SUBJECTS = [
 	"iebc01.c9.composed",
 	"tdi01c3.trusted-toolchain-dependency-injection",
 	"ctx01c2.bounded-context-accounting",
+	"alm05.typed-policy-refusal",
 ] as const;
 
 const emptyEvidence: Ctx01c2ComposedEvidenceView = { readText: () => null, sha256: () => null };
@@ -90,7 +92,7 @@ const parse = (text: string) =>
 
 describe("CTX composed family census", () => {
 	it("holds exactly the frozen eight-family union and preserves every foreign adapter", () => {
-		expect(COMPOSED_PROOF_FAMILY_ADAPTERS.length).toBe(8);
+		expect(COMPOSED_PROOF_FAMILY_ADAPTERS.length).toBe(9);
 		const subjects = COMPOSED_PROOF_FAMILY_ADAPTERS.map((a) => a.subjectId);
 		expect(subjects).toContain(CTX01C2_COMPOSED_SUBJECT_ID);
 		expect(new Set(subjects).size).toBe(subjects.length);

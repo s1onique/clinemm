@@ -40,10 +40,10 @@ const EMPTY_PROVENANCE = {
 	readBlobText: () => null,
 };
 
-test("IEBC01_C9 — the composed family census is EIGHT and every incumbent is preserved", () => {
+test("IEBC01_C9 — the composed family census is NINE and every incumbent is preserved", () => {
 	const kinds = COMPOSED_PROOF_FAMILY_ADAPTERS.map((a) => a.bindingKind);
-	expect(COMPOSED_PROOF_FAMILY_ADAPTERS.length).toBe(8);
-	expect(new Set(kinds).size).toBe(8);
+	expect(COMPOSED_PROOF_FAMILY_ADAPTERS.length).toBe(9);
+	expect(new Set(kinds).size).toBe(9);
 	expect(kinds).toContain(IEBC01_C9_COMPOSED_BINDING_KIND);
 	for (const incumbent of [
 		"espc-composed-proof-receipt",

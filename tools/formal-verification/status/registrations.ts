@@ -121,6 +121,18 @@ import {
 	CTX01C2_FINAL_PHASE_ID,
 } from "../verification/ctx01c2.composed.campaign.ts";
 import { CTX01C2_COMPOSED_BINDING_KIND } from "./ctx01c2.composed.receipt.ts";
+import {
+	ALM05_COMPOSED_EVIDENCE_ROOT,
+	ALM05_COMPOSED_PHASE_ROSTER,
+	ALM05_COMPOSED_RECEIPT_SCHEMA,
+	ALM05_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	ALM05_COMPOSED_SCOPE,
+	ALM05_COMPOSED_SOURCE_INPUTS,
+	ALM05_COMPOSED_SUBJECT_ID,
+	ALM05_FINAL_PHASE_ID,
+	ALM05_EXECUTION_OWNER_ACT_ID,
+} from "../verification/alm05.composed.campaign.ts";
+import { ALM05_RECEIPT_BINDING_KIND } from "./alm05.composed.receipt.ts";
 
 export type HistoricalDisposition =
 	| "QUALIFIED"
@@ -381,6 +393,7 @@ export type Binding =
 	| Iwad01ComposedProofReceiptBinding
 	| Tdi01C3ComposedProofReceiptBinding
 	| Ctx01c2ComposedProofReceiptBinding
+	| Alm05ComposedProofReceiptBinding
 	| NoneBinding;
 
 /**
@@ -417,6 +430,33 @@ export interface Ctx01c2ComposedProofReceiptBinding {
 	/** Exact execution-owner ACT the invocation must record. */
 	readonly executionOwnerAct: string;
 	/** ACT-owned evidence root the recorded invocation root is confined to. */
+	readonly confinedEvidenceRoot: string;
+}
+
+/**
+ * ACT-CLINEMM-ALM-05-C8 — typed ALM-05 typed-policy-refusal composed proof
+ * receipt binding.
+ *
+ * A distinct discriminated composed binding, DISTINCT from every incumbent
+ * composed binding kind. It keeps the exact ALM-05 subject, exact declared
+ * scope, the ordered phase roster (+ derived final) and the complete imported
+ * whole-file source-input closure — all IMPORTED from the ALM-05 family
+ * declaration module. Registration raises the composed family census by one; it
+ * does NOT activate ALM-05 as a new global mandatory subject and does NOT alter
+ * any foreign family's accepted row.
+ */
+export interface Alm05ComposedProofReceiptBinding {
+	readonly kind: typeof ALM05_RECEIPT_BINDING_KIND;
+	readonly receiptPath: string;
+	readonly qualificationScope: string;
+	readonly requiredScopes: readonly string[];
+	readonly requiredInputs: readonly RequiredInput[];
+	readonly subjectId: string;
+	readonly schema: string;
+	readonly schemaVersion: string;
+	readonly requiredPhases: readonly string[];
+	readonly finalPhaseId: string;
+	readonly executionOwnerAct: string;
 	readonly confinedEvidenceRoot: string;
 }
 
@@ -1876,6 +1916,76 @@ function buildCtx01c2Registrations(): Registration[] {
 	];
 }
 
+// ============================================================================
+// ACT-CLINEMM-ALM-05-C8 — typed-policy-refusal composed family
+// ============================================================================
+
+export const ALM05_SUBJECT_ID = ALM05_COMPOSED_SUBJECT_ID;
+export const ALM05_CANONICAL_SCOPE = ALM05_COMPOSED_SCOPE;
+/**
+ * Historical source-qualified standalone receipt path — DIAGNOSTIC ONLY. It is
+ * never accepted CURRENT on its own: the accepted index must select a valid
+ * fresh successor whose invocation root is confined to THIS act's own root.
+ */
+export const ALM05_PREDECESSOR_RECEIPT_PATH = `${ALM05_COMPOSED_EVIDENCE_ROOT}/campaign/campaign-receipt.json`;
+/** Exact required phase-scope set: the fixed stage ids + the derived final. */
+export const ALM05_REQUIRED_PHASE_SCOPES: readonly string[] = [
+	...ALM05_COMPOSED_PHASE_ROSTER,
+	ALM05_FINAL_PHASE_ID,
+];
+/** Complete committed whole-file source-input closure (imported from family). */
+export const ALM05_COMPOSED_REQUIRED_INPUTS: readonly RequiredInput[] =
+	ALM05_COMPOSED_SOURCE_INPUTS.map((s) => ({ path: s.path, role: s.role }));
+export const ALM05_COMPOSED_ENTRYPOINT =
+	"tools/formal-verification/verification/alm05.composed.campaign.ts";
+export const ALM05_COMPOSED_EXECUTION_OWNER_ACT = ALM05_EXECUTION_OWNER_ACT_ID;
+export const ALM05_COMPOSED_CONFINED_ROOT = ALM05_COMPOSED_EVIDENCE_ROOT;
+
+function buildAlm05Registrations(): Registration[] {
+	return [
+		{
+			subjectId: ALM05_SUBJECT_ID,
+			family: "ALM-05",
+			kind: "ACT_LOCAL_QUALIFICATION",
+			declaredScope: ALM05_CANONICAL_SCOPE,
+			historical: {
+				// The family is registered, but registration is NOT accepted CURRENT:
+				// only an accepted index entry for a genuinely executed fresh
+				// successor can award CURRENT.
+				disposition: "PARTIAL",
+				earnedLevel: null,
+				scope: ALM05_CANONICAL_SCOPE,
+				evidenceRoot: ALM05_COMPOSED_EVIDENCE_ROOT,
+			},
+			binding: {
+				kind: ALM05_RECEIPT_BINDING_KIND,
+				receiptPath: ALM05_PREDECESSOR_RECEIPT_PATH,
+				qualificationScope: ALM05_CANONICAL_SCOPE,
+				requiredScopes: ALM05_REQUIRED_PHASE_SCOPES,
+				requiredInputs: ALM05_COMPOSED_REQUIRED_INPUTS,
+				subjectId: ALM05_COMPOSED_SUBJECT_ID,
+				schema: ALM05_COMPOSED_RECEIPT_SCHEMA,
+				schemaVersion: ALM05_COMPOSED_RECEIPT_SCHEMA_VERSION,
+				requiredPhases: [...ALM05_COMPOSED_PHASE_ROSTER],
+				finalPhaseId: ALM05_FINAL_PHASE_ID,
+				executionOwnerAct: ALM05_COMPOSED_EXECUTION_OWNER_ACT,
+				confinedEvidenceRoot: ALM05_COMPOSED_CONFINED_ROOT,
+			},
+			dependencies: [],
+			requalificationEntry: `bun ${ALM05_COMPOSED_ENTRYPOINT}`,
+			requiredDafnyVersion: GATE_PINNED_DAFNY_VERSION,
+			requireSolverIdentity: true,
+			selectedEnvironment: `pinned-nix-flake:${GATE_FLAKE_LOCK_PATH}`,
+			readinessPrerequisites: [
+				ALM05_COMPOSED_ENTRYPOINT,
+				GATE_FLAKE_NIX_PATH,
+				GATE_FLAKE_LOCK_PATH,
+				GATE_PACKAGE_JSON_PATH,
+			],
+		},
+	];
+}
+
 function buildNonGateRegistrations(): Registration[] {
 	return Object.entries(NON_GATE_META).map(([subjectId, meta]) => ({
 		subjectId,
@@ -2067,6 +2177,7 @@ export function buildRegistrations(): Registration[] {
 		...buildIebc01C9Registrations(),
 		...buildTdi01C3Registrations(),
 		...buildCtx01c2Registrations(),
+		...buildAlm05Registrations(),
 		...buildNonGateRegistrations(),
 	];
 }

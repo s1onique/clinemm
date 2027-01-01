@@ -113,6 +113,22 @@ import {
 	parseCtx01c2ComposedReceipt,
 } from "./ctx01c2.composed.receipt.ts";
 import {
+	ALM05_RECEIPT_BINDING_KIND,
+	parseAlm05ComposedReceipt,
+} from "./alm05.composed.receipt.ts";
+import {
+	ALM05_COMPOSED_EVIDENCE_ROOT,
+	ALM05_COMPOSED_PHASE_ROSTER,
+	ALM05_COMPOSED_RECEIPT_FILENAME,
+	ALM05_COMPOSED_RECEIPT_SCHEMA,
+	ALM05_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	ALM05_COMPOSED_SCOPE,
+	ALM05_COMPOSED_SOURCE_INPUTS,
+	ALM05_COMPOSED_SUBJECT_ID,
+	ALM05_EXECUTION_OWNER_ACT_ID,
+	ALM05_FINAL_PHASE_ID,
+} from "../verification/alm05.composed.campaign.ts";
+import {
 	CTX01C2_AUTHORIZED_HISTORICAL_READ_CONTEXTS,
 	CTX01C2_COMPOSED_EVIDENCE_ROOT,
 	CTX01C2_COMPOSED_PHASE_ROSTER,
@@ -1122,7 +1138,58 @@ const CTX01C2_ADAPTER: ComposedProofFamilyAdapter = {
 	},
 };
 
-/** The EXACT closed set of known composed families (eight, never more). */
+/**
+ * ACT-CLINEMM-ALM-05-C8 — the ALM-05 typed-policy-refusal composed family.
+ *
+ * Registered at the moment the family is delivered (R2). It reuses the shared
+ * composed CQ transport (campaign declaration + strict parser + selection) with
+ * its own immutable identity: subject, scope, schema, ordered phase roster,
+ * derived final phase, whole-file required inputs and confined evidence root.
+ * Semantic validation stays authoritative in the ALM-05 parser.
+ */
+const ALM05_ADAPTER: ComposedProofFamilyAdapter = {
+	bindingKind: ALM05_RECEIPT_BINDING_KIND,
+	subjectId: ALM05_COMPOSED_SUBJECT_ID,
+	scope: ALM05_COMPOSED_SCOPE,
+	schema: ALM05_COMPOSED_RECEIPT_SCHEMA,
+	schemaVersion: ALM05_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	phaseRoster: ALM05_COMPOSED_PHASE_ROSTER,
+	finalPhaseId: ALM05_FINAL_PHASE_ID,
+	requiredPhaseScopes: [...ALM05_COMPOSED_PHASE_ROSTER, ALM05_FINAL_PHASE_ID],
+	requiredInputs: ALM05_COMPOSED_SOURCE_INPUTS.map((s) => ({
+		path: s.path,
+		role: s.role,
+	})),
+	entrypoint: "tools/formal-verification/verification/alm05.composed.campaign.ts",
+	receiptFilename: ALM05_COMPOSED_RECEIPT_FILENAME,
+	notIndexedReasonCode: "ALM05_BINDING_ACCEPTANCE_NOT_INDEXED",
+	custodyCodePrefix: "ALM05",
+	executionOwnerAct: ALM05_EXECUTION_OWNER_ACT_ID,
+	confinedEvidenceRoot: ALM05_COMPOSED_EVIDENCE_ROOT,
+	parseReceipt: (text, options) => {
+		const parsed = parseAlm05ComposedReceipt(text, {
+			evidence: options.evidence,
+			provenance: options.provenance,
+			expectedExecutionOwnerAct: options.expectedExecutionOwnerAct,
+			expectedExecutionSubject: options.expectedExecutionSubject,
+			confinedEvidenceRoot: options.confinedEvidenceRoot,
+		});
+		return {
+			parseError: parsed.parseError,
+			acceptanceValid: parsed.acceptanceValid,
+			acceptanceReasons: parsed.acceptanceReasons,
+			recordedInputs: parsed.recordedInputs,
+			recordedTools: parsed.recordedTools,
+			recordedPinnedEnv: parsed.recordedPinnedEnv,
+			recordedSchemaVersion: null,
+			recordedToolPath: null,
+			scopeExclusions: [],
+			invocationRoot: parsed.invocationRoot,
+		};
+	},
+};
+
+/** The EXACT closed set of known composed families (nine, never more). */
 export const COMPOSED_PROOF_FAMILY_ADAPTERS: readonly ComposedProofFamilyAdapter[] =
 	[
 		ESPC02_ADAPTER,
@@ -1133,6 +1200,7 @@ export const COMPOSED_PROOF_FAMILY_ADAPTERS: readonly ComposedProofFamilyAdapter
 		IEBC01_C9_ADAPTER,
 		TDI01_C3_ADAPTER,
 		CTX01C2_ADAPTER,
+		ALM05_ADAPTER,
 	];
 
 /** Dispatch by the registered binding discriminator; unknown kind -> null. */

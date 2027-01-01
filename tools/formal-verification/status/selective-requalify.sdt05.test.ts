@@ -184,10 +184,10 @@ test("SDT05-W1-03 the SDT-05 registration is a supported route with a closed typ
 		ESPC02_SUBJECT_ID,
 	);
 	expect(composedProofFamilyFor("not-a-composed-family")).toBeNull();
-	// ACT-CLINEMM-CTX-01-C3: EIGHT unique registered composed families now
+	// ACT-CLINEMM-CTX-01-C3 / C8: NINE unique registered composed families now
 	// (ESPC-02, SDT-05, SDT-02, IWAD-01, TWL-TL01, IEBC-01-C9, TDI-01-C3,
-	// CTX-01-C2).
-	expect(COMPOSED_PROOF_FAMILY_ADAPTERS.length).toBe(8);
+	// CTX-01-C2, ALM-05).
+	expect(COMPOSED_PROOF_FAMILY_ADAPTERS.length).toBe(9);
 	expect(
 		COMPOSED_PROOF_FAMILY_ADAPTERS.filter(
 			(a) => a.subjectId === "iebc01.c9.composed",

@@ -53,6 +53,7 @@ import {
 } from "../verification/sdt05.composed.campaign.ts";
 import { ctx01c6IsConfinedRelativePath } from "../verification/ctx01c5.model-segments.ts";
 import { CTX01C2_EXECUTION_OWNER_ACT_ID } from "../verification/ctx01c2.composed.campaign.ts";
+import { ALM05_EXECUTION_OWNER_ACT_ID } from "../verification/alm05.composed.campaign.ts";
 import { buildCanonicalObservation } from "./canonical-artifact-binding.ts";
 import {
 	COMPOSED_PROOF_FAMILY_ADAPTERS,
@@ -62,6 +63,7 @@ import {
 	isComposedProofBindingKind,
 } from "./composed-proof-family.ts";
 import { CTX01C2_COMPOSED_BINDING_KIND } from "./ctx01c2.composed.receipt.ts";
+import { ALM05_RECEIPT_BINDING_KIND } from "./alm05.composed.receipt.ts";
 import {
 	ELM_EXTERNAL_DEPENDENCY_COMMITMENT_PATH,
 	parseExternalDependencyCommitment,
@@ -397,6 +399,13 @@ export const SELECTIVE_CTX01_C5_EVIDENCE_ROOT =
 export const SELECTIVE_CTX01_C7_EVIDENCE_ROOT = `.factory/evidence/${CTX01C2_EXECUTION_OWNER_ACT_ID}`;
 
 /**
+ * ACT-CLINEMM-ALM-05-C8 — the SINGLE fresh ALM-05 write destination admitted in
+ * the closed selective allowlist. It is confined to THIS act's own evidence
+ * root; every foreign root is conserved untouched.
+ */
+export const SELECTIVE_ALM05_EVIDENCE_ROOT = `.factory/evidence/${ALM05_EXECUTION_OWNER_ACT_ID}`;
+
+/**
  * The SEALED CTX historical root. It is deliberately NOT admitted as a fresh
  * write destination: no C4 execution may write into the previously sealed C2
  * root. It remains readable only through the exact-tuple historical context.
@@ -421,6 +430,7 @@ export const SELECTIVE_ALLOWED_EVIDENCE_ROOTS = [
 	SELECTIVE_IEBC01_C9_EVIDENCE_ROOT,
 	SELECTIVE_TDI01_C3_EVIDENCE_ROOT,
 	SELECTIVE_CTX01_C7_EVIDENCE_ROOT,
+	SELECTIVE_ALM05_EVIDENCE_ROOT,
 ] as const;
 
 /**
@@ -3063,12 +3073,20 @@ export function executeSelectivePlan(
 			// receipt-supplied path. Every foreign composed family already records
 			// repo-relative paths and is untouched.
 			const isCtx = reg.binding.kind === CTX01C2_COMPOSED_BINDING_KIND;
-			const ctxPrefix = isCtx
+			// ACT-CLINEMM-ALM-05-C8 — the ALM-05 campaign records each phase
+			// artifact by its BARE filename relative to its confined invocation
+			// root (like CTX); its strict parser re-reads the actual bytes at
+			// `${invocationRoot}/${rel}`. Key the overlay by the AUTHORITATIVE
+			// confined invocation-root path, never by a receipt-supplied path.
+			const isAlm05 = reg.binding.kind === ALM05_RECEIPT_BINDING_KIND;
+			const invocationRootScoped = isCtx || isAlm05;
+			const ctxPrefix = invocationRootScoped
 				? composedProofInvocationOutDir(deps.evidenceRoot, deps.snapshot.commit)
 				: null;
-			// A CTX prefix that cannot be established refuses to fabricate an
-			// overlay: the parser then observes no bytes and fails closed.
-			if (!isCtx || ctxPrefix !== null) {
+			// An invocation-root prefix that cannot be established refuses to
+			// fabricate an overlay: the parser then observes no bytes and fails
+			// closed.
+			if (!invocationRootScoped || ctxPrefix !== null) {
 				try {
 					const parsedReceipt = JSON.parse(run.receiptText) as {
 						phases?: { artifacts?: { path?: unknown }[] }[];
