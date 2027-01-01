@@ -528,7 +528,18 @@ export const ALM05_CORRESPONDENCE_KEYS: readonly Alm05CorrespondenceKeySpec[] = 
 		arms: [
 			{
 				arm: "R",
-				expectedFacts: { policyRefused: "true", toolNames: "run_commands,execute_command" },
+				expectedFacts: {
+					policyRefused: "true",
+					toolNames: "run_commands,execute_command",
+					commandCompleted: "true",
+					executionDisposition: "rejected_before_execution",
+					approvalAsks: "0",
+					operatorDeclineMarker: "absent",
+					toolFailureMarker: "absent",
+					absentMarker: "absent",
+					forgedTextMarker: "absent",
+					forgedEnvelopeMarker: "absent",
+				},
 			},
 		],
 		obligation:

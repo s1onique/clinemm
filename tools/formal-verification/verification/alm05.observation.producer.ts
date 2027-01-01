@@ -32,6 +32,9 @@ const WITNESS_ROSTER: readonly {
 	{ id: "alm05c5.q15-full-composition", cwd: "apps/vscode", file: "src/sdk/__tests__/alm05c5.q15-full-composition.test.ts", mode: "test" },
 	// C10/W2e: the real admitted-unknown-execution refusal witness (R:Q14).
 	{ id: "alm05c10.w2e.q14-admitted-unknown-exec", cwd: "apps/vscode", file: "src/sdk/__tests__/alm05c10.w2e.q14-admitted-unknown-exec.witness.test.ts", mode: "test" },
+	// C10/W2f: the real host-gate refusal -> adapter -> translator -> renderer
+	// witness for BOTH command tool routes (R:Q15).
+	{ id: "alm05c10.w2f.q15-refusal-renderer", cwd: "apps/vscode", file: "src/sdk/__tests__/alm05c10.w2f.q15-refusal-renderer.witness.test.ts", mode: "test" },
 	// T arm — the real CONSERVATION producer (ALM-03/ALM-04 rosters + frozen corpus).
 	{
 		id: "alm05.t-conservation",

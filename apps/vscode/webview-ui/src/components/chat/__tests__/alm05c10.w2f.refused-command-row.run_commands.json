@@ -1,0 +1,10 @@
+{
+	"ts": 1,
+	"type": "say",
+	"say": "command",
+	"text": "rm -rf /tmp/x\nOutput:\nError: {\"error\":\"Policy refused: authority_not_established. This operation was not executed. Continue only with independently authorized alternatives. If the required objective remains blocked, report its missing capability to the task owner.\"}",
+	"partial": false,
+	"policyRefused": true,
+	"commandCompleted": true,
+	"commandExecutionDisposition": "rejected_before_execution"
+}
