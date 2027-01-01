@@ -1,0 +1,58 @@
+{
+  "probe": "ALM05_C9_R1_REPRO_P0",
+  "subject": {
+    "oracleStdoutPath": ".factory/evidence/ACT-CLINEMM-ALM-05-C8-REPLAY-IDEMPOTENCE-NATIVE-REGISTRATION-AND-EXECUTABLE-CLOSURE-01/w5/oracle-rows-py.txt",
+    "oracleStdoutSha256": "5bcbdcc5c2075ed73016c59c19603627d8ae160b6b3ba7ade2ab968be669ac44",
+    "oracleStdoutLineCount": 16,
+    "digestA": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "digestB": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "baselinePositiveControl": {
+    "dReasons": [],
+    "dRowCount": 13,
+    "rtReasons": [],
+    "rtRowCount": 22,
+    "verdictAccepted": true,
+    "verdictReasons": [],
+    "comparableCount": 36
+  },
+  "P0_01_foreign_d_row": {
+    "appendedLine": "Q99_foreign_subkey\tUNKNOWN",
+    "dReasons": [],
+    "dRowCount": 13,
+    "rtReasons": [],
+    "rtRowCount": 22,
+    "verdictAccepted": true,
+    "verdictReasons": [],
+    "comparableCount": 36
+  },
+  "P0_02_stale_rt_observation": {
+    "collectorReasons": [],
+    "rowDigestStampedByCollector": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "originalProducerDigestRecordedInMetadata": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "verdictAccepted": false,
+    "verdictReasons": [
+      "missing_row:D:Q01",
+      "missing_row:D:Q02",
+      "missing_row:D:Q03",
+      "missing_row:D:Q03b",
+      "missing_row:D:Q04",
+      "missing_row:D:Q05",
+      "missing_row:E:Q05",
+      "missing_row:D:Q05b",
+      "missing_row:D:Q05c",
+      "missing_row:D:Q06",
+      "missing_row:D:Q06b",
+      "missing_row:D:Q06c",
+      "missing_row:D:Q14",
+      "missing_row:D:Q16"
+    ],
+    "joinedVerdictAccepted": true,
+    "joinedVerdictReasons": [],
+    "joinedComparableCount": 36
+  },
+  "permissiveExitParse": {
+    "input": "0abc",
+    "parsed": 0
+  }
+}

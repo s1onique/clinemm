@@ -24,12 +24,36 @@ import {
 	type Alm05DSubkey,
 } from "./alm05.correspondence.manifest.ts"
 
-/** One comparable correspondence observation, before digest binding. */
+/**
+ * Producer provenance of ONE observation (C9/R1).
+ *
+ * The producer binds its output to the subject it actually observed: the source
+ * digest frozen BEFORE the producer ran, the invocation/run identity, the
+ * witness identity and the occurrence the witness actually exercised. The
+ * collector only VERIFIES this binding; it never mints it and never re-binds a
+ * stale observation to the current run.
+ */
+export interface Alm05ObservationProvenance {
+	readonly sourceDigest: string
+	readonly runId: string
+	readonly witnessId: string
+	readonly occurrence: string
+}
+
+/** One comparable correspondence observation, carrying its producer provenance. */
 export interface Alm05CorrespondenceObservation {
 	readonly arm: "R" | "T"
 	readonly key: string
 	readonly facts: Readonly<Record<string, string>>
 	readonly metadata?: Readonly<Record<string, unknown>>
+	/** Producer provenance. REQUIRED: an observation without it is refused. */
+	readonly provenance?: Alm05ObservationProvenance
+}
+
+/** The frozen run identity an observation set is validated against. */
+export interface Alm05ObservationRunBinding {
+	readonly sourceDigest: string
+	readonly runId: string
 }
 
 /** One collected row (digest-bound). */
@@ -47,6 +71,75 @@ export interface Alm05CollectionResult {
 }
 
 const D_SUBKEY_SET: ReadonlySet<string> = new Set<string>(ALM05_D_SUBKEYS)
+
+/** A source digest is exactly 64 lowercase hex characters. */
+const SOURCE_DIGEST_PATTERN = /^[0-9a-f]{64}$/
+
+/**
+ * The ONLY documented non-row lines the verified oracle legitimately writes to
+ * stdout. Anything else that is neither a well-formed oracle row nor one of
+ * these exact diagnostics is REFUSED — unknown, row-shaped malformed and
+ * foreign data are never silently skipped (C9/R1).
+ */
+export const ALM05_D_ALLOWED_NON_ROW_LINES: readonly RegExp[] = [
+	/^Dafny program verifier did not attempt verification$/,
+	/^Dafny program verifier finished with \d+ verified, \d+ errors?$/,
+]
+
+/**
+ * Strict parse of the oracle's DIRECT exit evidence. Non-numeric, negative,
+ * signed, padded or trailing-garbage text is refused instead of being
+ * permissively parsed (C9/R1: no `parseInt("0abc") === 0` acceptance).
+ */
+export function parseAlm05OracleExitEvidence(raw: string): {
+	readonly exitCode?: number
+	readonly reason?: string
+} {
+	const trimmed = raw.trim()
+	if (!/^(0|[1-9][0-9]{0,2})$/.test(trimmed)) {
+		return { reason: `oracle_exit_malformed:${JSON.stringify(trimmed.slice(0, 32))}` }
+	}
+	return { exitCode: Number.parseInt(trimmed, 10) }
+}
+
+/**
+ * Parse an observation ARTIFACT (the JSONL the emitter writes, or a JSON array
+ * of the same records). A malformed line is a rejection reason — never dropped.
+ */
+export function parseAlm05ObservationArtifact(raw: string): {
+	readonly observations: readonly Alm05CorrespondenceObservation[]
+	readonly reasons: readonly string[]
+} {
+	const reasons: string[] = []
+	const trimmed = raw.trim()
+	if (trimmed.length === 0) return { observations: [], reasons: ["observations_empty"] }
+	if (trimmed.startsWith("[")) {
+		try {
+			const parsed: unknown = JSON.parse(trimmed)
+			if (!Array.isArray(parsed)) return { observations: [], reasons: ["observations_not_array"] }
+			return { observations: parsed as Alm05CorrespondenceObservation[], reasons }
+		} catch {
+			return { observations: [], reasons: ["observations_unreadable"] }
+		}
+	}
+	const observations: Alm05CorrespondenceObservation[] = []
+	const lines = trimmed.split(/\r?\n/)
+	for (let i = 0; i < lines.length; i++) {
+		const line = lines[i]!
+		if (line.trim().length === 0) continue
+		try {
+			const parsed: unknown = JSON.parse(line)
+			if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+				reasons.push(`observation_artifact_malformed_line:${i + 1}`)
+				continue
+			}
+			observations.push(parsed as Alm05CorrespondenceObservation)
+		} catch {
+			reasons.push(`observation_artifact_malformed_line:${i + 1}`)
+		}
+	}
+	return { observations, reasons }
+}
 
 /** Map a D subkey to the Q key it serves (frozen manifest binding). */
 export const ALM05_D_SUBKEY_TO_QKEY: Readonly<Record<Alm05DSubkey, string>> = {
@@ -80,20 +173,37 @@ export function collectAlm05DCorrespondence(input: {
 	readonly sourceDigest: string
 }): Alm05CollectionResult {
 	const reasons: string[] = []
-	if (input.exitCode !== 0) reasons.push(`oracle_exit_nonzero:${input.exitCode}`)
+	if (!Number.isInteger(input.exitCode)) {
+		reasons.push(`oracle_exit_malformed:${String(input.exitCode)}`)
+	} else if (input.exitCode !== 0) {
+		reasons.push(`oracle_exit_nonzero:${input.exitCode}`)
+	}
 	const seen = new Map<string, readonly string[]>()
 	for (const rawLine of input.oracleStdout.split(/\r?\n/)) {
 		if (rawLine.trim().length === 0) continue
+		if (ALM05_D_ALLOWED_NON_ROW_LINES.some((pattern) => pattern.test(rawLine))) continue
 		const cells = rawLine.split("\t")
-		if (cells.length < 2) continue
-		const name = cells[0]!.trim()
-		if (!D_SUBKEY_SET.has(name)) continue
+		const name = cells[0]!
+		if (cells.length < 2) {
+			// a bare line: either a row-shaped incomplete row, or unrecognized data
+			if (D_SUBKEY_SET.has(name)) reasons.push(`oracle_malformed_row:${name}`)
+			else reasons.push(`oracle_unrecognized_line:${rawLine.slice(0, 64)}`)
+			continue
+		}
+		if (!D_SUBKEY_SET.has(name)) {
+			reasons.push(`oracle_foreign_row:${name}`)
+			continue
+		}
 		if (seen.has(name)) {
 			reasons.push(`oracle_duplicate_subkey:${name}`)
 			continue
 		}
 		const fields = cells.slice(1)
 		if (fields.length !== ALM05_D_COLUMNS.length) {
+			reasons.push(`oracle_malformed_row:${name}`)
+			continue
+		}
+		if (fields.some((field) => field.length === 0 || field !== field.trim())) {
 			reasons.push(`oracle_malformed_row:${name}`)
 			continue
 		}
@@ -203,16 +313,33 @@ export function collectAlm05ECorrespondence(input: {
 
 /**
  * R/T collector — ingest OBSERVED receiving / conservation facts (produced by
- * the real witnesses) and bind them to the run's source digest. Shape errors
- * are rejection reasons; no fact is altered or invented here.
+ * the real witnesses) and verify their PRODUCER provenance against the frozen
+ * run binding.
+ *
+ * C9/R1: the collector NEVER mints or re-binds provenance. Each observation
+ * must carry the source digest the producer actually observed and the actual
+ * run identity; a missing, stale (different producer digest), wrong-run,
+ * witness-less, occurrence-less, duplicate or malformed observation is a
+ * rejection reason and produces NO row.
  */
 export function collectAlm05ObservedRows(input: {
 	readonly observations: readonly Alm05CorrespondenceObservation[]
-	readonly sourceDigest: string
+	readonly expected: Alm05ObservationRunBinding
 }): Alm05CollectionResult {
 	const reasons: string[] = []
 	const rows: Alm05CollectedRow[] = []
+	const seen = new Set<string>()
+	if (!SOURCE_DIGEST_PATTERN.test(input.expected.sourceDigest)) {
+		reasons.push("invalid_expected_source_digest")
+	}
+	if (typeof input.expected.runId !== "string" || input.expected.runId.length === 0) {
+		reasons.push("invalid_expected_run_id")
+	}
 	for (const obs of input.observations) {
+		if (obs === null || typeof obs !== "object") {
+			reasons.push("observation_not_object")
+			continue
+		}
 		if (obs.arm !== "R" && obs.arm !== "T") {
 			reasons.push(`invalid_arm:${String((obs as { arm?: unknown }).arm)}`)
 			continue
@@ -221,20 +348,62 @@ export function collectAlm05ObservedRows(input: {
 			reasons.push("invalid_key")
 			continue
 		}
+		const cell = `${obs.arm}:${obs.key}`
+		if (seen.has(cell)) {
+			reasons.push(`duplicate_observation:${cell}`)
+			continue
+		}
+		const provenance = (obs as { provenance?: unknown }).provenance
+		if (provenance === undefined || provenance === null || typeof provenance !== "object") {
+			reasons.push(`observation_missing_provenance:${cell}`)
+			continue
+		}
+		const p = provenance as Partial<Alm05ObservationProvenance>
+		if (typeof p.sourceDigest !== "string" || !SOURCE_DIGEST_PATTERN.test(p.sourceDigest)) {
+			reasons.push(`observation_malformed_provenance:${cell}`)
+			continue
+		}
+		if (p.sourceDigest !== input.expected.sourceDigest) {
+			reasons.push(`observation_stale_provenance:${cell}:${p.sourceDigest}`)
+			continue
+		}
+		if (typeof p.runId !== "string" || p.runId.length === 0) {
+			reasons.push(`observation_missing_run:${cell}`)
+			continue
+		}
+		if (p.runId !== input.expected.runId) {
+			reasons.push(`observation_wrong_run:${cell}:${p.runId}`)
+			continue
+		}
+		if (typeof p.witnessId !== "string" || p.witnessId.length === 0) {
+			reasons.push(`observation_missing_witness:${cell}`)
+			continue
+		}
+		if (typeof p.occurrence !== "string" || p.occurrence.length === 0) {
+			reasons.push(`observation_missing_occurrence:${cell}`)
+			continue
+		}
 		const facts: Record<string, string> = {}
-		for (const [name, value] of Object.entries(obs.facts)) {
+		for (const [name, value] of Object.entries(obs.facts ?? {})) {
 			if (typeof value !== "string") {
-				reasons.push(`non_string_fact:${obs.arm}:${obs.key}:${name}`)
+				reasons.push(`non_string_fact:${cell}:${name}`)
 				continue
 			}
 			facts[name] = value
 		}
+		seen.add(cell)
 		rows.push({
 			arm: obs.arm,
 			key: obs.key,
-			sourceDigest: input.sourceDigest,
+			// the ORIGINAL producer digest is preserved verbatim
+			sourceDigest: p.sourceDigest,
 			facts,
-			...(obs.metadata !== undefined ? { metadata: obs.metadata } : {}),
+			metadata: {
+				...(obs.metadata ?? {}),
+				runId: p.runId,
+				witnessId: p.witnessId,
+				occurrence: p.occurrence,
+			},
 		})
 	}
 	return { rows, reasons }

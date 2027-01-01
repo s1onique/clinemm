@@ -28,8 +28,9 @@ import {
 	collectAlm05DCorrespondence,
 	collectAlm05ECorrespondence,
 	collectAlm05ObservedRows,
+	parseAlm05ObservationArtifact,
+	parseAlm05OracleExitEvidence,
 	type Alm05CollectedRow,
-	type Alm05CorrespondenceObservation,
 } from "../verification/alm05.correspondence.collectors.ts"
 import { validateAlm05Correspondence } from "./alm05.correspondence.validator.ts"
 
@@ -75,19 +76,43 @@ function main(): number {
 	const oracleExitPath = argOf(argv, "--oracle-exit")
 	const observationsPath = argOf(argv, "--observations")
 	const outPath = argOf(argv, "--out")
-	if (oracleStdoutPath === undefined || oracleExitPath === undefined || observationsPath === undefined) {
+	const runId = argOf(argv, "--run-id")
+	const expectedSourceDigest = argOf(argv, "--expected-source-digest")
+	if (
+		oracleStdoutPath === undefined ||
+		oracleExitPath === undefined ||
+		observationsPath === undefined ||
+		runId === undefined ||
+		expectedSourceDigest === undefined
+	) {
 		process.stderr.write(
-			"usage: --oracle-stdout <file> --oracle-exit <file> --observations <file> [--out <file>]\n",
+			"usage: --oracle-stdout <file> --oracle-exit <file> --observations <file> --run-id <id> --expected-source-digest <sha256> [--out <file>]\n",
 		)
 		return 2
 	}
 
 	const sourceDigest = bindInputRoster()
+	const reasons: string[] = []
 
-	const exitCode = Number.parseInt(readFileSync(oracleExitPath, "utf8").trim(), 10)
+	// R1: the run must match the roster digest frozen BEFORE the producers ran.
+	if (sourceDigest.digest !== expectedSourceDigest) {
+		reasons.push(`input_roster_drift:${expectedSourceDigest}->${sourceDigest.digest}`)
+	}
+
+	const oracleStdoutRaw = readFileSync(oracleStdoutPath, "utf8")
+	const oracleExitRaw = readFileSync(oracleExitPath, "utf8")
+	const observationsRaw = readFileSync(observationsPath, "utf8")
+	const artifactDigests = {
+		oracleStdoutSha256: sha256(oracleStdoutRaw),
+		oracleExitSha256: sha256(oracleExitRaw),
+		observationsSha256: sha256(observationsRaw),
+	}
+
+	const exitEvidence = parseAlm05OracleExitEvidence(oracleExitRaw)
+	if (exitEvidence.reason !== undefined) reasons.push(exitEvidence.reason)
 	const dResult = collectAlm05DCorrespondence({
-		oracleStdout: readFileSync(oracleStdoutPath, "utf8"),
-		exitCode: Number.isFinite(exitCode) ? exitCode : -1,
+		oracleStdout: oracleStdoutRaw,
+		exitCode: exitEvidence.exitCode ?? -1,
 		sourceDigest: sourceDigest.digest,
 	})
 	const eResult = collectAlm05ECorrespondence({
@@ -96,35 +121,27 @@ function main(): number {
 		sourceDigest: sourceDigest.digest,
 	})
 
-	let observations: Alm05CorrespondenceObservation[] = []
-	let observationsReason: string | undefined
-	try {
-		const parsed: unknown = JSON.parse(readFileSync(observationsPath, "utf8"))
-		if (!Array.isArray(parsed)) observationsReason = "observations_not_array"
-		else observations = parsed as Alm05CorrespondenceObservation[]
-	} catch {
-		observationsReason = "observations_unreadable"
-	}
-	const rtResult = collectAlm05ObservedRows({ observations, sourceDigest: sourceDigest.digest })
+	const artifact = parseAlm05ObservationArtifact(observationsRaw)
+	const rtResult = collectAlm05ObservedRows({
+		observations: artifact.observations,
+		expected: { sourceDigest: sourceDigest.digest, runId },
+	})
 
 	const rows: Alm05CollectedRow[] = [...dResult.rows, ...eResult.rows, ...rtResult.rows]
 	const verdict = validateAlm05Correspondence({ rows, sourceDigest: sourceDigest.digest })
 
-	const reasons = [
-		...(observationsReason !== undefined ? [observationsReason] : []),
-		...dResult.reasons,
-		...eResult.reasons,
-		...rtResult.reasons,
-		...verdict.reasons,
-	]
+	reasons.push(...artifact.reasons, ...dResult.reasons, ...eResult.reasons, ...rtResult.reasons, ...verdict.reasons)
 
 	const report = {
 		schema: "ALM05_JOINED_CORRESPONDENCE_RUN",
-		version: "1.0.0",
+		version: "2.0.0",
 		sourceDigest: sourceDigest.digest,
+		invocation: { runId, expectedSourceDigest },
+		artifacts: artifactDigests,
 		inputRoster: sourceDigest.members,
 		rowCounts: { D: dResult.rows.length, E: eResult.rows.length, RT: rtResult.rows.length },
 		comparableCount: verdict.comparableCount,
+		mismatchCount: reasons.length,
 		accepted: verdict.accepted && reasons.length === 0,
 		reasons,
 	}

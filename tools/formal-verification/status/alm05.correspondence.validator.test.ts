@@ -139,8 +139,21 @@ describe("ALM-05 C8 W3b — frozen manifest + D/E/R/T collectors + independent v
 		});
 		const observations: Alm05CorrespondenceObservation[] = buildAlm05ExpectedIndex()
 			.filter((cell) => cell.arm === "R" || cell.arm === "T")
-			.map((cell) => ({ arm: cell.arm as "R" | "T", key: cell.key, facts: cell.facts }));
-		const rtResult = collectAlm05ObservedRows({ observations, sourceDigest: SOURCE_DIGEST });
+			.map((cell) => ({
+				arm: cell.arm as "R" | "T",
+				key: cell.key,
+				facts: cell.facts,
+				provenance: {
+					sourceDigest: SOURCE_DIGEST,
+					runId: "c8-joint-positive-fixture",
+					witnessId: "alm05.validator.test",
+					occurrence: `${cell.arm}:${cell.key}`,
+				},
+			}));
+		const rtResult = collectAlm05ObservedRows({
+			observations,
+			expected: { sourceDigest: SOURCE_DIGEST, runId: "c8-joint-positive-fixture" },
+		});
 		expect(rtResult.reasons).toEqual([]);
 		const rows: Alm05CollectedRow[] = [...dResult.rows, ...eResult.rows, ...rtResult.rows];
 		const verdict = validateAlm05Correspondence({ rows, sourceDigest: SOURCE_DIGEST });

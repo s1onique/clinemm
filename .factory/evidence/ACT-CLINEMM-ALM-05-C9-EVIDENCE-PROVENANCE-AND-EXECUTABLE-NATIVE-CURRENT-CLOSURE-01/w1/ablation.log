@@ -1,0 +1,38 @@
+ORIGINAL_SHA256 73a6aa4cb54e98a7e673611f587e123282a4d0a9e8a45832f6acd4a7739090f9
+
+=== ABLATION A: remove the FOREIGN D row guard (silently skip unknown names) ===
+ABLATION_A_APPLIED
+ABLATED_SHA256 be744b60785d268218720d44bb56b1d525c23932ea239c56b9c6c0ad5857b74b
+[0m[31m✗[0m [0mALM-05 C9 W1/R1 — D-arm strict protocol discrimination[2m >[0m[1m P0-01 RED->GREEN: an appended FOREIGN oracle row is refused for its intended cause[0m [0m[2m[0.39ms[0m[2m][0m
+[0m[31m✗[0m [0mALM-05 C9 W1/R1 — D-arm strict protocol discrimination[2m >[0m[1m P0-01 on the joined path: foreign D row makes the joined verdict refuse[0m [0m[2m[2.02ms[0m[2m][0m
+[0m[2m2 tests failed:[0m
+[0m[31m✗[0m [0mALM-05 C9 W1/R1 — D-arm strict protocol discrimination[2m >[0m[1m P0-01 RED->GREEN: an appended FOREIGN oracle row is refused for its intended cause[0m [0m[2m[0.39ms[0m[2m][0m
+[0m[31m✗[0m [0mALM-05 C9 W1/R1 — D-arm strict protocol discrimination[2m >[0m[1m P0-01 on the joined path: foreign D row makes the joined verdict refuse[0m [0m[2m[2.02ms[0m[2m][0m
+[0m[32m 23 pass[0m
+Ran 25 tests across 1 file. [0m[2m[[1m132.00ms[0m[2m][0m
+ABLATION_A_TEST_RC 1
+RESTORED_A_SHA256 73a6aa4cb54e98a7e673611f587e123282a4d0a9e8a45832f6acd4a7739090f9
+RESTORE_A_BYTE_IDENTICAL yes
+
+=== ABLATION B: remove the STALE-PRODUCER-DIGEST guard (accept digest B under expected A) ===
+ABLATION_B_APPLIED
+ABLATED_SHA256 7a53097dcf8bb300babbde476e58db7a8477954ee70fdb0f1f4d8aa4e5f8b081
+[0m[31m✗[0m [0mALM-05 C9 W1/R1 — R/T producer provenance is verified, never re-bound[2m >[0m[1m P0-02 RED->GREEN: an observation bearing producer digest B is REFUSED, not re-bound to A[0m [0m[2m[0.76ms[0m[2m][0m
+[0m[31m✗[0m [0mALM-05 C9 W1/R1 — R/T producer provenance is verified, never re-bound[2m >[0m[1m a single stale observation among fresh ones is refused on its own[0m [0m[2m[0.23ms[0m[2m][0m
+[0m[2m2 tests failed:[0m
+[0m[31m✗[0m [0mALM-05 C9 W1/R1 — R/T producer provenance is verified, never re-bound[2m >[0m[1m P0-02 RED->GREEN: an observation bearing producer digest B is REFUSED, not re-bound to A[0m [0m[2m[0.76ms[0m[2m][0m
+[0m[31m✗[0m [0mALM-05 C9 W1/R1 — R/T producer provenance is verified, never re-bound[2m >[0m[1m a single stale observation among fresh ones is refused on its own[0m [0m[2m[0.23ms[0m[2m][0m
+[0m[32m 23 pass[0m
+Ran 25 tests across 1 file. [0m[2m[[1m113.00ms[0m[2m][0m
+ABLATION_B_TEST_RC 1
+RESTORED_B_SHA256 73a6aa4cb54e98a7e673611f587e123282a4d0a9e8a45832f6acd4a7739090f9
+RESTORE_B_BYTE_IDENTICAL yes
+
+=== FINAL GREEN after byte-identical restore (both test files) ===
+[0m[32m✓[0m [0mALM-05 C9 W1/R1 — emitter provenance binding and artifact ingestion[2m >[0m[1m an empty observation artifact is refused[0m [0m[2m[0.02ms[0m[2m][0m
+
+[0m[32m 45 pass[0m
+[0m[2m 0 fail[0m
+ 140 expect() calls
+Ran 45 tests across 2 files. [0m[2m[[1m103.00ms[0m[2m][0m
+FINAL_RC 0
