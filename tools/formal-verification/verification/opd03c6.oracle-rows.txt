@@ -100,4 +100,3 @@ provenance:ambiguous || occ=accepted|owner=idle|held=no|recon=spent|operatorPaus
 provenance:ambiguous || occ=accepted|owner=active|held=yes|recon=spent|operatorPause=no|delivery=yes => fail_closed
 provenance:ambiguous || occ=foreign|owner=idle|held=no|recon=spent|operatorPause=no|delivery=no => fail_closed
 provenance:ambiguous || occ=accepted|owner=idle|held=no|recon=spent|operatorPause=no|delivery=yes => fail_closed
-TAMPER
