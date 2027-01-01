@@ -55,6 +55,11 @@ import {
 	resolveAndBindTaskApplicabilityForStart,
 	type TWLTaskApplicabilityRequest,
 } from "./task-work-ledger/task-applicability-intent"
+// ACT-CLINEMM-OPD-03-C3 — W2c: the STRICT restore decoder for the durable
+// terminal disposition. The persisted record is untrusted disk input, so the
+// host resume guard consults a fail-closed decode rather than a loose
+// `kind === "terminal_non_success"` check (I07/I08).
+import { restoreTerminalDisposition } from "./terminal-disposition-restore"
 import type { VscodeSessionHost } from "./vscode-session-host"
 
 type StartInput = Parameters<VscodeSessionHost["start"]>[0]
@@ -749,13 +754,24 @@ export class SdkTaskStartCoordinator {
 		// authorized new task/occurrence with a fresh identity is likewise not
 		// blocked by this record.
 		const guardedHistoryItem = await this.options.taskHistory.findHistoryItem(taskId)
-		const durableTerminal = guardedHistoryItem?.terminalDisposition
-		if (durableTerminal?.kind === "terminal_non_success") {
+		// ACT-CLINEMM-OPD-03-C3 — W2c: STRICT DECODE, FAIL CLOSED (I08, E13/E14).
+		// The durable record is untrusted disk input. A record that is PRESENT
+		// but malformed must NOT restore incumbent resumability, so the guard
+		// consults `restoreTerminalDisposition`, which returns:
+		//   - `undefined`                 → NO record: lawful incumbent resume
+		//   - `terminal_non_success`      → the SAME typed non-success (refuse)
+		//   - `unknown_non_success`       → insufficient evidence (refuse, no
+		//                                    fabricated cause, never success)
+		const restoredTerminal = restoreTerminalDisposition(guardedHistoryItem?.terminalDisposition)
+		if (restoredTerminal !== undefined) {
+			const detail =
+				restoredTerminal.kind === "terminal_non_success"
+					? `${restoredTerminal.disposition}: ${restoredTerminal.cause}` +
+						`${restoredTerminal.occurrence !== undefined ? `; occurrence=${restoredTerminal.occurrence}` : ""}`
+					: `insufficient durable evidence (${restoredTerminal.reason})`
 			Logger.warn(
 				`[SdkController] reinitExistingTaskFromId(${taskId}): REFUSED — the last accepted occurrence is a TERMINAL NON-SUCCESS ` +
-					`(${durableTerminal.disposition}: ${durableTerminal.cause}` +
-					`${durableTerminal.occurrence !== undefined ? `; occurrence=${durableTerminal.occurrence}` : ""}). ` +
-					`A same-occurrence Resume is rejected before any launch.`,
+					`(${detail}). A same-occurrence Resume is rejected before any launch.`,
 			)
 			return
 		}
