@@ -51,6 +51,32 @@ import {
 import { observeDetail as observeDetailC2 } from "./opd02c2.compiled-correspondence.ts"
 import type { PauseEvidenceInput } from "../../../apps/vscode/src/sdk/pause-authority-elm.ts"
 import { RUNTIME_INTERRUPTION_WRITER } from "../../../apps/vscode/src/shared/pause-reason.ts"
+import { MessageIdMinter } from "../../../apps/vscode/src/sdk/message-id-minter.ts"
+import {
+	buildPauseAuthorityFacts,
+	resolvePauseCauseForWriter,
+} from "../../../apps/vscode/src/sdk/turn-abort-origin.ts"
+import { TurnStateTracker } from "../../../apps/vscode/src/sdk/turn-state-tracker.ts"
+import { selectSelectedPauseReason } from "../../../apps/vscode/webview-ui/src/components/chat/pause-reason-selection.ts"
+import {
+	pauseReasonPresentation,
+	PAUSE_INTEGRITY_FAULT_LABELS,
+	PAUSE_RECONNAISSANCE_EXHAUSTED_LABEL,
+} from "../../../apps/vscode/src/shared/pause-reason.ts"
+// NOTE: `taskHeaderPresentationStateLabel` is deliberately NOT imported here.
+// It runtime-imports `@shared/pause-reason`, an alias this bun entry point
+// cannot resolve (the webview module's alias lives in the vitest route). The
+// REAL header formatter is qualified by the W2a-1 vitest witness under the
+// alias route; the C4 rows below express the SAME composition through the
+// already-imported REAL `pauseReasonPresentation` and they are labelled as
+// PANEL_FORMATTER, never as a header observation.
+import { ModelBehaviorTraceRecorder } from "../../../sdk/packages/shared/dist/index.js"
+import {
+	_resetSdkAbortCauseRetention,
+	captureSdkAbortCauseSnapshot,
+	observeSdkAbortCauseRecord,
+	setSdkAbortCauseRecordProvider,
+} from "../../../sdk/packages/core/dist/index.js"
 
 const sha256 = (buf: Buffer | string): string => createHash("sha256").update(buf).digest("hex")
 
@@ -255,6 +281,179 @@ function line(...parts: unknown[]): void {
 	console.log(parts.map((p) => String(p)).join(" "))
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// THE C4 NEW REQUIRED ROWS — transport / retention / publication identity /
+// presentation distinctions. EXPECTED values come from the TRANSPORT CONTRACT
+// (the frozen admitted member set, the frozen typed fault vocabulary, the
+// frozen presentation labels) — NEVER from an observed value.
+// ─────────────────────────────────────────────────────────────────────────────
+const C4_SESSION = "1798999000201_opd02c4_c4"
+const ADMITTED_SHORT = "twl_control_plane_bound_exhausted"
+const ADMITTED_LONG = "twl_control_plane_bound_exhausted:no_item_owns_the_execution_quantum"
+const ADMITTED_NO_SUCCESSOR = "twl_control_plane_bound_exhausted:no_admissible_successor"
+/** A 74-char NON-member: the repaired sanitizer still elides it. */
+const OVERLONG_NON_MEMBER = `${ADMITTED_LONG}:extra`
+const ELIDED_RE = /^\[STRING:\d+\]$/
+const MISMATCH_LABEL = PAUSE_INTEGRITY_FAULT_LABELS.publication_identity_mismatch
+const GENERIC_LABEL = "Paused — reason unavailable"
+
+let c4Counter = 0
+
+interface C4Row {
+	readonly id: string
+	readonly family: string
+	readonly expected: string
+	readonly observed: string
+	readonly source: string
+}
+
+function c4Retain(authority: string, reason: string, runId: string): void {
+	const recorder = new ModelBehaviorTraceRecorder()
+	recorder.setEnabled(true)
+	setSdkAbortCauseRecordProvider(() => recorder.getRecords())
+	const emit = (
+		event: "model_request_start" | "run_abort_requested" | "run_terminated",
+		payload: Record<string, unknown>,
+	): void => {
+		const stored = recorder.record(
+			event,
+			{ sessionId: C4_SESSION, runId, modelRequestId: `req_opd02c4_c4_${c4Counter}` },
+			payload,
+		)
+		observeSdkAbortCauseRecord(stored)
+		captureSdkAbortCauseSnapshot(stored)
+	}
+	emit("model_request_start", {})
+	emit("run_abort_requested", {
+		abortOrigin: "runtime_controlled_stop",
+		initiator: "agent_runtime",
+		stopAuthority: authority,
+		stopReason: reason,
+	})
+	emit("run_terminated", {
+		status: "aborted",
+		terminalPath: "controlled_stop",
+		stopReason: reason,
+		stagnationTerminalOutcome: "applied",
+		stagnationTerminalEvaluationSeq: 1,
+	})
+}
+
+interface C4Drive {
+	readonly runId: string
+	readonly readBack: unknown
+	readonly state: ReturnType<TurnStateTracker["get"]>
+}
+
+function c4Drive(authority: string, reason: string): C4Drive {
+	c4Counter += 1
+	const runId = `occ_opd02c4_c4_${c4Counter}`
+	_resetSdkAbortCauseRetention()
+	c4Retain(authority, reason, runId)
+	const facts = buildPauseAuthorityFacts(RT, C4_SESSION, runId, undefined)
+	const tracker = new TurnStateTracker(new MessageIdMinter(), (w, occ) =>
+		resolvePauseCauseForWriter(w, C4_SESSION, occ),
+	)
+	tracker.setWithWriter("resumable", undefined, {
+		writerId: RT as never,
+		taskId: "conv_opd02c4_c4",
+		epoch: 7,
+		interruptionOccurrence: runId,
+	})
+	return {
+		runId,
+		readBack: (facts.evidence as { stopReason?: string }).stopReason,
+		state: tracker.get(),
+	}
+}
+
+interface C4Gate {
+	readonly rows: readonly C4Row[]
+	readonly required: number
+	readonly passed: number
+	readonly failures: readonly string[]
+}
+
+function c4AdditiveGate(): C4Gate {
+	const rows: C4Row[] = []
+	const push = (id: string, family: string, expected: string, observed: string, source: string): void => {
+		rows.push({ id, family, expected, observed, source })
+	}
+	const fault = (d: unknown): string | undefined => (d as { fault?: string } | undefined)?.fault
+
+	// ── transport / retention: the exact 68-char admitted token is READ BACK
+	// (not elided) and its committed detail is the exact token.
+	const w426 = c4Drive("runtime_hook", ADMITTED_LONG)
+	push("C4-01-retained-readback-exact-w426", "C4-transport-retention", ADMITTED_LONG, String(w426.readBack), "BOUNDED_READBACK")
+	push("C4-02-readback-not-elided-w426", "C4-transport-retention", "false", String(ELIDED_RE.test(String(w426.readBack))), "BOUNDED_READBACK")
+	push("C4-03-committed-detail-exact-w426", "C4-transport-retention", ADMITTED_LONG, String(w426.state.pauseReason?.detail?.stopReasonCode), "COMMITTED_PROJECTION")
+	push("C4-04-committed-occurrence-exact-w426", "C4-transport-retention", w426.runId, String(w426.state.pauseReason?.sourceOccurrence), "COMMITTED_PROJECTION")
+
+	// ── the three control-plane variants keep DISTINCT exact details.
+	const w425 = c4Drive("runtime_hook", ADMITTED_SHORT)
+	const w427 = c4Drive("runtime_hook", ADMITTED_NO_SUCCESSOR)
+	push("C4-05-detail-w425-exact", "C4-transport-retention", ADMITTED_SHORT, String(w425.state.pauseReason?.detail?.stopReasonCode), "COMMITTED_PROJECTION")
+	push("C4-06-detail-w427-exact", "C4-transport-retention", ADMITTED_NO_SUCCESSOR, String(w427.state.pauseReason?.detail?.stopReasonCode), "COMMITTED_PROJECTION")
+	const three = new Set([
+		String(w425.state.pauseReason?.detail?.stopReasonCode),
+		String(w426.state.pauseReason?.detail?.stopReasonCode),
+		String(w427.state.pauseReason?.detail?.stopReasonCode),
+	])
+	push("C4-07-three-distinct-controlplane-details", "C4-transport-retention", "3", String(three.size), "COMMITTED_PROJECTION")
+
+	// ── NON-LEGACY selected publication identity.
+	const sel = selectSelectedPauseReason(w426.state, { seq: w426.state.seq })
+	push("C4-08-selected-is-committed", "C4-publication-identity", "true", String(sel === w426.state.pauseReason), "SELECTED_PROJECTION")
+	push("C4-09-selected-seq-is-commit", "C4-publication-identity", String(w426.state.seq), String(sel?.seq), "SELECTED_PROJECTION")
+	push("C4-10-selected-detail-exact", "C4-publication-identity", ADMITTED_LONG, String(sel?.detail?.stopReasonCode), "SELECTED_PROJECTION")
+	push("C4-11-selected-occurrence-exact", "C4-publication-identity", w426.runId, String(sel?.sourceOccurrence), "SELECTED_PROJECTION")
+	const mism = selectSelectedPauseReason(w426.state, { seq: w426.state.seq + 1 })
+	push("C4-12-mismatch-fault-typed", "C4-publication-identity", "publication_identity_mismatch", String(fault(mism?.diagnosis)), "SELECTED_PROJECTION")
+	push("C4-13-mismatch-no-borrowed-detail", "C4-publication-identity", "undefined", String(mism?.detail?.stopReasonCode), "SELECTED_PROJECTION")
+	push("C4-14-mismatch-no-borrowed-occurrence", "C4-publication-identity", "undefined", String(mism?.sourceOccurrence), "SELECTED_PROJECTION")
+	push("C4-15-mismatch-seq-is-selected", "C4-publication-identity", String(w426.state.seq + 1), String(mism?.seq), "SELECTED_PROJECTION")
+	push("C4-16-mismatch-label", "C4-publication-identity", MISMATCH_LABEL, pauseReasonPresentation(mism).label, "PANEL_FORMATTER")
+	push("C4-17-matched-label-not-generic", "C4-publication-identity", "false", String(pauseReasonPresentation(sel).label === GENERIC_LABEL), "PANEL_FORMATTER")
+	c4AdditiveGate2(rows, push, fault)
+	const failures = rows
+		.filter((r) => r.expected !== r.observed)
+		.map((r) => `C4_ROW:${r.id}:expected=${r.expected}:observed=${r.observed}`)
+	return { rows, required: rows.length, passed: rows.filter((r) => r.expected === r.observed).length, failures }
+}
+
+type C4Push = (id: string, family: string, expected: string, observed: string, source: string) => void
+
+/** Presentation distinctions and the UNCHANGED privacy behaviour. */
+function c4AdditiveGate2(rows: C4Row[], push: C4Push, _fault: (d: unknown) => string | undefined): void {
+	// ── presentation distinction W4-15 vs W4-16 on the real formatter.
+	const w415 = c4Drive("terminal_authority", "execution_stagnation_recovery_exhausted")
+	const w416 = c4Drive("terminal_authority", "execution_stagnation_reconnaissance_continuation_exhausted")
+	const p15 = pauseReasonPresentation(selectSelectedPauseReason(w415.state, { seq: w415.state.seq }))
+	const p16 = pauseReasonPresentation(selectSelectedPauseReason(w416.state, { seq: w416.state.seq }))
+	push("C4-18-w416-reconnaissance-label", "C4-presentation", PAUSE_RECONNAISSANCE_EXHAUSTED_LABEL, p16.label, "PANEL_FORMATTER")
+	push("C4-19-w415-label-distinct", "C4-presentation", "distinct", p15.label === p16.label ? "same" : "distinct", "PANEL_FORMATTER")
+	push("C4-20-w415-detail-distinct", "C4-presentation", "distinct", p15.detail === p16.detail ? "same" : "distinct", "PANEL_FORMATTER")
+
+	// ── privacy unchanged: an over-long NON-member elides, no detail minted.
+	const elided = c4Drive("runtime_hook", OVERLONG_NON_MEMBER)
+	push("C4-21-overlong-nonmember-elided", "C4-privacy", `[STRING:${OVERLONG_NON_MEMBER.length}]`, String(elided.readBack), "BOUNDED_READBACK")
+	push("C4-22-elided-no-detail", "C4-privacy", "undefined", String(elided.state.pauseReason?.detail?.stopReasonCode), "COMMITTED_PROJECTION")
+
+	// ── the 64/65 ceiling and forbidden-key redaction stay UNCHANGED.
+	const rec = new ModelBehaviorTraceRecorder()
+	rec.setEnabled(true)
+	const boundary = rec.record(
+		"run_terminated",
+		{ sessionId: C4_SESSION, runId: "run_c4_boundary", modelRequestId: "req_c4_boundary" },
+		{ exactly64: "B".repeat(64), exactly65: "C".repeat(65), token: "sk-syntheticvalue0000000000" },
+	)
+	const bp = (boundary?.payload ?? {}) as Record<string, unknown>
+	push("C4-23-boundary-64-survives", "C4-privacy", "B".repeat(64), String(bp.exactly64), "SANITIZER")
+	push("C4-24-boundary-65-elides", "C4-privacy", "[STRING:65]", String(bp.exactly65), "SANITIZER")
+	push("C4-25-forbidden-key-redacted", "C4-privacy", "[REDACTED_BY_TRACE_SCHEMA]", String(bp.token), "SANITIZER")
+	void rows
+}
+
 function main(): void {
 	const failures: string[] = []
 
@@ -317,6 +516,24 @@ function main(): void {
 	const post = postCompareReverify(inv)
 	line(`post_compare_failures=${post.length}`)
 	for (const p of post) failures.push(`POST:${p}`)
+
+	// 6. THE C4 NEW REQUIRED ROWS — transport / retention / publication
+	// identity / presentation / privacy, with per-row source and evidence class.
+	const c4 = c4AdditiveGate()
+	line("# stage=C4-additive-required-rows")
+	const c4Families = new Map<string, { required: number; passed: number }>()
+	for (const row of c4.rows) {
+		const f = c4Families.get(row.family) ?? { required: 0, passed: 0 }
+		f.required += 1
+		if (row.expected === row.observed) f.passed += 1
+		c4Families.set(row.family, f)
+		line(`c4_row=${row.id} family=${row.family} source=${row.source} expected_sha=${sha256(row.expected).slice(0, 12)} observed_sha=${sha256(row.observed).slice(0, 12)} pass=${row.expected === row.observed}`)
+	}
+	for (const [name, c] of c4Families) {
+		line(`c4_family=${name} required=${c.required} compared=${c.required} passed=${c.passed}`)
+	}
+	line(`C4_TOTAL rows required=${c4.required} compared=${c4.required} passed=${c4.passed} failed=${c4.required - c4.passed}`)
+	for (const f of c4.failures) failures.push(f)
 
 	line(`FAILURES=${failures.length}`)
 	for (const f of failures) console.error(`FAILURE ${f}`)

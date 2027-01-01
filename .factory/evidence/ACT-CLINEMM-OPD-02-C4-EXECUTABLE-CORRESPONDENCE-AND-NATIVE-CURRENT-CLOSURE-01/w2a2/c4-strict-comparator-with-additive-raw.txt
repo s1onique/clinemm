@@ -1,0 +1,61 @@
+roster_digest=908d73654975404fdaed892c81724e5b719810d5b46320f37d6c0da35084b7af
+frozen_roster_digest=908d73654975404fdaed892c81724e5b719810d5b46320f37d6c0da35084b7af
+subject_head=49023e3e01bee7ae685a080b7fe08ef866c44a24 subject_tree=1e97672edd4e9735b449c532156c534ab63f90cb
+artifact_sha256=78ef1fe61b2447a8af8ec27929febff847ac52a13f82dade78c6318d04c28b5b size=151019
+model_sha256=7d42a4dba6a9d7e5c9a66e89cc763d314ff7e7c670e6d811a9bd0affea63785d harness_sha256=d494a782336b08ea1ce5702ea077f6f0caf24921b443517ceaaa4e8bfd1d60c5
+input_closure_sha256=8d88aa096f036b60aa47e147b1de16289cb726b61f72da4dcd724d611e4e3caa
+roster_count=56
+admission_failures=0
+oracle_rows=56
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+dispatch=56
+family=F1-operator-cancel required=2 executed=2 compared=2 passed=2 diag=4/4 detail=0/0 inputKey=2/2
+family=F2-mode-switch-legacy required=2 executed=2 compared=2 passed=2 diag=4/4 detail=0/0 inputKey=2/2
+family=F3a-containment-hold required=1 executed=1 compared=1 passed=1 diag=2/2 detail=0/0 inputKey=1/1
+family=F3b-bcb-hold required=8 executed=8 compared=8 passed=8 diag=16/16 detail=0/0 inputKey=8/8
+family=F4-applied-runtime required=15 executed=15 compared=15 passed=15 diag=15/15 detail=15/15 inputKey=15/15
+family=F5-adverse-evidence required=6 executed=6 compared=6 passed=6 diag=6/6 detail=3/3 inputKey=6/6
+family=F6-unadmitted-tuple required=7 executed=7 compared=7 passed=7 diag=7/7 detail=7/7 inputKey=7/7
+family=F6c-unknown-writer required=1 executed=1 compared=1 passed=1 diag=2/2 detail=0/0 inputKey=1/1
+family=A1-occurrence-acquisition required=7 executed=7 compared=7 passed=7 diag=7/7 detail=0/0 inputKey=0/0
+family=A2-consumer-selection required=2 executed=2 compared=2 passed=2 diag=2/2 detail=0/0 inputKey=0/0
+family=A3-decode-fail-closed required=3 executed=3 compared=3 passed=3 diag=3/3 detail=0/0 inputKey=0/0
+family=A4-non-pause-clearing required=2 executed=2 compared=2 passed=2 diag=2/2 detail=0/0 inputKey=0/0
+TOTAL rows required=56 executed=56 compared=56 passed=56
+TOTAL diag=70/70 detail=25/25 inputKey=42/42 mismatches=0
+# stage=C4-strict-detail-gate
+strict_required=19 observed=19 refused=0 substituted=0
+post_compare_failures=0
+# stage=C4-additive-required-rows
+c4_row=C4-01-retained-readback-exact-w426 family=C4-transport-retention source=BOUNDED_READBACK expected_sha=7b445be3eefe observed_sha=7b445be3eefe pass=true
+c4_row=C4-02-readback-not-elided-w426 family=C4-transport-retention source=BOUNDED_READBACK expected_sha=fcbcf165908d observed_sha=fcbcf165908d pass=true
+c4_row=C4-03-committed-detail-exact-w426 family=C4-transport-retention source=COMMITTED_PROJECTION expected_sha=7b445be3eefe observed_sha=7b445be3eefe pass=true
+c4_row=C4-04-committed-occurrence-exact-w426 family=C4-transport-retention source=COMMITTED_PROJECTION expected_sha=6b438a89926b observed_sha=6b438a89926b pass=true
+c4_row=C4-05-detail-w425-exact family=C4-transport-retention source=COMMITTED_PROJECTION expected_sha=2c18aa51bf1d observed_sha=2c18aa51bf1d pass=true
+c4_row=C4-06-detail-w427-exact family=C4-transport-retention source=COMMITTED_PROJECTION expected_sha=298e24a1ec68 observed_sha=298e24a1ec68 pass=true
+c4_row=C4-07-three-distinct-controlplane-details family=C4-transport-retention source=COMMITTED_PROJECTION expected_sha=4e07408562be observed_sha=4e07408562be pass=true
+c4_row=C4-08-selected-is-committed family=C4-publication-identity source=SELECTED_PROJECTION expected_sha=b5bea41b6c62 observed_sha=b5bea41b6c62 pass=true
+c4_row=C4-09-selected-seq-is-commit family=C4-publication-identity source=SELECTED_PROJECTION expected_sha=d4735e3a265e observed_sha=d4735e3a265e pass=true
+c4_row=C4-10-selected-detail-exact family=C4-publication-identity source=SELECTED_PROJECTION expected_sha=7b445be3eefe observed_sha=7b445be3eefe pass=true
+c4_row=C4-11-selected-occurrence-exact family=C4-publication-identity source=SELECTED_PROJECTION expected_sha=6b438a89926b observed_sha=6b438a89926b pass=true
+c4_row=C4-12-mismatch-fault-typed family=C4-publication-identity source=SELECTED_PROJECTION expected_sha=c9159a62a51e observed_sha=c9159a62a51e pass=true
+c4_row=C4-13-mismatch-no-borrowed-detail family=C4-publication-identity source=SELECTED_PROJECTION expected_sha=eb045d78d273 observed_sha=eb045d78d273 pass=true
+c4_row=C4-14-mismatch-no-borrowed-occurrence family=C4-publication-identity source=SELECTED_PROJECTION expected_sha=eb045d78d273 observed_sha=eb045d78d273 pass=true
+c4_row=C4-15-mismatch-seq-is-selected family=C4-publication-identity source=SELECTED_PROJECTION expected_sha=4e07408562be observed_sha=4e07408562be pass=true
+c4_row=C4-16-mismatch-label family=C4-publication-identity source=PANEL_FORMATTER expected_sha=e5a628b6adc4 observed_sha=e5a628b6adc4 pass=true
+c4_row=C4-17-matched-label-not-generic family=C4-publication-identity source=PANEL_FORMATTER expected_sha=fcbcf165908d observed_sha=fcbcf165908d pass=true
+c4_row=C4-18-w416-reconnaissance-label family=C4-presentation source=PANEL_FORMATTER expected_sha=28d3c3eac864 observed_sha=28d3c3eac864 pass=true
+c4_row=C4-19-w415-label-distinct family=C4-presentation source=PANEL_FORMATTER expected_sha=54c9e847ed79 observed_sha=54c9e847ed79 pass=true
+c4_row=C4-20-w415-detail-distinct family=C4-presentation source=PANEL_FORMATTER expected_sha=54c9e847ed79 observed_sha=54c9e847ed79 pass=true
+c4_row=C4-21-overlong-nonmember-elided family=C4-privacy source=BOUNDED_READBACK expected_sha=5d26e73e1e17 observed_sha=5d26e73e1e17 pass=true
+c4_row=C4-22-elided-no-detail family=C4-privacy source=COMMITTED_PROJECTION expected_sha=eb045d78d273 observed_sha=eb045d78d273 pass=true
+c4_row=C4-23-boundary-64-survives family=C4-privacy source=SANITIZER expected_sha=c422e7070cb1 observed_sha=c422e7070cb1 pass=true
+c4_row=C4-24-boundary-65-elides family=C4-privacy source=SANITIZER expected_sha=d943dbd67bfa observed_sha=d943dbd67bfa pass=true
+c4_row=C4-25-forbidden-key-redacted family=C4-privacy source=SANITIZER expected_sha=6c56d06381db observed_sha=6c56d06381db pass=true
+c4_family=C4-transport-retention required=7 compared=7 passed=7
+c4_family=C4-publication-identity required=10 compared=10 passed=10
+c4_family=C4-presentation required=3 compared=3 passed=3
+c4_family=C4-privacy required=5 compared=5 passed=5
+C4_TOTAL rows required=25 compared=25 passed=25 failed=0
+FAILURES=0
+ALL_PASS=true
