@@ -725,6 +725,16 @@ export default defineConfig({
 			// `vitest.config.opd02c3.ts`, so the file is excluded here.
 			// Mirrored in `tsconfig.json` exclude (the RBE01 invariant).
 			"src/sdk/__tests__/opd02c3.typed-stop-reason-conservation.witness.test.ts",
+			// ACT-CLINEMM-OPD-02-C4 (W2a-1): the EXECUTABLE CORRESPONDENCE
+			// witness. It drives the ACTUAL production ingestion wrapper
+			// `recordModelBehaviorTrace` over the SINGLETON recorder and reads
+			// the retained value back out of the REAL compiled-dist abort-cause
+			// retention, then the REAL non-legacy selected-publication rule and
+			// the REAL operator formatters. That requires the `@cline/core`
+			// alias to the COMPILED workspace artifact — the alias lives ONLY in
+			// its own ACT-owned route config `vitest.config.opd02c4.ts`, so the
+			// file is excluded from this base route.
+			"src/sdk/__tests__/opd02c4.executable-correspondence.witness.test.ts",
 		],
 		// Several suites lazily `await import()` their subject inside the first test
 		// (needed so vi.mock factories apply first). That import pulls in heavy
