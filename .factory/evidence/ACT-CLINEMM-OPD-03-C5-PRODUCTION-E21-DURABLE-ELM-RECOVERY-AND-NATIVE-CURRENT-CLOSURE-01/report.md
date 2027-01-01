@@ -139,6 +139,78 @@ C5_C_ORDER {"reservesInTs":true,"schedulesInTs":true,"consultsElmBeforeReserving
 (`!(fault && reconciliation === "exhausted")`), and the effect
 `case "admit_reconciliation"` (`:1792`) falls through to a no-op.
 
+## 4.6 E21 ATOMICITY / NON-DELAY DISCRIMINATOR (ACT-authorised D3/D2 outcome for P0-A)
+
+The ACT authorises exactly this artefact when bounded recon shows no legitimate
+transient visibility opportunity exists in supported production paths:
+
+> "If bounded recon proves no legitimate transient opportunity exists in
+> supported production paths even after authorized minimal wiring, produce real
+> atomicity/non-delay discriminator and D3 or D2 with specific contract
+> amendment proposal."
+
+Executed discriminator (committed at `249b07736`,
+`apps/vscode/src/sdk/__tests__/opd03-c5-e21-atomicity-discriminator.test.ts`,
+3 passed / 3):
+
+```
+E21_ATOMICITY_DISCRIMINATOR {"runtimeFactAssignments":1,
+ "adapterSpreadsFactOntoTerminalEvent":true,
+ "translatorReadsFactFromSameEvent":true,
+ "translatorSlotWriters":1,
+ "setTurnInterruptedCallSites":1}
+```
+
+What this establishes, from the REAL sources:
+
+1. `sdk/packages/agents/src/agent-runtime.ts` assigns `result.appliedStop`
+   **exactly once**, on the same `AgentRunResult` the adapter translates.
+2. `runtime-event-adapter.ts` spreads **that same field** onto the ONE terminal
+   `done` event (`...(result.appliedStop !== undefined ? { appliedStop: result.appliedStop } : {})`).
+3. `message-translator.ts:3066-3071` reads the fact **from that same event**
+   (`event.appliedStop`) and `setTurnInterrupted` is the **sole** production
+   writer of the retained slot (`this.turnAppliedStop = interrupted ? appliedStop : undefined`,
+   one writer, one call site).
+4. The slot is cleared only at the next user-turn boundary, so it cannot be
+   *delayed into* existence.
+
+Therefore the committed applied-stop fact is either already present at terminal
+ingress or never committed at all: there is **no** legitimate transport /
+storage / retention delay, and the E21 premise ("transiently unavailable, later
+visible through a real distinct observation boundary") has **no production
+carrier** in the current producer/adapter/translator path.
+
+Consequence: a positive E21 GREEN is NOT achievable by wiring a provider. The
+C4 reconciliation machinery is vacuous in production — the RED at 4.2 shows the
+real harm: with the fact retained, the coordinator publishes the fail-closed
+`internal_execution_error` / `no_matching_applied_terminal` and writes no
+reservation at all.
+
+### Contract amendment proposal (specific)
+
+The ACT's E21 requirement presupposes a delayed-visibility carrier that does
+not exist. Amendment proposal, minimal and inside OPD-03:
+
+- **A-1 (scope)**: Replace the E21 "transiently unavailable applied-stop fact"
+  premise with the *actually reachable* gap: the applied-stop fact is atomic
+  with the terminal event, so the reachable failure is (i) a terminal event
+  that carries **no** fact (runtime committed none) and (ii) the turn-scoped
+  slot being **cleared** before a deferred-Q5 / straggler evaluation runs.
+  E21 should be redefined as: *the accepted owner's fact is destroyed by
+  turn-boundary clearing between ingress and a deferred evaluation*, which IS a
+  real production path.
+- **A-2 (mechanism)**: Provide the retained fact an occurrence-keyed,
+  authoritative committed store (populated at the same committing boundary as
+  `result.appliedStop`) OR make the deferred routes carry the sighted fact on
+  their marker (the C4 `carriedAppliedStop` pattern) for all writers, and prove
+  it. Only then is a distinct observation boundary meaningful.
+- **A-3 (admission order)**: Independent of A-1/A-2, the P0-C and P0-B findings
+  stand unchanged and remain mandatory: Elm admission BEFORE reservation, an
+  acknowledged durable commit, owner-local retirement and an absolute deadline.
+
+Until this amendment is ruled on, P0-A is **not** repairable by provider wiring
+alone, and E21 must not be counted as a vacuous PASS.
+
 ## 5. Honest limitations of this RED corpus
 
 - P0-A is proved structurally (option absent from the real composition) and
