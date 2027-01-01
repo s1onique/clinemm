@@ -97,12 +97,15 @@ describe("ALM-05 C8 W3b — frozen manifest + D/E/R/T collectors + independent v
 		expect(verdict.accepted).toBe(false);
 		expect(verdict.cellCount).toBe(36);
 		// 36 CELLS, 29 comparable RELATIONS — the numbers are not the same thing.
-		expect(verdict.comparableCount).toBe(29);
+		// C11/W2c (c11-r-q09): R:Q09 was reclassified capture_insufficient ->
+		// semantic_equality on a discriminating execution (same trusted call id
+		// terminal replay adds NO row; two distinct calls with identical action
+		// text independently decided, never retried; equivalence stays UNKNOWN).
+		expect(verdict.comparableCount).toBe(30);
 		expect(verdict.relations.captureInsufficient).toEqual([
 			"E:Q05",
 			"R:Q06b",
 			"R:Q06c",
-			"R:Q09",
 			"R:Q12",
 			"R:Q14",
 			"R:Q15",
@@ -178,7 +181,7 @@ describe("ALM-05 C8 W3b — frozen manifest + D/E/R/T collectors + independent v
 		expect(verdict.reasons.every((reason) => reason.startsWith("capture_insufficient_relation:"))).toBe(true);
 		expect(verdict.accepted).toBe(false);
 		expect(verdict.cellCount).toBe(36);
-		expect(verdict.comparableCount).toBe(29);
+		expect(verdict.comparableCount).toBe(30);
 	});
 });
 

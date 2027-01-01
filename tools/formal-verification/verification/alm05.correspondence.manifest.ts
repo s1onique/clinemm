@@ -655,9 +655,16 @@ export const ALM05_CELL_RELATIONS: Readonly<Record<string, Alm05RelationKind>> =
 	"R:Q06c": "capture_insufficient",
 	"R:Q07": "semantic_equality",
 	"R:Q08": "semantic_equality",
-	// C9/R2 correction: identical command text plus distinct call IDs does not
-	// close ambiguous / replayed identity.
-	"R:Q09": "capture_insufficient",
+	// C11/W2c (c11-r-q09): the original proposition is preserved. The C10 replay
+	// witness now supplies a discriminating execution that the C9/R2 observation
+	// lacked: the same trusted call id terminal replay adds NO row
+	// (repeatedTerminalRowsAdded measured 0), two distinct calls with IDENTICAL
+	// action text were each independently decided and neither retried
+	// (independentAuthorityDecisions 1, automaticSameActionRetries 0, execute
+	// never called), no equivalence classifier exists on this receiving path so
+	// request/effect equivalence stays UNKNOWN, and the emitted row is bound in
+	// the campaign observation run with run/source/witness provenance.
+	"R:Q09": "semantic_equality",
 	"R:Q10": "semantic_equality",
 	"R:Q11": "semantic_equality",
 	// C9/R2 correction: checking a formatted string that CONTAINS a blocker
