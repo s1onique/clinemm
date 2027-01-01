@@ -271,6 +271,15 @@ interface HarnessOptions {
 		readonly getGlobalStateKey: (key: string) => unknown
 		readonly setGlobalStateBatch: (batch: Record<string, unknown>) => void
 	}
+	/**
+	 * ACT-CLINEMM-OPD-03-C3 — E23 pending-drain arm.
+	 *
+	 * The REAL production query `hasRunningBackgroundJobForOwner` ("does this
+	 * session still own a RUNNING background job?"). Supplying it lets a
+	 * witness vary whether an INDEPENDENTLY ADMITTED DRAIN is in flight. The
+	 * DEFAULT is `() => false`, so every existing witness is unaffected.
+	 */
+	readonly hasRunningBackgroundJobForOwner?: (ownerSessionId: string | undefined) => boolean
 }
 
 function makeHarness(activeSessionId: string = SESSION_ID, options: HarnessOptions = {}): Harness {
@@ -340,7 +349,7 @@ function makeHarness(activeSessionId: string = SESSION_ID, options: HarnessOptio
 		wasWakeDelivered: () => false,
 		wasWakeDispatchRequested: () => false,
 		wasWakeDispatchFailed: () => false,
-		hasRunningBackgroundJobForOwner: () => false,
+		hasRunningBackgroundJobForOwner: options.hasRunningBackgroundJobForOwner ?? (() => false),
 		// The REQUIRED RESULT CONSUMPTION the settlement path drains. Both
 		// conjuncts are wired: the COUNT (the BCB01 §0.1 second conjunct) and
 		// the HELD-ID LIST (the authoritative held-set signal when the two
@@ -1717,5 +1726,53 @@ describe("ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host
 		// as a side effect of our owner terminating.
 		expect(notify.unconsumedTerminalCountForOwner(FOREIGN_SESSION, FOREIGN_TASK)).toBeGreaterThan(0)
 		expect(notify.unconsumedOwnedTerminalJobIdsForOwner(FOREIGN_SESSION, FOREIGN_TASK)).toContain(FOREIGN_JOB)
+	})
+
+	/**
+	 * ACT-CLINEMM-OPD-03-C3 — E23 PENDING-DRAIN arm: an independently admitted
+	 * background drain is NOT a dead end (I09).
+	 *
+	 * The SAME real applied completion dead end as E01 — the real runtime, the
+	 * real adapter, translator, coordinator and tracker — but with the session
+	 * STILL OWNING a running background job (the REAL production query
+	 * `hasRunningBackgroundJobForOwner`) and NO retained owner receipt.
+	 *
+	 * The observation is recorded verbatim so the committed lifecycle is
+	 * reported honestly rather than assumed.
+	 *
+	 * EVIDENCE CLASS: SYNTHETIC_REAL_PRODUCTION_SEAM.
+	 */
+	it("OPD-03 C3 E23 — a pending OWNED background drain is not a dead end", async () => {
+		process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "1"
+
+		const DRAIN_SESSION = "SESSION-C3-E23-DRAIN"
+		const outcome = await driveRealRuntime(DRAIN_SESSION, true)
+		expect(outcome.status).toBe("aborted")
+
+		const h = makeHarness(DRAIN_SESSION, { hasRunningBackgroundJobForOwner: () => true })
+		const delivered = await deliverRuntimeEvents(h, outcome.runtimeEvents, h.activeSessionId)
+		expect(delivered.terminalReason).toBe("aborted")
+
+		const writes = h.phaseWrites()
+		// Recorded verbatim: the ACTUAL committed lifecycle under a live drain.
+		// Observed on this subject: `writes: []`, final phase `idle` — the
+		// coordinator committed NOTHING while the session still owned a running
+		// background job.
+		// eslint-disable-next-line no-console
+		console.log("[E23-DRAIN] writes:", JSON.stringify(writes), "final phase:", h.tracker.currentPhase)
+
+		// I09 — the pending OWNED drain is NOT prematurely terminalized: the
+		// terminal non-success is withheld so the drain keeps its observation
+		// and release opportunity.
+		expect(
+			writes.filter((w) => w.phase === "terminal_non_success"),
+			`a still-running OWNED drain must not be prematurely terminalized; writes: ${JSON.stringify(writes)}`,
+		).toHaveLength(0)
+		// The drain never fabricates an actionable pause ...
+		expect(writes.filter((w) => w.phase === "resumable")).toHaveLength(0)
+		// ... never fabricates a success ...
+		expect(writes.filter((w) => w.phase === "completed")).toHaveLength(0)
+		// ... and never fabricates a false "Your turn".
+		expect(writes.filter((w) => w.phase === "awaiting_followup")).toHaveLength(0)
 	})
 })
