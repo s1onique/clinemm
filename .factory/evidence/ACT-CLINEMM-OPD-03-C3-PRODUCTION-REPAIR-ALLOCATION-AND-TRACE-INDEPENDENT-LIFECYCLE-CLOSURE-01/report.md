@@ -959,3 +959,55 @@ condition (full E01–E26 with subcases on the C3 subject) is not met.
 
 No root attestation. This D2 addendum is not a success result.
 
+---
+
+## S5.11 E25 — RENDERED activity status (finalization and terminal failure)
+
+`apps/vscode/webview-ui/src/components/chat/chat-view/__tests__/opd03-c3-e25.activity-status.test.tsx`
+(commit `f32aae2f9de4874e9836d14decb4b158b0f843c2`, tree
+`56c030bc9e6f795bb04f44b1085b8d12090ac0ac`).
+
+Observed in the webview project: **Test Files 1 passed (1) / Tests 4 passed (4)**.
+
+| Case | Observed |
+| --- | --- |
+| `finalizing` (admitted continuation in flight) | header contains **"Finalizing results"**; **not** "Working", **not** "Paused", **not** a success claim; **no** `[data-pause-reason]` panel and **no** /resume/i affordance |
+| committed terminal failure | header contains **"Stopped"**; **not** "Recovering" (no permanent recovery spinner), **not** "Working" (no activity after recovery ended), **not** "Finalizing"; no Resume affordance |
+| diagnostic identity | header contains **neither** `kernel_execution_failure` **nor** `internal_execution_error` |
+
+**CONTROL:** a genuinely actionable `resumable` publication DOES render its
+panel and the header DOES contain "Paused", so the absences are discrimination
+and not an inert render.
+
+## S5.12 Rows still NOT executed after this session
+
+- **E21** — the TRANSIENT-SUCCESS arm of the bounded read-only reconciliation
+  (the fault arm and the exhausted arm are witnessed by E22/E24). Not executed:
+  constructing a GENUINE transient availability change at the real seam — the
+  reconcile re-reads the SAME providers within one synchronous classification —
+  requires a real provider that legitimately changes state between the two
+  reads; that construction was not established, so the row is recorded as
+  NOT_EXECUTED rather than approximated with a mocked probe.
+- **E23** — the pending/retained vs unavailable and foreign/stale job family
+  subcases (the retained-receipt path itself is witnessed by E19).
+- **W3** (`OPD03-C3-FORMAL`) and **W4** (`OPD03-C3-NATIVE`) — declared, not
+  executed.
+
+## S5.13 Commits delivered this session (local only, PUSH=NONE)
+
+| Commit | Tree | Content |
+| --- | --- | --- |
+| `85750f22a` | `8f7d5f24a5f9ccc90adafa260ef018f221fa4c9d` | E20 witness + conserved S4 addendum |
+| `c3f10bc60` | `67343d521b3dea12565c158f149618106941eafe` | E26 census witness |
+| `02a9c1446` | `c3c9758422c5a4f067700e8fb9fb487f1cc28350` | E11/M24 rendered terminal surfaces |
+| `5ac453d4d` | `81e473c03f010322002e8e03dfbb276a51bac3de` | sealed S5 evidence part 1 |
+| `394234834` | `78f2b545d0a1389593d6a3555457de2294337460` | sealed S5 addendum part 2 |
+| `f32aae2f9` | `56c030bc9e6f795bb04f44b1085b8d12090ac0ac` | E25 rendered activity status |
+
+Four NEW executable witness rows (E20, E26, E11/M24, E25) — all GREEN on the
+committed subject. NO production source was changed in this session: the
+inherited repair (W2a/W2b/W2c) was already committed by prior sessions, and this
+session's job was evidence, where two of MY OWN over-assertions were caught by
+real failures rather than papered over.
+
+
