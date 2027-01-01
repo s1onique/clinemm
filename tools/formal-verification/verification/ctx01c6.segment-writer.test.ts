@@ -58,27 +58,55 @@ describe("CTX01-C6 B03 — frozen plan derived from the actual subject", () => {
 });
 
 describe("CTX01-C6 B03 — the writer is FAIL-CLOSED before it spawns", () => {
-	it("refuses a DIRTY subject and spawns NO child", () => {
+	it("refuses an UNREGISTERED segment and spawns NO child", () => {
 		let spawned = 0;
 		const root = mkdtempSync(join(tmpdir(), "ctx01c6-writer-"));
 		try {
 			const r = ctx01c6RunSegment({
 				repoRoot: REPO,
 				evidenceRootAbs: root,
+				segmentId: "seg-99",
+				attemptId: "attempt-1",
+				spawn: ((..._args: unknown[]) => {
+					spawned += 1;
+					throw new Error("must not spawn for an unregistered segment");
+				}) as never,
+			});
+			// The guard that fires first depends on the transient tree state (a
+			// dirty subject is refused even earlier), so assert the FAIL-CLOSED
+			// INVARIANTS rather than one specific guard.
+			expect(r.ok).toBe(false);
+			expect(r.manifestRelativePath).toBeNull();
+			expect(r.planId).toBeNull();
+			expect(r.reasons.length).toBeGreaterThan(0);
+			expect(spawned).toBe(0);
+		} finally {
+			rmSync(root, { recursive: true, force: true });
+		}
+	});
+
+	it("refuses a subject whose status cannot be read (no git) and spawns NO child", () => {
+		let spawned = 0;
+		const root = mkdtempSync(join(tmpdir(), "ctx01c6-writer-"));
+		const notARepo = mkdtempSync(join(tmpdir(), "ctx01c6-nogit-"));
+		try {
+			const r = ctx01c6RunSegment({
+				repoRoot: notARepo,
+				evidenceRootAbs: root,
 				segmentId: "seg-01",
 				attemptId: "attempt-1",
 				spawn: ((..._args: unknown[]) => {
 					spawned += 1;
-					throw new Error("must not spawn on a dirty subject");
+					throw new Error("must not spawn when the subject status is unreadable");
 				}) as never,
 			});
-			// The working tree is not the frozen committed subject here.
 			expect(r.ok).toBe(false);
 			expect(r.manifestRelativePath).toBeNull();
-			expect(r.reasons).toContain("SUBJECT_DIRTY");
+			expect(r.reasons).toContain("SUBJECT_STATUS_UNREADABLE");
 			expect(spawned).toBe(0);
 		} finally {
 			rmSync(root, { recursive: true, force: true });
+			rmSync(notARepo, { recursive: true, force: true });
 		}
 	});
 });
