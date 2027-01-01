@@ -163,7 +163,6 @@ export const ALM05_PHASE_CHILD_ROSTER: Readonly<
 				"--out-dir",
 				ALM05_INVOCATION_ROOT_PLACEHOLDER,
 			],
-			stdoutArtifact: "mutant-roster.stdout.log",
 			writesArtifacts: ALM05_PHASE_ARTIFACT_FILES.MUTANT_ROSTER,
 		},
 	],
@@ -176,7 +175,6 @@ export const ALM05_PHASE_CHILD_ROSTER: Readonly<
 				"--out-dir",
 				ALM05_INVOCATION_ROOT_PLACEHOLDER,
 			],
-			stdoutArtifact: "adverse-controls.stdout.log",
 			writesArtifacts: ALM05_PHASE_ARTIFACT_FILES.ADVERSE_CONTROLS,
 		},
 	],
@@ -371,7 +369,10 @@ export function executeAlm05Phases(options: Alm05PhaseExecutionOptions): Alm05Ph
 					continue
 				}
 				const text = readFileSync(abs, "utf8")
-				if (text.trim().length === 0) {
+				// A `.stderr.log` being empty is a legitimate observed fact (a clean
+				// child writes nothing to stderr); every other declared artifact must
+				// carry content.
+				if (text.trim().length === 0 && !declared.endsWith(".stderr.log")) {
 					phaseFailed = true
 					failures.push(`ALM05_PHASE_CHILD_ARTIFACT_EMPTY:${phaseId}:${declared}`)
 					continue

@@ -145,9 +145,14 @@ export function runAlm05MutationRoster(options: RunOptions): readonly Alm05Mutat
 			throw new Error(`alm05_mutation_unknown_id:${spec.id}`)
 		}
 		const occurrences = original.split(spec.pattern).length - 1
-		if (occurrences !== 1) {
+		if (occurrences < 1) {
 			throw new Error(`alm05_mutation_pattern_arity:${spec.id}:${occurrences}`)
 		}
+		// The ORIGINAL runner substituted with `perl -e 's/\Q$pattern\E/$repl/'`
+		// — FIRST occurrence only, no /g. `String.prototype.replace` with a
+		// string pattern has the same first-occurrence semantics, so M06 (whose
+		// pattern also appears in a later lemma precondition) mutates exactly
+		// the function body at line 275, as the C8 M06.dfy copy did.
 		const mutated = original.replace(spec.pattern, spec.replacement)
 		if (mutated === original) {
 			throw new Error(`alm05_mutation_no_change:${spec.id}`)

@@ -75,6 +75,9 @@ function main(): number {
 	const stderr = child.stderr ?? ""
 	writeFileSync(join(outDir, "oracle.stdout.log"), stdout, "utf8")
 	writeFileSync(join(outDir, "oracle.stderr.log"), stderr, "utf8")
+	// The strict exit evidence the joined correspondence run consumes: the bare
+	// direct exit code and newline, nothing else (see parseAlm05OracleExitEvidence).
+	writeFileSync(join(outDir, "oracle.exit"), `${child.status ?? -1}\n`, "utf8")
 	const exit = child.status ?? -1
 	const executed = child.status !== null
 	const summary = {
