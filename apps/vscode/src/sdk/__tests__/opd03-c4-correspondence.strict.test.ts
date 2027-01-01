@@ -165,7 +165,7 @@ const dRow = (id: string, facts: PauseAuthorityFacts, cause: string): Row => ({
 	expect: ACTIONABLE(cause),
 })
 
-const ROWS: readonly Row[] = [
+export const ROWS: readonly Row[] = [
 	/* ---- A. applied completion dead end (I04/I09) ---------------------- */
 	{ id: "A0-dead-end-no-held", facts: DEAD_END, hostFacts: host(false, false, false), expect: DEAD_END_TERMINAL },
 	{ id: "A1-dead-end-held", facts: DEAD_END, hostFacts: host(true, false, false), expect: FINALIZING(DEAD_END_DIAG) },

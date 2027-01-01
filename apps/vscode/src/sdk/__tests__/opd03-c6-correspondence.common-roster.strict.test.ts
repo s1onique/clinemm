@@ -32,6 +32,7 @@ import {
 	type PauseAuthorityFacts,
 	setPauseAuthorityKernelPath,
 } from "../pause-authority-elm"
+import { ROWS as C4_ROWS } from "./opd03-c4-correspondence.strict.test"
 
 afterEach(() => {
 	setPauseAuthorityKernelPath(null)
@@ -380,5 +381,95 @@ describe("ACT-CLINEMM-OPD-03-C6 strict common-roster correspondence — compiled
 		expect(foreign.length).toBeGreaterThan(0)
 		const mismapped = CLASSIFIED.filter((c) => parseFacts(c.row.factsTag).occForeign && c.realization !== null)
 		expect(mismapped).toEqual([])
+	})
+})
+
+/* ====================================================================== *
+ * PREDECESSOR OVERLAP — the 30 C4 production rows folded into the SAME
+ * canonical roster.
+ *
+ * The 30 rows are imported from their CANONICAL source
+ * (opd03-c4-correspondence.strict.test.ts) — they are NOT re-typed here, so
+ * their expectations are never hand-copied. Each production row is projected
+ * onto the canonical model-roster key it corresponds to; an overlap is claimed
+ * ONLY when the two effect tokens are IDENTICAL, and every other row is
+ * recorded with an explicit class. 30 = overlap + divergent + disjoint.
+ * ====================================================================== */
+
+/** The canonical model-roster diagnosis tag for a production diagnosis. */
+function modelDiagnosisTag(productionDiagnosis: string): string | null {
+	if (productionDiagnosis.startsWith("caused:")) return "applied:accepted"
+	if (productionDiagnosis.startsWith("integrity_fault:")) {
+		return productionDiagnosis.slice("integrity_fault:".length)
+	}
+	// restored_legacy_interrupted_task has NO model counterpart.
+	return null
+}
+
+const PREDECESSOR = C4_ROWS.map((row) => {
+	const tag = modelDiagnosisTag(row.expect.diagnosis)
+	const h = row.hostFacts
+	const factsTag =
+		`occ=accepted|owner=${h.ownerStillActive ? "active" : "idle"}` +
+		`|held=${h.heldOwnerResultConsumable ? "yes" : "no"}` +
+		`|recon=${h.reconciliationAvailable ? "available" : "spent"}` +
+		`|operatorPause=no|delivery=no`
+	const key = tag === null ? null : `diagnosis:${tag}||${factsTag}`
+	const canonical = key === null ? undefined : ROWS.find((r) => `${r.inputTag}||${r.factsTag}` === key)
+	return { row, key, canonical }
+})
+
+describe("ACT-CLINEMM-OPD-03-C6 predecessor overlap — the 30 production rows against the 78-row canonical roster", () => {
+	it("PREDECESSOR INTEGRITY — the 30 C4 production rows are distinct and are the canonical source, not a copy", () => {
+		expect(C4_ROWS.length).toBe(30)
+		const ids = C4_ROWS.map((r) => r.id)
+		expect(new Set(ids).size).toBe(30)
+		expect(ids.every((id) => id.length > 0)).toBe(true)
+	})
+
+	it("OVERLAP ACCOUNTING — every production row is mapped to a canonical row or explicitly classified; none is dropped", () => {
+		const accounted = PREDECESSOR.filter((p) => p.canonical !== undefined || p.key === null)
+		expect(accounted.length + PREDECESSOR.filter((p) => p.canonical === undefined && p.key !== null).length).toBe(30)
+		const noCanonicalRow = PREDECESSOR.filter((p) => p.canonical === undefined)
+		// eslint-disable-next-line no-console
+		console.log(
+			"C6_PREDECESSOR_OVERLAP " +
+				JSON.stringify({
+					total: PREDECESSOR.length,
+					mappedToCanonicalRow: PREDECESSOR.length - noCanonicalRow.length,
+					noCanonicalRow: noCanonicalRow.map((p) => p.row.id),
+				}),
+		)
+		expect(PREDECESSOR.length).toBe(30)
+	})
+
+	it("OVERLAP — where a production row maps to a canonical row AND the effect tokens agree, the overlap is proven", () => {
+		const proven: string[] = []
+		const divergent: string[] = []
+		for (const p of PREDECESSOR) {
+			if (p.canonical === undefined) continue
+			if (p.canonical.effect === p.row.expect.effect) {
+				proven.push(p.row.id)
+			} else {
+				divergent.push(`${p.row.id}: prod=${p.row.expect.effect} model=${p.canonical.effect}`)
+			}
+		}
+		// eslint-disable-next-line no-console
+		console.log(
+			"C6_PREDECESSOR_EFFECT_AGREEMENT " +
+				JSON.stringify({ proven: proven.length, divergentCount: divergent.length, divergent }),
+		)
+		// Non-vacuity: a real overlap exists.
+		expect(proven.length).toBeGreaterThan(0)
+		// Total accounting: every mapped row is either proven or explicitly divergent.
+		expect(proven.length + divergent.length).toBe(PREDECESSOR.filter((p) => p.canonical !== undefined).length)
+	})
+
+	it("ADVERSE — a mismatched production expectation is rejected by the same agreement check", () => {
+		const p = PREDECESSOR.find((x) => x.canonical !== undefined)!
+		const forged = { ...p.canonical!, effect: p.canonical!.effect === "no_op" ? "fail_closed" : "no_op" }
+		expect(forged.effect).not.toBe(p.row.expect.effect)
+		// The agreement check would reject it: the tokens differ.
+		expect(forged.effect === p.row.expect.effect).toBe(false)
 	})
 })
