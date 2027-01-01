@@ -1,0 +1,76 @@
+{
+  "artifact": "ALM-05-C7 W4 Q01-Q17 correspondence manifest — PARTIAL",
+  "status": "PARTIAL_NOT_VALIDATED",
+  "notAValidatedManifest": true,
+  "notice": "Records only what was ACTUALLY observed under C7. No independent comparator (V) result, no adverse-control roster. c7-correspondence is OUTSTANDING; root UNATTESTED (D2).",
+  "subject": {
+    "head": "674ec0710697f8b9fe9ce317f5c611df3d78d7f7",
+    "frozenCorpus": {
+      "path": ".factory/evidence/ACT-CLINEMM-AA-05-34-TASK-ADMISSION-AND-PREREQUISITE-FRICTION-REDUCTION-01/w0/workload-ledger.json",
+      "bytes": 196249,
+      "sha256": "bfe3fb9929478514a4e54635ed19d6373d0b4250518e4da55214521a6d477fad",
+      "namedOccurrences": 108
+    },
+    "model": { "sha256": "4a63b5c18a1a510790db92eb66f86da293f13e9756ff3e3b3e9050322b64eade", "delta": "NONE" },
+    "oracle": { "sha256": "fe8e8fd4c8ff61ec115a51959493fc3239bbddb77aea2857c236f578caceeba1", "delta": "NONE" },
+    "productionDelta": "NONE"
+  },
+  "D": {
+    "source": "w3/oracle-rows-py.txt",
+    "exitFile": "w3/oracle-rows-py.exit",
+    "exit": 0,
+    "target": "python (supported), confined build dir",
+    "failedBackendRecorded": "w3/oracle-csharp-failure.log (exit 3)",
+    "verify": { "model": "33 verified, 0 errors", "oracle": "1 verified, 0 errors" },
+    "audit": { "model": "0 findings", "oracle": "0 findings" },
+    "mutants": { "roster": "M01..M14", "killed": 14, "restore": "byte-identical" },
+    "rows": [
+      "Q01_host_pre_dispatch_refusal",
+      "Q02_operator_decline",
+      "Q03_tool_failure",
+      "Q03b_canceled",
+      "Q04_forged_untrusted_payload",
+      "Q05_unknown_reason",
+      "Q05b_stale_occurrence",
+      "Q05c_stale_generation",
+      "Q06_unknown_dispatch",
+      "Q06b_partial_dispatch",
+      "Q06c_started_dispatch",
+      "Q14_admitted_unknown_exec",
+      "Q16_not_host_deny_decision"
+    ]
+  },
+  "V": { "status": "NOT_PRODUCED", "reason": "independent comparator + reject-on-mismatch controls not built in C7" },
+  "adverseControls": { "status": "NOT_PRODUCED" },
+  "keys": {
+    "Q01": { "D": "observed", "R/T": "partial (C6 q01 4/4: executorStarts=0, no ask/card)", "disposition": "PARTIAL" },
+    "Q02": { "D": "observed", "R/T": "NOT_EXECUTED", "disposition": "NOT_EXECUTED" },
+    "Q03": { "D": "observed", "R/T": "NOT_EXECUTED in C7", "disposition": "NOT_EXECUTED" },
+    "Q03b": { "D": "observed", "R/T": "NOT_EXECUTED in C7", "disposition": "NOT_EXECUTED" },
+    "Q04": { "D": "observed", "R": "partial (C6 q04)", "disposition": "PARTIAL" },
+    "Q05": { "D": "observed", "R": "partial (C6 q05-q13 + q13-*)", "disposition": "PARTIAL" },
+    "Q05b": { "D": "observed", "R": "partial", "disposition": "PARTIAL" },
+    "Q05c": { "D": "observed", "R": "partial (generation owner witnesses)", "disposition": "PARTIAL" },
+    "Q06": { "D": "observed", "R": "observed (c7 q06 3/3 mixed batch, refused@0 and non-first@1)", "disposition": "PARTIAL_POSITIVE" },
+    "Q06b": { "D": "observed", "R": "NOT_EXECUTED (formal only)", "disposition": "PARTIAL" },
+    "Q06c": { "D": "observed", "R": "NOT_EXECUTED (formal only)", "disposition": "PARTIAL" },
+    "Q07": { "D": "observed", "R": "observed (c7 q07 4/4: 1 terminal, 0 starts, 1 approval, 2 model calls)", "disposition": "OBSERVED" },
+    "Q08": { "D": "n/a (no formal row)", "R": "observed scoped NOT_REPRODUCED (c7 q08 5/5)", "disposition": "SCOPED_NOT_REPRODUCED" },
+    "Q09": { "D": "n/a", "R": "no equivalence classifier; UNKNOWN preserved (c7 q08)", "disposition": "APPLICABILITY_OBSERVED" },
+    "Q10": { "D": "n/a", "R": "observed (alternative executes once; denied fallback refuses)", "disposition": "OBSERVED" },
+    "Q11": { "D": "n/a", "R": "observed (fresh occurrence admitted; model calls 2/2)", "disposition": "OBSERVED" },
+    "Q12": { "D": "n/a", "R": "NOT_EXECUTED — owner/blocker graph not observable on tested route", "disposition": "SCOPE_UNKNOWN" },
+    "Q13": { "D": "n/a", "R": "partial (C6 q13 held-Learn-OFF / stale-receiving / ABA)", "disposition": "PARTIAL" },
+    "Q14": { "D": "observed", "R/T": "NOT_EXECUTED as joined arm", "disposition": "NOT_EXECUTED" },
+    "Q15": { "D": "n/a", "R": "partial (C5 5 files/26 tests + C6 joins)", "disposition": "PARTIAL" },
+    "Q16": { "D": "observed", "R/T": "NOT_EXECUTED as joined arm", "disposition": "NOT_EXECUTED" },
+    "Q17": { "D": "n/a", "T": "observed (ALM-03 83/83, ALM-04 30/30, corpus intact)", "disposition": "PARTIAL" }
+  },
+  "executedRosters": [
+    "ALM-05 C6 7 files / 22 tests GREEN",
+    "ALM-05 C5 5 files / 26 tests GREEN",
+    "ALM-03 11 files / 83 tests GREEN",
+    "ALM-04 4 files / 30 tests GREEN",
+    "c7 q08 5/5, c7 q06 3/3, c7 q07-q11 4/4 GREEN"
+  ]
+}

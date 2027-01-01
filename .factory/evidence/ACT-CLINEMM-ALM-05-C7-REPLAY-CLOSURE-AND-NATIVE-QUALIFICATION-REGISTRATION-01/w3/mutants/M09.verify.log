@@ -1,0 +1,22 @@
+.factory/evidence/ACT-CLINEMM-ALM-05-C7-REPLAY-CLOSURE-AND-NATIVE-QUALIFICATION-REGISTRATION-01/w3/mutants/M09.dfy(332,0): Error: a postcondition could not be proved on this return path
+    |
+332 | {
+    | ^
+
+.factory/evidence/ACT-CLINEMM-ALM-05-C7-REPLAY-CLOSURE-AND-NATIVE-QUALIFICATION-REGISTRATION-01/w3/mutants/M09.dfy(331,10): Related location: this is the postcondition that could not be proved
+    |
+331 |   ensures !ExecAdmitted(RecoveryFor(c, indispensableBlocked), false)
+    |           ^
+
+.factory/evidence/ACT-CLINEMM-ALM-05-C7-REPLAY-CLOSURE-AND-NATIVE-QUALIFICATION-REGISTRATION-01/w3/mutants/M09.dfy(340,0): Error: a postcondition could not be proved on this return path
+    |
+340 | {
+    | ^
+
+.factory/evidence/ACT-CLINEMM-ALM-05-C7-REPLAY-CLOSURE-AND-NATIVE-QUALIFICATION-REGISTRATION-01/w3/mutants/M09.dfy(339,10): Related location: this is the postcondition that could not be proved
+    |
+339 |   ensures !ExecAdmitted(RecoveryFor(c, indispensableBlocked), false)
+    |           ^
+
+
+Dafny program verifier finished with 31 verified, 2 errors

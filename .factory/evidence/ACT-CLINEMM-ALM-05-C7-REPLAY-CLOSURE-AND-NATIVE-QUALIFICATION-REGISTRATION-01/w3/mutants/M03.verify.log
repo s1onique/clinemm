@@ -1,0 +1,12 @@
+.factory/evidence/ACT-CLINEMM-ALM-05-C7-REPLAY-CLOSURE-AND-NATIVE-QUALIFICATION-REGISTRATION-01/w3/mutants/M03.dfy(200,0): Error: a postcondition could not be proved on this return path
+    |
+200 | {
+    | ^
+
+.factory/evidence/ACT-CLINEMM-ALM-05-C7-REPLAY-CLOSURE-AND-NATIVE-QUALIFICATION-REGISTRATION-01/w3/mutants/M03.dfy(199,10): Related location: this is the postcondition that could not be proved
+    |
+199 |   ensures !AdmittedRefusal(c)
+    |           ^
+
+
+Dafny program verifier finished with 32 verified, 1 error
