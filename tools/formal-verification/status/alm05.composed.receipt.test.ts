@@ -12,6 +12,7 @@
 // that must be refused for its intended cause.
 import { describe, expect, it } from "bun:test";
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import {
 	ALM05_RECEIPT_BINDING_KIND,
 	parseAlm05ComposedReceipt,
@@ -35,6 +36,14 @@ import {
 	ALM05_PHASE_ARTIFACT_FILES,
 	ALM05_ROSTER_PATHS,
 } from "../verification/alm05.composed.campaign.ts";
+import {
+	ALM05_CELL_RELATIONS,
+	ALM05_D_EXPECTED_FIELDS,
+} from "../verification/alm05.correspondence.manifest.ts";
+import {
+	buildAlm05ExpectedIndex,
+	buildAlm05RelationCoverage,
+} from "./alm05.correspondence.validator.ts";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Receipt = Record<string, any>;
@@ -66,11 +75,78 @@ function buildSyntheticPositive(): SyntheticFixture {
 	const closure = [...sourceShas.entries()].map(([path, sha256]) => ({ path, sha256 }));
 	const closureFp = closureFingerprint(closure);
 
+	const MODEL_PATH = "tools/formal-verification/verification/alm05.typed-policy-refusal.dfy";
+	const modelSource = readFileSync(`${process.cwd()}/${MODEL_PATH}`, "utf8");
+	const firstEnsures = (lemmaName: string): string => {
+		const lines = modelSource.split(/\r?\n/);
+		const start = lines.findIndex((l) => new RegExp(`^lemma\\s+${lemmaName}\\b`).test(l));
+		if (start < 0) return "";
+		for (let i = start + 1; i < lines.length; i += 1) {
+			if (/^(lemma|function|predicate|datatype|class|method)\s+/.test(lines[i]!)) break;
+			const m = /^\s*(ensures\b.*)$/.exec(lines[i]!);
+			if (m !== null) return m[1]!.trim().replace(/\s+/g, " ");
+		}
+		return "";
+	};
+	const contents: Record<string, string> = {
+		"model.verify.log": "Dafny program verifier finished with 33 verified, 0 errors\n",
+		"model.audit.log": "Dafny auditor completed with 0 findings\n",
+		"oracle.verify.log": "Dafny program verifier finished with 1 verified, 0 errors\n",
+		"oracle.audit.log": "Dafny auditor completed with 0 findings\n",
+		"restore.verify.log": "Dafny program verifier finished with 33 verified, 0 errors\n",
+		"restore.audit.log": "Dafny auditor completed with 0 findings\n",
+		"summary-model-verify-audit.json": "{}\n",
+		"oracle.stdout.log": `${ALM05_ORACLE_SUBKEYS.map((key) => {
+			const fields = ALM05_D_EXPECTED_FIELDS[key as keyof typeof ALM05_D_EXPECTED_FIELDS];
+			return `${key}\t${fields.join("\t")}`;
+		}).join("\n")}\n`,
+		"oracle.stderr.log": "",
+		"summary-oracle-generation.json": "{}\n",
+		"summary-mutant-roster.json": "{}\n",
+		"summary-correspondence-witness.json": "{}\n",
+		"correspondence-comparator.json": `${JSON.stringify({
+			accepted: true,
+			reasons: [],
+			sourceDigest: "0".repeat(64),
+			cellCount: buildAlm05ExpectedIndex().length,
+			comparableCount: buildAlm05RelationCoverage().comparableRelations,
+			mismatchCount: 0,
+			comparisons: buildAlm05ExpectedIndex().map((cell) => ({
+				arm: cell.arm,
+				key: cell.key,
+				equal: true,
+				relation: ALM05_CELL_RELATIONS[`${cell.arm}:${cell.key}`],
+			})),
+		})}\n`,
+		"summary-adverse-controls.json": "{}\n",
+	};
+	for (const id of ALM05_MUTATION_IDS) {
+		const obligation = ALM05_MUTATION_OBLIGATIONS[id]!;
+		contents[`mutant.${id}.log`] = [
+			`# ALM-05 C9 original mutant ${id} (${obligation})`,
+			`# dafny verify ${id}.dfy`,
+			"# exit=4",
+			"",
+			`${id}.dfy(433,0): Error: a postcondition could not be proved on this return path`,
+			"",
+			`${id}.dfy(431,31): Related location: this is the postcondition that could not be proved`,
+			`431 |   ${firstEnsures(obligation)}`,
+			"",
+			"Dafny program verifier finished with 30 verified, 1 errors",
+			"",
+		].join("\n");
+	}
+	for (const id of ALM05_ADVERSE_CONTROL_IDS) {
+		contents[`adverse.${id}.log`] = `REFUSED cause=intended (${id}, intended=ALM05_ADVERSE)\n`;
+	}
 	const artifactShas = new Map<string, string>();
+	const artifactContent = new Map<string, string>();
 	const phases = ALM05_COMPOSED_PHASE_ROSTER.map((phaseId) => {
 		const artifacts = ALM05_PHASE_ARTIFACT_FILES[phaseId].map((rel) => {
-			const sha256 = fakeSha(`artifact:${phaseId}:${rel}`);
+			const body = contents[rel] ?? "";
+			const sha256 = sha(body);
 			artifactShas.set(`${INVOCATION_ROOT}/${rel}`, sha256);
+			artifactContent.set(`${INVOCATION_ROOT}/${rel}`, body);
 			return { path: rel, sha256 };
 		});
 		return { phaseId, status: "PASS", exit: 0, artifacts };
@@ -121,14 +197,15 @@ function buildSyntheticPositive(): SyntheticFixture {
 	};
 
 	const evidence: Alm05ComposedEvidenceView = {
-		readText: () => null,
+		readText: (rel: string) => artifactContent.get(rel) ?? null,
 		sha256: (rel: string) => artifactShas.get(rel) ?? null,
 	};
 	const provenance: Alm05ComposedProvenance = {
 		resolveTree: (c: string) => (c === COMMIT ? TREE : null),
 		readBlobSha256: (c: string, p: string) =>
 			c === COMMIT ? (sourceShas.get(p) ?? null) : null,
-		readBlobText: () => null,
+		readBlobText: (c: string, p: string) =>
+			c === COMMIT && p === MODEL_PATH ? modelSource : null,
 	};
 	return { receipt, evidence, provenance };
 }
@@ -281,11 +358,20 @@ describe("ALM-05 composed receipt — independent negative controls (identity/cl
 });
 
 describe("ALM-05 composed receipt — SYNTHETIC positive fixture (NOT accepted evidence)", () => {
-	it("accepts the complete SYNTHETIC contract-shaped fixture with zero reasons", () => {
+	it("the SYNTHETIC fixture is structurally clean and is refused ONLY by the manifest-declared capture-insufficient cells", () => {
 		const result = parseMutated(() => {});
 		expect(result.parseError).toBeNull();
-		expect(result.acceptanceReasons).toEqual([]);
-		expect(result.acceptanceValid).toBe(true);
+		// C10/W1b: the native parser now also re-validates CONTENT with the same
+		// confined evidence reader. The fixture is structurally complete, so the
+		// only remaining refusals are the frozen manifest's own capture_insufficient
+		// cells (E:Q05, R:Q06b, R:Q06c, R:Q09, R:Q12, R:Q14, R:Q15) — the exact
+		// seven W2 witnesses that do not yet exist.
+		const codes = result.acceptanceReasons.map((r) => r.code);
+		expect(
+			codes.every((c) => c === "ALM05_CONTENT_REFUSED:ALM05_CONTENT_CORRESPONDENCE_CAPTURE_INSUFFICIENT"),
+		).toBe(true);
+		expect(codes.length).toBe(7);
+		expect(result.acceptanceValid).toBe(false);
 		expect(result.executionCommit).toBe(COMMIT);
 		expect(result.executionTree).toBe(TREE);
 		expect(result.invocationRoot).toBe(INVOCATION_ROOT);
@@ -491,6 +577,69 @@ describe("ALM-05 composed receipt — independent negative controls (phases/muta
 				r.acceptedCurrentClaimed = true;
 			}),
 			"ALM05_ACCEPTED_CURRENT_CLAIMED_NOT_FALSE",
+		);
+	});
+});
+
+// ACT-CLINEMM-ALM-05-C10 — W1b: the INDEPENDENT native acceptance boundary must
+// re-validate CONTENT with the same confined artifact reader. A structurally
+// perfect, digest-correct receipt whose artifacts prove nothing is refused here;
+// a producer PASS and a structurally complete receipt never bypass this.
+describe("ALM-05 C10 W1b — independent native gate re-validates content (C9-P0-02)", () => {
+	it("a digest-correct receipt whose artifacts are EMPTY is refused at the native gate", () => {
+		const base = buildSyntheticPositive();
+		// digest-correct: sha matches the (empty) bytes the reader actually serves
+		const evidence: Alm05ComposedEvidenceView = {
+			readText: () => "",
+			sha256: (rel: string) =>
+				rel.includes("model.verify.log") ? sha("") : (base.evidence.sha256(rel) ?? null),
+		};
+		const result = parseMutated(() => {}, { evidence });
+		expect(result.acceptanceValid).toBe(false);
+		expect(rejectionCodes(result)).toContain(
+			"ALM05_CONTENT_REFUSED:ALM05_CONTENT_ARTIFACT_EMPTY",
+		);
+	});
+
+	it("a digest-correct content-invalid fixture passes STRUCTURE but is refused by CONTENT", () => {
+		const result = parseMutated(() => {});
+		const codes = rejectionCodes(result);
+		// structural checks are clean …
+		expect(codes.filter((c) => !c.startsWith("ALM05_CONTENT_REFUSED:"))).toEqual([]);
+		// … and the only refusal is the content re-validation itself
+		expect(codes.length).toBeGreaterThan(0);
+		expect(codes.every((c) => c.startsWith("ALM05_CONTENT_REFUSED:"))).toBe(true);
+	});
+
+	it("an unreadable/absent model blob through provenance refuses the content derivation", () => {
+		const base = buildSyntheticPositive();
+		const provenance: Alm05ComposedProvenance = {
+			resolveTree: (c: string) => base.provenance.resolveTree(c),
+			readBlobSha256: (c: string, p: string) => base.provenance.readBlobSha256(c, p),
+			readBlobText: () => null,
+		};
+		const result = parseMutated(() => {}, { provenance });
+		expect(result.acceptanceValid).toBe(false);
+		expect(rejectionCodes(result)).toContain(
+			"ALM05_CONTENT_REFUSED:ALM05_CONTENT_MODEL_SOURCE_ABSENT",
+		);
+	});
+
+	it("a content-invalid oracle row (wrong canonical field) is refused at the native gate", () => {
+		const base = buildSyntheticPositive();
+		const oracleRel = `${INVOCATION_ROOT}/oracle.stdout.log`;
+		const original = base.evidence.readText(oracleRel) ?? "";
+		const tampered = original.replace(/\tUNKNOWN\t/g, "\tPOLICY_REFUSED\t");
+		expect(tampered).not.toBe(original);
+		const evidence: Alm05ComposedEvidenceView = {
+			readText: (rel: string) => (rel === oracleRel ? tampered : base.evidence.readText(rel)),
+			sha256: (rel: string) =>
+				rel === oracleRel ? sha(tampered) : base.evidence.sha256(rel),
+		};
+		const result = parseMutated(() => {}, { evidence });
+		expect(result.acceptanceValid).toBe(false);
+		expect(rejectionCodes(result)).toContain(
+			"ALM05_CONTENT_REFUSED:ALM05_CONTENT_ORACLE_ROW_FIELD_MISMATCH",
 		);
 	});
 });

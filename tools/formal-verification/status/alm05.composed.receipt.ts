@@ -35,8 +35,13 @@ import {
 	ALM05_ROSTER_PATHS,
 	type Alm05ComposedPhaseId,
 } from "../verification/alm05.composed.campaign.ts";
+import { validateAlm05ReceiptContent } from "./alm05.composed.content.ts";
 
 export const ALM05_RECEIPT_BINDING_KIND = ALM05_COMPOSED_BINDING_KIND;
+
+/** The frozen semantic model source the content re-validation reads through provenance. */
+const ALM05_MODEL_SOURCE_PATH =
+	"tools/formal-verification/verification/alm05.typed-policy-refusal.dfy";
 
 export interface Alm05ReceiptReason {
 	readonly code: string;
@@ -482,6 +487,28 @@ export function parseAlm05ComposedReceipt(
 	// ---- 10. Derived final phase identity -----------------------------------
 	if (root.finalPhaseId !== undefined && root.finalPhaseId !== ALM05_FINAL_PHASE_ID) {
 		push("ALM05_FINAL_PHASE_ID_MISMATCH", String(root.finalPhaseId));
+	}
+
+	// ---- 11. INDEPENDENT content re-validation (C10/W1b) --------------------
+	// Structure + digest equality proves BYTE INTEGRITY, never meaning. The same
+	// confined evidence reader re-reads every bound artifact and the immutable
+	// model blob is read through the independent Git provenance, so a
+	// digest-correct but empty/failing/foreign/forged artifact is refused here —
+	// producer success and a structurally complete receipt never bypass this.
+	if (invocationRoot === null) {
+		push("ALM05_CONTENT_INVOCATION_ROOT_UNRESOLVED");
+	} else {
+		const contentVerdict = validateAlm05ReceiptContent({
+			receipt: root,
+			readArtifact: (name) => options.evidence.readText(`${invocationRoot}/${name}`),
+			readModelSource: () =>
+				executionCommit !== null
+					? options.provenance.readBlobText(executionCommit, ALM05_MODEL_SOURCE_PATH)
+					: null,
+		});
+		for (const reason of contentVerdict.reasons) {
+			push(`ALM05_CONTENT_REFUSED:${reason.code}`, reason.detail);
+		}
 	}
 
 	const acceptanceValid = reasons.length === 0;
