@@ -1,47 +1,33 @@
 /**
- * ACT-CLINEMM-OPD-03-C4 — E21 (R1) CAUSAL WITNESS: a committed OWN-OWNER
- * operational applied-stop fact that becomes available at a REAL, DISTINCT
- * observation boundary.
+ * ACT-CLINEMM-OPD-03-C6 — E21, ELIMINATION LANE (BC).
  *
- * THE STRUCTURAL DEFECT UNDER TEST (R1)
- * ------------------------------------
- * `SdkSessionEventCoordinator.classifyAcceptedAppliedStop`
- * (`sdk-session-event-coordinator.ts:1815-1844`) evaluates the accepted
- * applied-stop decision and — on an integrity fault — immediately evaluates it
- * AGAIN, synchronously, with the SAME inputs. `evaluateAcceptedAppliedStop`
- * reads `markerAppliedStop ?? messageTranslatorState.turnAppliedStopRecord()`
- * (`:1870`): the marker is a fixed parameter and the translator accessor
- * returns a plain turn field (`message-translator.ts:725-758`) that was
- * already committed at terminal ingress.
+ * REDISPOSITION OF THE C4 WITNESS. The predecessor file of this name asserted
+ * a "transient availability" premise: an applied-stop fact committed AFTER the
+ * terminal ingress, observed later through a supplier called
+ * `readOwnedOperationalAppliedStop`. The C6 production census established that
+ * NO production caller ever supplied that reader — every supplier was a test —
+ * so the real `SdkController` construction always took the no-source branch and
+ * the whole admission was dead on supported paths. The operator's amended E21
+ * SUPERSEDED the positive late-producer premise, and the deadline window, the
+ * deferred observation and the durable attempt budget were deliberately REMOVED
+ * rather than retrofitted. This file therefore no longer asserts a delayed
+ * read; it asserts the PRODUCTION INVARIANTS OF THE ELIMINATION:
  *
- * JavaScript runs a job to completion, so two synchronous reads inside ONE
- * job cannot be two OPERATIONAL OBSERVATIONS. The single bounded
- * reconciliation attempt is therefore spent on a read that can never see a
- * fact the runtime committed after the terminal event was delivered.
+ *   1. NON-ADMISSION / REINTRODUCTION: even if a rogue supplier and deadline
+ *      window are handed to the real coordinator, the supplier is NEVER read,
+ *      no observation is scheduled, and the decision is unchanged.
+ *   2. NO DURABLE RESERVATION: the removed budget never writes durable state,
+ *      so the unacknowledged-persistence defect cannot occur.
+ *   3. REAL CARRIER CONSERVATION: a genuinely fresh accepted owner still
+ *      receives the lawful typed Elm decision from the REAL owner-correlated
+ *      carrier — the applied-stop fact on the terminal `done` event — with
+ *      ZERO recovery attempts and no artificial delay.
+ *   4. FOREIGN OWNER: another occurrence's committed fact is never substituted.
+ *   5. TRACE INDEPENDENCE (I10): identical operational facts give identical
+ *      decisions with diagnostic tracing OFF and ON, and zero reads in both.
  *
- * WHAT IS REAL HERE (nothing is stubbed)
- * --------------------------------------
- *   - the REAL `SdkSessionEventCoordinator` receiving boundary
- *     (`handleSessionEvent` -> `translateSessionEvent` -> the interrupted
- *     terminal-outcome route);
- *   - the REAL `MessageTranslatorState` / `MessageIdMinter` /
- *     `TurnStateTracker` committed turn state;
- *   - the REAL compiled Elm `pause-authority` kernel, reached through the
- *     REAL production bridge `resolvePauseCauseForWriter`
- *     (`turn-abort-origin.ts`) in the `operational_only` evidence mode the
- *     coordinator uses;
- *   - a REAL stateful operational handoff store with real writes and later
- *     reads (the occurrence-keyed, owner-bound applied-stop fact the runtime
- *     commits), read through the production accessor.
- *
- * WHAT IS SUBSTITUTED
- * -------------------
- * Only the external VSCode host boundary (the SAME proven mock set the
- * incumbent OPD-03-C3 harnesses use). The applied-stop fact is a real
- * committed operational record whose AVAILABILITY — not whose content — is
- * controlled by the real producer/handoff.
- *
- * EVIDENCE CLASS: SYNTHETIC_REAL_PRODUCTION_SEAM.
+ * EVIDENCE CLASS: SYNTHETIC_REAL_PRODUCTION_SEAM (real SdkSessionEventCoordinator
+ * receiving boundary, real translator/turn state, real compiled Elm decision).
  */
 
 import type { AgentAppliedStopRecord } from "@cline/shared"
@@ -53,37 +39,12 @@ import { SdkSessionEventCoordinator } from "../sdk-session-event-coordinator"
 import { TurnStateTracker } from "../turn-state-tracker"
 import { legacyHarnessElmProvider } from "./completion-authority-elm-test-provider.h03"
 
-const SESSION_ID = "session-opd03-c4-e21"
-const TASK_ID = "task-opd03-c4-e21"
-/** The accepted execution occurrence (the runtime's own run identity). */
-const OCCURRENCE = "run-opd03-c4-e21-accepted-owner"
+const SESSION_ID = "session-opd03-c6-e21"
+const TASK_ID = "task-opd03-c6-e21"
+const OCCURRENCE = "run-opd03-c6-e21-accepted-owner"
+const FOREIGN_OCCURRENCE = "run-opd03-c6-e21-foreign-owner"
 
-/**
- * THE REAL STATEFUL OPERATIONAL HANDOFF.
- *
- * An occurrence-keyed, owner-bound store of the applied-stop fact the runtime
- * COMMITS at its own committing boundary. `reads` records every observation a
- * consumer actually made, so the witness can distinguish "the fact was
- * consulted" from "the fact merely existed".
- */
-class OperationalAppliedStopHandoff {
-	private readonly committed = new Map<string, AgentAppliedStopRecord>()
-	readonly reads: string[] = []
-
-	/** The PRODUCER commits the applied-stop fact for its own occurrence. */
-	commit(record: AgentAppliedStopRecord): void {
-		this.committed.set(record.runId, record)
-	}
-
-	/** A consumer's read-only observation of the retained committed fact. */
-	read(occurrence: string): AgentAppliedStopRecord | undefined {
-		this.reads.push(occurrence)
-		return this.committed.get(occurrence)
-	}
-}
-
-/** The runtime's OWN committed applied-stop fact for the accepted occurrence:
- *  an APPLIED completion-hold dead end (the incident shape). */
+/** The runtime's committed APPLIED completion-dead-end stop. */
 function committedAppliedDeadEnd(): AgentAppliedStopRecord {
 	return {
 		schemaVersion: 1,
@@ -98,37 +59,25 @@ function committedAppliedDeadEnd(): AgentAppliedStopRecord {
 
 interface PhaseWrite {
 	readonly phase: string
-	readonly writerId: string | undefined
 	readonly terminalOutcome?: import("@shared/ExtensionMessage").TerminalOutcome
 }
 
 interface Harness {
 	readonly coordinator: SdkSessionEventCoordinator
-	readonly tracker: TurnStateTracker
-	readonly translatorState: MessageTranslatorState
 	readonly phaseWrites: () => readonly PhaseWrite[]
-	readonly handoff: OperationalAppliedStopHandoff
+	/** Every invocation of the REMOVED delayed-observation supplier. */
+	readonly supplierReads: () => readonly string[]
+	/** Every durable write the REMOVED reconciliation budget could have made. */
+	readonly durableWrites: () => readonly string[]
 }
 
-/** The incumbent durable reconciliation-budget seam (real read/write). */
-function makeDurableBudget() {
-	const store = new Map<string, unknown>()
-	const writes: number[] = []
-	return {
-		writes: () => [...writes],
-		getGlobalStateKey: (key: string) => store.get(key),
-		setGlobalStateBatch: (batch: Record<string, unknown>) => {
-			writes.push(writes.length + 1)
-			for (const [key, value] of Object.entries(batch)) store.set(key, value)
-		},
-	}
-}
-
-function makeHarness(handoff: OperationalAppliedStopHandoff, budget = makeDurableBudget()): Harness {
+function makeHarness(): Harness {
 	const minter = new MessageIdMinter()
 	const tracker = new TurnStateTracker(minter)
 	const translatorState = new MessageTranslatorState(minter)
 	const phaseWrites: PhaseWrite[] = []
+	const supplierReads: string[] = []
+	const durableWrites: string[] = []
 
 	const coordinator = new SdkSessionEventCoordinator({
 		messageTranslatorState: translatorState,
@@ -145,7 +94,6 @@ function makeHarness(handoff: OperationalAppliedStopHandoff, budget = makeDurabl
 		messages: { appendAndEmit: vi.fn() },
 		taskHistory: { updateTaskUsage: vi.fn() },
 		getTask: () => ({ taskId: TASK_ID }) as never,
-		stateManager: budget as never,
 		postStateToWebview: vi.fn().mockResolvedValue(undefined),
 		setTurnPhase: ((
 			phase: string,
@@ -155,7 +103,7 @@ function makeHarness(handoff: OperationalAppliedStopHandoff, budget = makeDurabl
 			holdReason?: string,
 			terminalOutcome?: PhaseWrite["terminalOutcome"],
 		) => {
-			phaseWrites.push(terminalOutcome !== undefined ? { phase, writerId, terminalOutcome } : { phase, writerId })
+			phaseWrites.push(terminalOutcome !== undefined ? { phase, terminalOutcome } : { phase })
 			tracker.setWithWriter(phase as never, anchorTs, {
 				writerId: (writerId ?? "unknown-legacy-writer") as never,
 				...(interruptionOccurrence !== undefined ? { interruptionOccurrence } : {}),
@@ -175,19 +123,35 @@ function makeHarness(handoff: OperationalAppliedStopHandoff, budget = makeDurabl
 		hasRunningBackgroundJobForOwner: () => false,
 		getUnconsumedOwnedTerminalResultCount: () => 0,
 		getUnconsumedOwnedTerminalJobIds: () => [],
+		enqueueCompletionContinuation: (async () => ({ kind: "delivered" as const })) as never,
 		liveTools: () => ["command_status", "submit_and_exit"],
 		getBackgroundCommandJobStates: () => ({}),
 		getBackgroundCommandJobOwners: () => ({}),
-		// ACT-CLINEMM-OPD-03-C4 — R1/E21: the REAL occurrence-keyed,
-		// owner-bound operational applied-stop observation seam.
-		readOwnedOperationalAppliedStop: (occurrence: string) => handoff.read(occurrence),
-		lifecycleReconciliationDeadlineMs: 25,
+		// A durable store that RECORDS any write the removed budget would make.
+		stateManager: {
+			getGlobalStateKey: () => undefined,
+			setGlobalStateBatch: (updates: Record<string, unknown>) => {
+				for (const key of Object.keys(updates)) durableWrites.push(key)
+			},
+		} as never,
+		// REINTRODUCTION PROBE: the REMOVED supplier and deadline window are
+		// handed to the REAL coordinator exactly as the deleted code accepted
+		// them. They must have NO effect whatsoever.
+		readOwnedOperationalAppliedStop: (occurrence: string) => {
+			supplierReads.push(occurrence)
+			return committedAppliedDeadEnd()
+		},
+		lifecycleReconciliationDeadlineMs: 5,
 	} as never)
 
-	return { coordinator, tracker, translatorState, phaseWrites: () => [...phaseWrites], handoff }
+	return {
+		coordinator,
+		phaseWrites: () => [...phaseWrites],
+		supplierReads: () => [...supplierReads],
+		durableWrites: () => [...durableWrites],
+	}
 }
 
-/** Deliver one legacy agent event through the REAL receiving boundary. */
 async function deliver(h: Harness, event: Record<string, unknown>): Promise<void> {
 	await h.coordinator.handleSessionEvent({
 		type: "agent_event",
@@ -195,143 +159,129 @@ async function deliver(h: Harness, event: Record<string, unknown>): Promise<void
 	} as never)
 }
 
-/**
- * Drive the REAL interrupted-terminal-with-committed-report route:
- *   accepted owner bound -> completion tool seen -> terminal response
- *   committed -> `done` (aborted) carrying the accepted run identity but NOT
- *   the applied-stop fact (the committed operational fact is not yet
- *   available at ingress).
- */
-async function driveInterruptedTerminalWithoutFact(h: Harness): Promise<void> {
+/** The interrupted terminal with the fact carried on the SAME event (real carrier). */
+async function driveWithFact(h: Harness, fact: AgentAppliedStopRecord): Promise<void> {
 	await deliver(h, { type: "iteration_start", runId: OCCURRENCE })
-	await deliver(h, {
-		type: "content_start",
-		contentType: "tool",
-		toolName: "submit_and_exit",
-		toolCallId: "call-e21-1",
-		input: { summary: "partial delivery D2" },
-	})
-	await deliver(h, {
-		type: "content_end",
-		contentType: "tool",
-		toolName: "submit_and_exit",
-		toolCallId: "call-e21-1",
-	})
+	await deliver(h, { type: "done", reason: "aborted", runId: OCCURRENCE, appliedStop: fact })
+}
+
+/** The interrupted terminal carrying NO applied-stop fact at all. */
+async function driveWithoutFact(h: Harness): Promise<void> {
+	await deliver(h, { type: "iteration_start", runId: OCCURRENCE })
 	await deliver(h, { type: "done", reason: "aborted", runId: OCCURRENCE })
 }
 
-describe("ACT-CLINEMM-OPD-03-C4 / E21 (R1) — bounded owner-bound reconciliation over a REAL delayed operational fact", () => {
-	it("E21 RED — the pre-repair synchronous seam spends the single attempt without any distinct observation", async () => {
+const settle = () => new Promise((resolve) => setTimeout(resolve, 60))
+
+describe("ACT-CLINEMM-OPD-03-C6 / E21 (BC elimination lane) — the removed delayed observation is genuinely non-admissible", () => {
+	it("E21 C6 — REINTRODUCTION: a rogue supplier/deadline is never read, sets no durable reservation, and cannot resurrect the removed effect", async () => {
 		setModelBehaviorTraceEnabled(false)
-		const handoff = new OperationalAppliedStopHandoff()
-		const budget = makeDurableBudget()
-		const h = makeHarness(handoff, budget)
+		const h = makeHarness()
 
-		await driveInterruptedTerminalWithoutFact(h)
+		// The real ingress carries NO applied-stop fact, and the rogue supplier
+		// WOULD answer with a matching fact if it were ever consulted.
+		await driveWithoutFact(h)
+		await settle()
 
-		// The runtime COMMITS its applied-stop fact for the accepted occurrence
-		// (its own committing boundary), after the terminal event was delivered.
-		handoff.commit(committedAppliedDeadEnd())
-
-		// The single bounded reconciliation observation is admitted at a POSITIVE
-		// FINITE DEADLINE in a LATER job. Await that real bounded window: the
-		// runtime's committed fact is only observable at the deferred boundary.
-		await new Promise((resolve) => setTimeout(resolve, 80))
-
-		// The accepted occurrence IS known and the committed fact EXISTS.
-		expect(h.translatorState.wasTurnInterrupted()).toBe(true)
-		expect(h.translatorState.turnInterruptedOccurrence()).toBe(OCCURRENCE)
-
-		// The observed pre-repair tuple, captured as evidence.
+		const writes = h.phaseWrites()
 		// eslint-disable-next-line no-console
-		console.log(
-			`E21_OBSERVED ${JSON.stringify({
-				attempts: budget.writes().length,
-				reads: handoff.reads.length,
-				phaseWrites: h.phaseWrites(),
-			})}`,
-		)
-		const { resolvePauseCauseForWriter } = await import("../turn-abort-origin")
-		const probe = resolvePauseCauseForWriter(
-			"session-event-turn-complete-interrupted-resumable",
-			SESSION_ID,
-			OCCURRENCE,
-			undefined,
-			committedAppliedDeadEnd(),
-			"operational_only",
-		)
-		// eslint-disable-next-line no-console
-		console.log(`E21_PROBE ${JSON.stringify(probe)}`)
+		console.log(`E21_C6_REINTRODUCTION ${JSON.stringify({ writes, reads: h.supplierReads().length })}`)
 
-		// THE CAUSAL DISCRIMINATOR — the single bounded reconciliation must make
-		// ONE real observation of the committed owner-bound operational fact.
-		// The pre-repair seam spends the attempt re-reading the SAME fixed
-		// source inside the SAME job, so it observes nothing at all.
-		expect(handoff.reads).toEqual([OCCURRENCE])
-
-		// ... and the lifecycle must reach the lawful applied completion-hold
-		// dead end rather than publishing a diagnosis fault as the cause.
-		const terminal = h.phaseWrites().filter((w) => w.phase === "terminal_non_success")
+		// (a) ZERO reads of the removed supplier — the effect does not exist.
+		expect(h.supplierReads()).toHaveLength(0)
+		// (b) ZERO durable reservation writes — the unacknowledged-persistence
+		//     defect of the removed budget cannot occur.
+		expect(h.durableWrites()).toHaveLength(0)
+		// (c) NO fabricated cause and NO actionable Resume (I05/I11).
+		expect(writes.filter((w) => w.phase === "resumable")).toHaveLength(0)
+		expect(writes.filter((w) => w.terminalOutcome?.disposition === "blocked")).toHaveLength(0)
+		// (d) the deterministic fail-closed terminal, committed exactly once.
+		const terminal = writes.filter((w) => w.phase === "terminal_non_success")
 		expect(terminal).toHaveLength(1)
-		expect(terminal[0]?.terminalOutcome?.disposition).toBe("blocked")
-		expect(terminal[0]?.terminalOutcome?.cause).toBe("completion_hold_dead_end")
+		expect(terminal[0]?.terminalOutcome).toMatchObject({
+			kind: "terminal_non_success",
+			disposition: "internal_execution_error",
+			cause: "no_matching_applied_terminal",
+			occurrence: OCCURRENCE,
+		})
 	})
 
-	it("E21 GREEN — identical decision with DIAGNOSTIC TRACING ON (trace non-interference, I10)", async () => {
+	it("E21 C6 — REAL CARRIER: a genuinely fresh accepted owner still gets the lawful typed decision with ZERO recovery attempts", async () => {
+		setModelBehaviorTraceEnabled(false)
+		const h = makeHarness()
+
+		await driveWithFact(h, committedAppliedDeadEnd())
+		await settle()
+
+		const writes = h.phaseWrites()
+		// eslint-disable-next-line no-console
+		console.log(`E21_C6_REAL_CARRIER ${JSON.stringify({ writes, reads: h.supplierReads().length })}`)
+
+		// The fact travelled the REAL owner-correlated carrier: terminal event ->
+		// translator slot -> coordinator -> compiled Elm. Zero reads, zero retries.
+		expect(h.supplierReads()).toHaveLength(0)
+		expect(h.durableWrites()).toHaveLength(0)
+		expect(writes.filter((w) => w.phase === "resumable")).toHaveLength(0)
+		const terminal = writes.filter((w) => w.phase === "terminal_non_success")
+		expect(terminal).toHaveLength(1)
+		expect(terminal[0]?.terminalOutcome).toMatchObject({
+			kind: "terminal_non_success",
+			disposition: "blocked",
+			cause: "completion_hold_dead_end",
+			occurrence: OCCURRENCE,
+		})
+	})
+
+	it("E21 C6 — FOREIGN OWNER: another occurrence's committed fact is never substituted for the accepted one", async () => {
+		setModelBehaviorTraceEnabled(false)
+		const h = makeHarness()
+
+		// The fact names a FOREIGN run, not the accepted occurrence.
+		await driveWithFact(h, {
+			...committedAppliedDeadEnd(),
+			runId: FOREIGN_OCCURRENCE,
+		} as AgentAppliedStopRecord)
+		await settle()
+
+		const writes = h.phaseWrites()
+		// eslint-disable-next-line no-console
+		console.log(`E21_C6_FOREIGN ${JSON.stringify({ writes, reads: h.supplierReads().length })}`)
+
+		expect(h.supplierReads()).toHaveLength(0)
+		expect(h.durableWrites()).toHaveLength(0)
+		// No dead-end credit for another owner's fact, and no invented Resume.
+		expect(writes.filter((w) => w.terminalOutcome?.disposition === "blocked")).toHaveLength(0)
+		expect(writes.filter((w) => w.phase === "resumable")).toHaveLength(0)
+		const terminal = writes.filter((w) => w.phase === "terminal_non_success")
+		expect(terminal).toHaveLength(1)
+		expect(terminal[0]?.terminalOutcome).toMatchObject({
+			kind: "terminal_non_success",
+			disposition: "internal_execution_error",
+		})
+	})
+
+	it("E21 C6 — TRACE INDEPENDENCE (I10): the same operational facts give the identical decision with tracing OFF and ON", async () => {
+		setModelBehaviorTraceEnabled(false)
+		const off = makeHarness()
+		await driveWithFact(off, committedAppliedDeadEnd())
+		await settle()
+
 		setModelBehaviorTraceEnabled(true)
-		const handoff = new OperationalAppliedStopHandoff()
-		const h = makeHarness(handoff, makeDurableBudget())
-
-		await driveInterruptedTerminalWithoutFact(h)
-		handoff.commit(committedAppliedDeadEnd())
-		await new Promise((resolve) => setTimeout(resolve, 80))
-
-		// The SAME operational facts must yield the SAME decision with tracing
-		// ON as with tracing OFF: diagnostics never grant applied-stop or
-		// terminal authority.
-		expect(handoff.reads).toEqual([OCCURRENCE])
-		const terminal = h.phaseWrites().filter((w) => w.phase === "terminal_non_success")
-		expect(terminal).toHaveLength(1)
-		expect(terminal[0]?.terminalOutcome?.disposition).toBe("blocked")
-		expect(terminal[0]?.terminalOutcome?.cause).toBe("completion_hold_dead_end")
+		const on = makeHarness()
+		await driveWithFact(on, committedAppliedDeadEnd())
+		await settle()
 		setModelBehaviorTraceEnabled(false)
-	})
 
-	it("E21 NEGATIVE — persistent absence of the operational fact: honest fencing, no fabricated cause", async () => {
-		setModelBehaviorTraceEnabled(false)
-		const handoff = new OperationalAppliedStopHandoff()
-		const h = makeHarness(handoff, makeDurableBudget())
+		const offWrites = off.phaseWrites()
+		const onWrites = on.phaseWrites()
 
-		await driveInterruptedTerminalWithoutFact(h)
-		// The runtime NEVER commits a fact for this accepted occurrence.
-		await new Promise((resolve) => setTimeout(resolve, 80))
-
-		// One bounded observation was made and found nothing — the budget is
-		// spent, and the outcome is the honest non-success, never a fabricated
-		// applied cause and never an actionable pause.
-		expect(handoff.reads).toEqual([OCCURRENCE])
-		const terminal = h.phaseWrites().filter((w) => w.phase === "terminal_non_success")
-		expect(terminal).toHaveLength(1)
-		expect(terminal[0]?.terminalOutcome?.disposition).toBe("internal_execution_error")
-		expect(terminal[0]?.terminalOutcome?.cause).toBe("no_matching_applied_terminal")
-	})
-
-	it("E21 NEGATIVE — a FOREIGN owner's committed fact is never substituted for the accepted occurrence", async () => {
-		setModelBehaviorTraceEnabled(false)
-		const handoff = new OperationalAppliedStopHandoff()
-		const h = makeHarness(handoff, makeDurableBudget())
-
-		await driveInterruptedTerminalWithoutFact(h)
-		// A DIFFERENT execution occurrence committed an applied dead end.
-		handoff.commit({ ...committedAppliedDeadEnd(), runId: "run-opd03-c4-e21-FOREIGN" } as never)
-		await new Promise((resolve) => setTimeout(resolve, 80))
-
-		// The accepted occurrence's own fact was never established: the foreign
-		// record must not be substituted, and the outcome is the honest non-success.
-		expect(handoff.reads).toEqual([OCCURRENCE])
-		const terminal = h.phaseWrites().filter((w) => w.phase === "terminal_non_success")
-		expect(terminal).toHaveLength(1)
-		expect(terminal[0]?.terminalOutcome?.disposition).toBe("internal_execution_error")
-		expect(terminal[0]?.terminalOutcome?.cause).toBe("no_matching_applied_terminal")
+		expect(off.supplierReads()).toHaveLength(0)
+		expect(on.supplierReads()).toHaveLength(0)
+		expect(off.durableWrites()).toHaveLength(0)
+		expect(on.durableWrites()).toHaveLength(0)
+		expect(onWrites.filter((w) => w.phase === "terminal_non_success")).toHaveLength(1)
+		expect(onWrites.filter((w) => w.phase === "terminal_non_success")[0]?.terminalOutcome).toEqual(
+			offWrites.filter((w) => w.phase === "terminal_non_success")[0]?.terminalOutcome,
+		)
 	})
 })

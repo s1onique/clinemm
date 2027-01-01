@@ -260,38 +260,24 @@ export interface SdkSessionEventCoordinatorOptions {
 	postStateToWebview: () => Promise<void>
 	stateManager?: StateManager
 	/**
-	 * ACT-CLINEMM-OPD-03-C4 — R1/E21: THE REAL OPERATIONAL APPLIED-STOP
-	 * OBSERVATION SEAM.
+	 * ACT-CLINEMM-OPD-03-C6 — BC ELIMINATION: THE UNSUPPORTED DELAYED
+	 * APPLIED-STOP OBSERVATION SEAM IS REMOVED.
 	 *
-	 * A read-only, OCCURRENCE-KEYED, OWNER-BOUND lookup of the applied-stop
-	 * fact the RUNTIME COMMITTED for that exact execution occurrence, read
-	 * from the runtime's own committed operational retention — NEVER from
-	 * diagnostic tracing (I10).
+	 * The predecessor exposed `readOwnedOperationalAppliedStop` plus a
+	 * `lifecycleReconciliationDeadlineMs` window so a reconciliation could
+	 * "observe later" a fact committed after the terminal ingress. The C6
+	 * production census established that NO production supplier ever existed
+	 * — every supplier was a test — so the real `SdkController` construction
+	 * always took the no-source branch and the whole admission was dead on
+	 * supported paths. The supplier, its deadline window, its timer and its
+	 * durable attempt budget are therefore REMOVED rather than retrofitted:
+	 * there is no legitimate delayed reader to admit, and no fabricated later
+	 * producer may be invented to satisfy it.
 	 *
-	 * WHY IT EXISTS. The terminal `done` event and the runtime's committed
-	 * applied-stop fact are two operational boundaries. When the terminal
-	 * event is delivered BEFORE the committed fact is observable, the
-	 * ingress facts carry no applied-stop evidence and the compiled Elm
-	 * kernel returns an integrity fault — "the diagnosis is not established",
-	 * NOT "no stop occurred" (I11). The single bounded reconciliation
-	 * (I12) needs a source it can genuinely OBSERVE LATER; re-reading the
-	 * fixed ingress field inside the same JavaScript job can never be a
-	 * second observation, because a job runs to completion.
-	 *
-	 * The accessor MUST return the fact for the EXACT accepted occurrence
-	 * only: a foreign or stale record must never be substituted (I12).
+	 * The committed applied-stop FACT itself is unaffected: it still travels on
+	 * the terminal `done` event and on the deferred-Q5 marker, and the compiled
+	 * Elm kernel remains its sole admission authority.
 	 */
-	readOwnedOperationalAppliedStop?: (occurrence: string) => import("@cline/shared").AgentAppliedStopRecord | undefined
-	/**
-	 * ACT-CLINEMM-OPD-03-C4 — R1/E21/I12: the POSITIVE FINITE DEADLINE (ms)
-	 * within which the single bounded reconciliation observation is admitted.
-	 *
-	 * The observation happens in a LATER job than the terminal ingress, so
-	 * that a fact committed by the runtime in between is genuinely
-	 * observable. It is ONE observation — never a poll, never a renewed
-	 * quantum — and the attempt is durably reserved BEFORE it is dispatched.
-	 */
-	lifecycleReconciliationDeadlineMs?: number
 	/**
 	 * ACT-CLINEMM-AUTOMATIC-INCIDENT-CAPTURE-AND-EXPORT01 (AICE01):
 	 * persist ONE captured incident IMMEDIATELY, at the authoritative
@@ -1337,7 +1323,7 @@ export type AcceptedAppliedStopDecision =
 	| {
 			readonly kind: "fault"
 			readonly fault: string
-			readonly reconciliation: "pending" | "no_owner" | "exhausted"
+			readonly reconciliation: "no_owner" | "exhausted"
 			/** The runtime's OWN committed applied-stop fact this diagnosis was derived from, when present. */
 			readonly appliedStop?: import("@cline/shared").AgentAppliedStopRecord
 	  }
@@ -1815,187 +1801,47 @@ export class SdkSessionEventCoordinator {
 	 * yields the kernel's own explicit integrity fault — never a guessed cause.
 	 */
 	/**
-	 * ACT-CLINEMM-OPD-03-C3 — I12/I08 BOUNDED OWNER-BOUND RECONCILIATION BUDGET.
+	 * ACT-CLINEMM-OPD-03-C6 — BC ELIMINATION: THE DEAD RECOVERY BUDGET IS REMOVED.
 	 *
-	 * At most ONE bounded, read-only reconciliation attempt per ACCEPTED
-	 * OCCURRENCE. Keyed by the accepted occurrence identity — never by
-	 * session, elapsed time or a recency window.
+	 * The predecessor durable reconciliation budget
+	 * (`lifecycleReconciliationAttempts`, `RECONCILIATION_ATTEMPT_CAP`,
+	 * `RECONCILIATION_DEADLINE_MS`, `readReconciliationBudget`,
+	 * `hasReconciliationAttempt`, `recordReconciliationAttempt`) existed only to
+	 * bound the delayed observation removed above. With no legitimate delayed
+	 * reader on any supported production path it was unreachable production
+	 * code, and it carried two latent defects that this removal eliminates
+	 * with it:
 	 *
-	 * The attempt is recorded BEFORE the re-read in the incumbent file-backed
-	 * global state (`clineLifecycleReconciliationAttempts`), so a refresh, a
-	 * history restore or a host restart can NEVER reset the budget and
-	 * duplicate the reconciliation.
+	 *   - `recordReconciliationAttempt` reserved through
+	 *     `StateManager.setGlobalStateBatch`, which is a VOID CACHE update with
+	 *     debounced persistence and a swallowed error — never an acknowledged
+	 *     durable reservation, so no effect may depend on it.
+	 *   - `hasReconciliationAttempt` reported the budget SPENT for every absent
+	 *     identity once `retiredCount > 0`, which would have denied genuinely
+	 *     fresh accepted owners globally.
 	 *
-	 * The in-process set is a FALLBACK only for a host that supplied no
-	 * StateManager: the budget is then as durable as the process, and that is
-	 * a stated limitation rather than a silent claim of durability.
+	 * Neither defect can now occur: there is no admission to reserve and no
+	 * budget to poison. The durable terminal/receipt/owner state that DOES
+	 * carry real conservation (retained receipt, Path C, cancellation and
+	 * containment fencing) is untouched and remains authoritative.
 	 */
-	private readonly lifecycleReconciliationAttempts = new Set<string>()
-
-	/** The BOUNDED durable budget — most recent identities are retained. */
-	private static readonly RECONCILIATION_ATTEMPT_CAP = 100
 
 	/**
-	 * ACT-CLINEMM-OPD-03-C4 — R1/E21: the DEFAULT POSITIVE FINITE DEADLINE for
-	 * the single bounded reconciliation observation. One observation is
-	 * admitted at this deadline boundary — never a poll and never a renewed
-	 * quantum. The deadline is frozen when the attempt is reserved.
-	 */
-	private static readonly RECONCILIATION_DEADLINE_MS = 250
-
-	/**
-	 * ACT-CLINEMM-OPD-03-C4 — R3: THE DURABLE, MONOTONE RECOVERY BUDGET.
+	 * ACT-CLINEMM-OPD-03-C6 — BC: THE CLOSED, FAIL-CLOSED ACCEPTED APPLIED-STOP
+	 * DECISION.
 	 *
-	 * WHAT WAS WRONG (R3). The predecessor durable budget was a bare string
-	 * array truncated with `slice(-CAP)` and read with
-	 * `Array.isArray(persisted) ? persisted : []`. Two concrete escapes
-	 * followed:
+	 * The predecessor reserved a durable attempt and re-entered the compiled Elm
+	 * kernel in a later job through a supplier that no production caller ever
+	 * provided. With that unsupported observation removed, the honest behaviour
+	 * is exactly the one production ALREADY exhibited: an integrity fault on the
+	 * accepted occurrence establishes no applied stop, no terminality and NO
+	 * actionable pause (I11), and there is no second observation to admit
+	 * because no legitimate delayed reader exists.
 	 *
-	 *   - EVICTION RENEWED THE ALLOWANCE. The rolling truncation dropped the
-	 *     OLDEST occurrence identities, so an occurrence whose record had been
-	 *     evicted became eligible for a SECOND reconciliation — the budget was
-	 *     bounded by recency, not by the occurrence.
-	 *   - A MALFORMED/UNREADABLE DURABLE RECORD READ AS A FRESH BUDGET. Any
-	 *     non-array persisted value (and any read throw) produced `[]`, i.e.
-	 *     "nothing was ever attempted", which GRANTS a new attempt.
-	 *
-	 * WHAT THIS DOES INSTEAD. The durable record is a typed, versioned
-	 * envelope `{ v: 2, retained: string[], retiredCount: number }`:
-	 *   - `retiredCount` is the MONOTONE number of occurrence identities that
-	 *     were ever dropped from `retained`. Once it is non-zero, an identity
-	 *     that is NOT in `retained` may have been retired, so it is treated as
-	 *     SPENT (fail closed) — eviction can never renew an allowance.
-	 *   - a persisted value that is neither absent nor a well-formed envelope
-	 *     (legacy string arrays are admitted as v1) is UNKNOWN: the budget is
-	 *     treated as SPENT for every occurrence. An unreadable or corrupt
-	 *     durable record never grants a new attempt.
-	 *   - the attempt is still counted BEFORE the observation (in-process
-	 *     first, so a persistence failure cannot grant a second attempt).
-	 *
-	 * This is a bounded monotone identity high-water record, NOT a lease, a
-	 * scheduler or an unbounded event history.
-	 */
-	private readReconciliationBudget():
-		| { readonly kind: "known"; readonly retained: readonly string[]; readonly retiredCount: number }
-		| { readonly kind: "unknown" } {
-		const stateManager = this.options.stateManager
-		if (!stateManager) {
-			// No durable store: the in-process record is the whole budget, and
-			// that is a stated limitation rather than a durability claim.
-			return { kind: "known", retained: [...this.lifecycleReconciliationAttempts], retiredCount: 0 }
-		}
-		let persisted: unknown
-		try {
-			persisted = stateManager.getGlobalStateKey("clineLifecycleReconciliationAttempts")
-		} catch {
-			// An unreadable durable budget is UNKNOWN — never a fresh one.
-			return { kind: "unknown" }
-		}
-		if (persisted === undefined || persisted === null) {
-			return { kind: "known", retained: [], retiredCount: 0 }
-		}
-		if (Array.isArray(persisted)) {
-			// Legacy v1 shape: a bare string array with no retirement count.
-			const strings = persisted.filter((value): value is string => typeof value === "string")
-			return strings.length === persisted.length
-				? { kind: "known", retained: strings, retiredCount: 0 }
-				: { kind: "unknown" }
-		}
-		if (typeof persisted === "object") {
-			const envelope = persisted as { v?: unknown; retained?: unknown; retiredCount?: unknown }
-			const retained = envelope.retained
-			const retiredCount = envelope.retiredCount
-			if (
-				envelope.v === 2 &&
-				Array.isArray(retained) &&
-				retained.every((value) => typeof value === "string") &&
-				typeof retiredCount === "number" &&
-				Number.isFinite(retiredCount) &&
-				retiredCount >= 0
-			) {
-				return { kind: "known", retained: retained as string[], retiredCount }
-			}
-		}
-		return { kind: "unknown" }
-	}
-
-	/** TRUE iff the single bounded attempt was ALREADY counted (fail closed). */
-	private hasReconciliationAttempt(occurrence: string): boolean {
-		if (this.lifecycleReconciliationAttempts.has(occurrence)) return true
-		const budget = this.readReconciliationBudget()
-		if (budget.kind === "unknown") return true
-		if (budget.retained.includes(occurrence)) return true
-		// Identities were retired by eviction: one that is not retained may be
-		// among them, so the allowance is spent (monotone, no renewal).
-		return budget.retiredCount > 0
-	}
-
-	/** COUNT the attempt BEFORE the observation: the budget is monotone. */
-	private recordReconciliationAttempt(occurrence: string): void {
-		this.lifecycleReconciliationAttempts.add(occurrence)
-		const stateManager = this.options.stateManager
-		if (!stateManager) return
-		try {
-			const budget = this.readReconciliationBudget()
-			if (budget.kind === "unknown") {
-				// Cannot read the durable record coherently: do NOT overwrite it
-				// with a record that would erase the retirement evidence. The
-				// in-process count above already spent this occurrence, and the
-				// unknown durable budget keeps every occurrence fail-closed.
-				return
-			}
-			if (budget.retained.includes(occurrence)) return
-			const combined = [...budget.retained, occurrence]
-			const overflow = Math.max(0, combined.length - SdkSessionEventCoordinator.RECONCILIATION_ATTEMPT_CAP)
-			const retained = overflow > 0 ? combined.slice(overflow) : combined
-			stateManager.setGlobalStateBatch({
-				// ACT-CLINEMM-OPD-03-C4 — R3: the durable record is the typed,
-				// VERSIONED envelope `{ v: 2, retained, retiredCount }` that the
-				// strict reader in `readReconciliationBudget` admits (and that a
-				// malformed/unknown value can never forge a fresh budget out of).
-				//
-				// The DECLARED storage-key type is deliberately left as the
-				// legacy v1 `string[]`: the persisted proto schema is inferred
-				// from that declaration, and this ACT must not change the
-				// storage schema. The reader accepts BOTH shapes strictly.
-				clineLifecycleReconciliationAttempts: {
-					v: 2,
-					retained,
-					retiredCount: budget.retiredCount + overflow,
-				} as unknown as string[],
-			})
-		} catch {
-			// A persistence failure must never GRANT a second attempt: the
-			// in-process record above already counted it.
-		}
-	}
-
-	/**
-	 * ACT-CLINEMM-OPD-03-C4 — R1/E21: THE BOUNDED OWNER-BOUND RECONCILIATION
-	 * OVER A REAL, DISTINCT OBSERVATION BOUNDARY.
-	 *
-	 * WHAT WAS WRONG. The predecessor bounded reconciliation evaluated the
-	 * accepted applied-stop decision, and on an integrity fault IMMEDIATELY
-	 * evaluated it AGAIN, synchronously, with the SAME fixed inputs
-	 * (`markerAppliedStop ?? turnAppliedStopRecord()`). JavaScript runs a job
-	 * to completion, so two reads inside one job can never be two
-	 * OPERATIONAL OBSERVATIONS: the attempt was spent on a read that could
-	 * not see a fact the runtime committed after the terminal event.
-	 *
-	 * WHAT THIS DOES INSTEAD.
-	 *   - The immediate evaluation uses the ingress facts (unchanged).
-	 *   - On an integrity fault with an INDEPENDENTLY KNOWN accepted
-	 *     occurrence, the single attempt is RESERVED DURABLY FIRST
-	 *     (`recordReconciliationAttempt`), then ONE read-only observation is
-	 *     admitted in a LATER job through the owner-bound operational source
-	 *     (`readOwnedOperationalAppliedStop`), and the ACTUAL compiled Elm
-	 *     decision is re-entered on what that observation RETURNED.
-	 *   - Before the recovered decision is committed, the current accepted
-	 *     identity is re-validated: a committed terminal phase or a
-	 *     superseded occurrence makes the deferred decision a NO-OP (I12).
-	 *   - Without a retained operational source there is no observation
-	 *     boundary at all, so the budget is honestly reported EXHAUSTED —
-	 *     never a fabricated observation and never a second attempt.
+	 * So the decision is CLOSED and DETERMINISTIC: one Elm evaluation over the
+	 * ingress facts and the marker/turn-scoped applied-stop FACT, and a fault is
+	 * committed as `no_owner` (unbindable) or `exhausted` (no admitted
+	 * observation remains). Nothing is reserved, scheduled or dispatched.
 	 */
 	private resolveAcceptedAppliedStop(
 		expectedOccurrence: string | undefined,
@@ -2015,55 +1861,10 @@ export class SdkSessionEventCoordinator {
 			commit({ kind: "fault", fault: first.fault, reconciliation: "no_owner" })
 			return
 		}
-		if (this.hasReconciliationAttempt(expectedOccurrence)) {
-			commit({ kind: "fault", fault: first.fault, reconciliation: "exhausted" })
-			return
-		}
-		if (this.options.readOwnedOperationalAppliedStop === undefined) {
-			// No retained owner-bound operational source: no distinct
-			// observation boundary exists, so no reconciliation is admitted.
-			commit({ kind: "fault", fault: first.fault, reconciliation: "exhausted" })
-			return
-		}
-		// RESERVE BEFORE THE EFFECT: durable and monotone per occurrence.
-		this.recordReconciliationAttempt(expectedOccurrence)
-		const deadlineMs = Math.max(
-			1,
-			Math.floor(this.options.lifecycleReconciliationDeadlineMs ?? SdkSessionEventCoordinator.RECONCILIATION_DEADLINE_MS),
-		)
-		const observedOccurrence = expectedOccurrence
-		// ONE observation, in a LATER job: the only boundary at which a fact
-		// committed by the runtime after the terminal ingress is observable.
-		setTimeout(() => {
-			const observed = this.readOwnedOperationalAppliedStop(observedOccurrence)
-			const recheck = this.evaluateAcceptedAppliedStop(observedOccurrence, observed ?? markerAppliedStop)
-			// Re-validate the CURRENT accepted identity before commit (I12): a
-			// committed terminal phase or a superseded occurrence makes this a
-			// NO-OP — a straggler can never change a committed outcome.
-			const committedPhase = this.options.getTurnPhase?.()
-			const authoritativeTerminal =
-				committedPhase === "resumable" ||
-				committedPhase === "terminal_non_success" ||
-				committedPhase === "error" ||
-				committedPhase === "completed"
-			if (authoritativeTerminal || !this.isTerminalOccurrenceAuthorized(observedOccurrence)) return
-			if (recheck.kind !== "fault") {
-				commit(recheck)
-				return
-			}
-			commit({ kind: "fault", fault: recheck.fault, reconciliation: "exhausted" })
-		}, deadlineMs)
-	}
-
-	/** Read the retained owner-bound operational fact, fail-closed. */
-	private readOwnedOperationalAppliedStop(occurrence: string): import("@cline/shared").AgentAppliedStopRecord | undefined {
-		try {
-			return this.options.readOwnedOperationalAppliedStop?.(occurrence)
-		} catch {
-			// An unreadable operational source is an ABSENT observation, never a
-			// fabricated applied-stop fact.
-			return undefined
-		}
+		// No legitimate delayed applied-stop reader exists on any supported
+		// production path (C6 BC census), so no bounded observation is admitted —
+		// and none is fabricated. The budget is spent.
+		commit({ kind: "fault", fault: first.fault, reconciliation: "exhausted" })
 	}
 
 	/**
@@ -2116,7 +1917,7 @@ export class SdkSessionEventCoordinator {
 				return {
 					kind: "fault",
 					fault: resolution.diagnosis.fault,
-					reconciliation: "pending",
+					reconciliation: "exhausted",
 					...carriedAppliedStop,
 				}
 			}
@@ -2127,7 +1928,7 @@ export class SdkSessionEventCoordinator {
 			// applied terminal outcome: fail closed. It is reported as a
 			// kernel/bridge fault so the bounded reconciliation can arbitrate it
 			// (I11/I12) instead of the fault admitting a pause.
-			return { kind: "fault", fault: "KernelExecutionFailure", reconciliation: "pending" }
+			return { kind: "fault", fault: "KernelExecutionFailure", reconciliation: "exhausted" }
 		}
 	}
 

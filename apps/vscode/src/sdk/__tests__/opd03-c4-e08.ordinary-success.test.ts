@@ -94,8 +94,6 @@ function makeHarness() {
 		getBackgroundCommandJobStates: () => ({}),
 		getBackgroundCommandJobOwners: () => ({}),
 		// NO applied stop at all: this is an ORDINARY authorised success.
-		readOwnedOperationalAppliedStop: () => undefined,
-		lifecycleReconciliationDeadlineMs: 5,
 	} as never)
 
 	const deliver = async (event: Record<string, unknown>): Promise<void> => {

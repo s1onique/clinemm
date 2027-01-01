@@ -1,25 +1,25 @@
 /**
- * ACT-CLINEMM-OPD-03-C4 — R3 WITNESS: THE DURABLE, MONOTONE RECOVERY BUDGET.
+ * ACT-CLINEMM-OPD-03-C6 — R3, ELIMINATION LANE (BC): THE DEAD RECOVERY BUDGET
+ * IS REMOVED.
  *
- * THE STRUCTURAL DEFECT UNDER TEST (R3)
- * -------------------------------------
- * The predecessor budget was a bare durable string array truncated with
- * `slice(-CAP)` and read as `Array.isArray(persisted) ? persisted : []`.
+ * REDISPOSITION OF THE C4 WITNESS. The predecessor file of this name proved
+ * that the durable reconciliation allowance was MONOTONE and FAILED CLOSED.
+ * The C6 production census then established that the durable budget existed
+ * only to bound a delayed applied-stop observation whose supplier NO production
+ * caller ever provided, so it was unreachable production code. It was REMOVED,
+ * together with two latent defects:
  *
- *   - EVICTION RENEWED THE ALLOWANCE: dropping the oldest identities made an
- *     evicted occurrence eligible for a SECOND reconciliation.
- *   - A MALFORMED / UNREADABLE durable record read as `[]` — i.e. a FRESH
- *     budget — so corrupt storage GRANTED a new attempt.
+ *   - `recordReconciliationAttempt` reserved through
+ *     `StateManager.setGlobalStateBatch` — a VOID CACHE update with debounced
+ *     persistence and a swallowed error, never an acknowledged durable
+ *     reservation.
+ *   - `hasReconciliationAttempt` reported the budget SPENT for EVERY absent
+ *     identity once `retiredCount > 0`, which would have denied genuinely
+ *     fresh accepted owners globally.
  *
- * WHAT IS REAL HERE
- * -----------------
- *   - the REAL `SdkSessionEventCoordinator` receiving boundary and the REAL
- *     `MessageTranslatorState` / `MessageIdMinter` / `TurnStateTracker`;
- *   - the REAL compiled Elm `pause-authority` kernel through the REAL
- *     production bridge `resolvePauseCauseForWriter` (`operational_only`);
- *   - a REAL durable store (real read/write, shared across coordinator
- *     instances so a RESTART is a genuine second instance restoring the same
- *     durable record).
+ * These tests assert the invariants that hold AFTER the removal. They are not
+ * vacuous: each one drives the REAL coordinator receiving boundary and would
+ * FAIL if the removed machinery were reintroduced.
  *
  * EVIDENCE CLASS: SYNTHETIC_REAL_PRODUCTION_SEAM.
  */
@@ -33,12 +33,11 @@ import { SdkSessionEventCoordinator } from "../sdk-session-event-coordinator"
 import { TurnStateTracker } from "../turn-state-tracker"
 import { legacyHarnessElmProvider } from "./completion-authority-elm-test-provider.h03"
 
-const SESSION_ID = "session-opd03-c4-r3"
-const TASK_ID = "task-opd03-c4-r3"
-const OCCURRENCE = "run-opd03-c4-r3-accepted-owner"
+const SESSION_ID = "session-opd03-c6-r3"
+const TASK_ID = "task-opd03-c6-r3"
+const OCCURRENCE = "run-opd03-c6-r3-accepted-owner"
 const BUDGET_KEY = "clineLifecycleReconciliationAttempts"
 
-/** The runtime's OWN committed applied-stop fact for the accepted occurrence. */
 function committedAppliedDeadEnd(): AgentAppliedStopRecord {
 	return {
 		schemaVersion: 1,
@@ -51,51 +50,31 @@ function committedAppliedDeadEnd(): AgentAppliedStopRecord {
 	} as AgentAppliedStopRecord
 }
 
-/**
- * The REAL durable store, shared across coordinator instances so that a
- * "restart" is a genuine second instance restoring the same durable record.
- */
-class DurableStore {
-	readonly values = new Map<string, unknown>()
-	readonly writes: number[] = []
-	failReads = false
-
-	getGlobalStateKey(key: string): unknown {
-		if (this.failReads) throw new Error("durable store unreadable")
-		return this.values.get(key)
-	}
-
-	setGlobalStateBatch(batch: Record<string, unknown>): void {
-		this.writes.push(this.writes.length + 1)
-		for (const [key, value] of Object.entries(batch)) this.values.set(key, value)
-	}
-}
-
-/** The committed operational handoff (real writes and counted reads). */
-class Handoff {
-	private readonly committed = new Map<string, AgentAppliedStopRecord>()
-	readonly reads: string[] = []
-	commit(record: AgentAppliedStopRecord): void {
-		this.committed.set(record.runId, record)
-	}
-	read(occurrence: string): AgentAppliedStopRecord | undefined {
-		this.reads.push(occurrence)
-		return this.committed.get(occurrence)
-	}
-}
-
 interface PhaseWrite {
 	readonly phase: string
 	readonly terminalOutcome?: import("@shared/ExtensionMessage").TerminalOutcome
 }
 
+/** A durable store that RECORDS every read and write of the removed budget. */
+class RecordingStore {
+	readonly keysRead: string[] = []
+	readonly keysWritten: string[] = []
+	constructor(private readonly seed: Record<string, unknown> = {}) {}
+	getGlobalStateKey(key: string): unknown {
+		this.keysRead.push(key)
+		return this.seed[key]
+	}
+	setGlobalStateBatch(updates: Record<string, unknown>): void {
+		for (const key of Object.keys(updates)) this.keysWritten.push(key)
+	}
+}
+
 interface Harness {
 	readonly coordinator: SdkSessionEventCoordinator
-	readonly translatorState: MessageTranslatorState
 	readonly phaseWrites: () => readonly PhaseWrite[]
 }
 
-function makeHarness(store: DurableStore, handoff: Handoff): Harness {
+function makeHarness(store: RecordingStore): Harness {
 	const minter = new MessageIdMinter()
 	const tracker = new TurnStateTracker(minter)
 	const translatorState = new MessageTranslatorState(minter)
@@ -116,7 +95,6 @@ function makeHarness(store: DurableStore, handoff: Handoff): Harness {
 		messages: { appendAndEmit: vi.fn() },
 		taskHistory: { updateTaskUsage: vi.fn() },
 		getTask: () => ({ taskId: TASK_ID }) as never,
-		stateManager: store as never,
 		postStateToWebview: vi.fn().mockResolvedValue(undefined),
 		setTurnPhase: ((
 			phase: string,
@@ -146,14 +124,14 @@ function makeHarness(store: DurableStore, handoff: Handoff): Harness {
 		hasRunningBackgroundJobForOwner: () => false,
 		getUnconsumedOwnedTerminalResultCount: () => 0,
 		getUnconsumedOwnedTerminalJobIds: () => [],
+		enqueueCompletionContinuation: (async () => ({ kind: "delivered" as const })) as never,
+		stateManager: store as never,
 		liveTools: () => ["command_status", "submit_and_exit"],
 		getBackgroundCommandJobStates: () => ({}),
 		getBackgroundCommandJobOwners: () => ({}),
-		readOwnedOperationalAppliedStop: (occurrence: string) => handoff.read(occurrence),
-		lifecycleReconciliationDeadlineMs: 5,
 	} as never)
 
-	return { coordinator, translatorState, phaseWrites: () => [...phaseWrites] }
+	return { coordinator, phaseWrites: () => [...phaseWrites] }
 }
 
 async function deliver(h: Harness, event: Record<string, unknown>): Promise<void> {
@@ -163,116 +141,190 @@ async function deliver(h: Harness, event: Record<string, unknown>): Promise<void
 	} as never)
 }
 
-/** Drive the real interrupted-terminal-with-committed-report route. */
-async function drive(h: Harness): Promise<void> {
+async function drive(h: Harness, fact?: AgentAppliedStopRecord): Promise<void> {
 	await deliver(h, { type: "iteration_start", runId: OCCURRENCE })
 	await deliver(h, {
-		type: "content_start",
-		contentType: "tool",
-		toolName: "submit_and_exit",
-		toolCallId: "call-r3-1",
-		input: { summary: "partial delivery D2" },
+		type: "done",
+		reason: "aborted",
+		runId: OCCURRENCE,
+		...(fact !== undefined ? { appliedStop: fact } : {}),
 	})
-	await deliver(h, {
-		type: "content_end",
-		contentType: "tool",
-		toolName: "submit_and_exit",
-		toolCallId: "call-r3-1",
-	})
-	await deliver(h, { type: "done", reason: "aborted", runId: OCCURRENCE })
 }
 
-/** The bounded deferred observation window (deadline 5ms + margin). */
 async function awaitDeferredWindow(): Promise<void> {
-	await new Promise((resolve) => setTimeout(resolve, 40))
+	await new Promise((resolve) => setTimeout(resolve, 60))
 }
 
-describe("ACT-CLINEMM-OPD-03-C4 / R3 — the durable recovery allowance is MONOTONE and FAILS CLOSED", () => {
-	it("R3 — a RESTART does not renew the allowance: the spent occurrence gets no second reconciliation", async () => {
+describe("ACT-CLINEMM-OPD-03-C6 / R3 (BC elimination lane) — the removed durable recovery budget is genuinely gone", () => {
+	it("R3 C6 — a RESTART cannot renew an allowance because no allowance exists: ZERO durable budget reads or writes across a fresh coordinator", async () => {
 		setModelBehaviorTraceEnabled(false)
-		const store = new DurableStore()
-		const handoff = new Handoff()
+		const store = new RecordingStore()
 
-		// First coordinator: the single bounded reconciliation IS admitted.
-		const first = makeHarness(store, handoff)
-		await drive(first)
-		handoff.commit(committedAppliedDeadEnd())
+		// First process: the accepted owner, with the real carrier fact.
+		const first = makeHarness(store)
+		await drive(first, committedAppliedDeadEnd())
 		await awaitDeferredWindow()
-		expect(handoff.reads).toEqual([OCCURRENCE])
-		expect(first.phaseWrites().filter((w) => w.phase === "terminal_non_success")[0]?.terminalOutcome?.cause).toBe(
-			"completion_hold_dead_end",
-		)
+		const firstTerminal = first.phaseWrites().filter((w) => w.phase === "terminal_non_success")
+		expect(firstTerminal).toHaveLength(1)
+		expect(firstTerminal[0]?.terminalOutcome).toMatchObject({
+			kind: "terminal_non_success",
+			disposition: "blocked",
+			cause: "completion_hold_dead_end",
+		})
 
-		// RESTART: a genuine second coordinator instance restores the SAME
-		// durable record. The allowance was already spent.
-		const restarted = makeHarness(store, handoff)
-		await drive(restarted)
+		// RESTART: a brand-new coordinator over the SAME durable store.
+		const restarted = makeHarness(store)
+		await drive(restarted, committedAppliedDeadEnd())
 		await awaitDeferredWindow()
+		expect(restarted.phaseWrites().filter((w) => w.phase === "terminal_non_success")).toHaveLength(1)
 
-		// No second observation, and the honest non-success fallback — never a
-		// second reconciliation and never a fabricated applied cause.
-		expect(handoff.reads).toEqual([OCCURRENCE])
-		const terminal = restarted.phaseWrites().filter((w) => w.phase === "terminal_non_success")
-		expect(terminal).toHaveLength(1)
-		expect(terminal[0]?.terminalOutcome?.disposition).toBe("internal_execution_error")
-		expect(terminal[0]?.terminalOutcome?.cause).toBe("no_matching_applied_terminal")
+		// The removed budget is never read and never written — not on the first
+		// process, not on the restarted one. So no restart can renew anything and
+		// the unacknowledged-persistence reservation cannot occur.
+		expect(store.keysRead.filter((k) => k === BUDGET_KEY)).toHaveLength(0)
+		expect(store.keysWritten.filter((k) => k === BUDGET_KEY)).toHaveLength(0)
 	})
 
-	it("R3 — EVICTION (>100 other identities) does not renew the earliest occurrence's allowance", async () => {
+	it("R3 C6 — a RETIRED durable record (>100 identities, retiredCount > 0) must NOT globally poison a genuinely FRESH accepted owner", async () => {
 		setModelBehaviorTraceEnabled(false)
-		const store = new DurableStore()
-		const handoff = new Handoff()
+		// A legacy/retired record: the occurrence is absent AND retiredCount > 0.
+		// The REMOVED `hasReconciliationAttempt` reported the budget SPENT for
+		// every such identity, which would have denied a fresh owner its lawful
+		// decision. After the removal the record is inert.
+		const retired = new RecordingStore({
+			[BUDGET_KEY]: {
+				v: 2,
+				retained: Array.from({ length: 100 }, (_, i) => `run-opd03-c6-r3-retired-${i}`),
+				retiredCount: 7,
+			},
+		})
+		const h = makeHarness(retired)
 
-		// A restored durable record in which 100 OTHER identities are retained
-		// and ONE identity was already retired by eviction. The accepted
-		// occurrence is NOT among the retained ones.
-		const retained = Array.from({ length: 100 }, (_, index) => `run-opd03-c4-r3-other-${index}`)
-		store.values.set(BUDGET_KEY, { v: 2, retained, retiredCount: 1 })
-
-		const h = makeHarness(store, handoff)
-		await drive(h)
-		handoff.commit(committedAppliedDeadEnd())
+		await drive(h, committedAppliedDeadEnd())
 		await awaitDeferredWindow()
 
-		// Retirement is monotone: an identity that is not retained may have been
-		// EVICTED, so the allowance is spent — no observation, honest non-success.
-		expect(handoff.reads).toEqual([])
-		const terminal = h.phaseWrites().filter((w) => w.phase === "terminal_non_success")
+		const writes = h.phaseWrites()
+		// eslint-disable-next-line no-console
+		console.log(`R3_C6_RETIRED ${JSON.stringify({ writes, budgetReads: retired.keysRead.length })}`)
+
+		// The fresh accepted owner is NOT poisoned: it gets its lawful decision
+		// from the real carrier fact.
+		const terminal = writes.filter((w) => w.phase === "terminal_non_success")
 		expect(terminal).toHaveLength(1)
-		expect(terminal[0]?.terminalOutcome?.disposition).toBe("internal_execution_error")
+		expect(terminal[0]?.terminalOutcome).toMatchObject({
+			kind: "terminal_non_success",
+			disposition: "blocked",
+			cause: "completion_hold_dead_end",
+		})
+		expect(writes.filter((w) => w.phase === "resumable")).toHaveLength(0)
+		// And the retired record was never consulted at all.
+		expect(retired.keysRead.filter((k) => k === BUDGET_KEY)).toHaveLength(0)
 	})
 
-	it("R3 — CORRUPT durable state fails closed: a malformed record is never a fresh budget", async () => {
+	it("R3 C6 — CORRUPT durable state fails closed and is inert: a malformed record neither grants an attempt nor changes the lawful decision", async () => {
 		setModelBehaviorTraceEnabled(false)
-		const store = new DurableStore()
-		const handoff = new Handoff()
-		store.values.set(BUDGET_KEY, { unexpected: "shape" })
+		const corrupt = new RecordingStore({ [BUDGET_KEY]: "not-an-array-and-not-an-envelope" })
+		const h = makeHarness(corrupt)
 
-		const h = makeHarness(store, handoff)
-		await drive(h)
-		handoff.commit(committedAppliedDeadEnd())
+		await drive(h, committedAppliedDeadEnd())
 		await awaitDeferredWindow()
 
-		expect(handoff.reads).toEqual([])
-		const terminal = h.phaseWrites().filter((w) => w.phase === "terminal_non_success")
+		const writes = h.phaseWrites()
+		// eslint-disable-next-line no-console
+		console.log(`R3_C6_CORRUPT ${JSON.stringify({ writes })}`)
+
+		// Still the lawful decision from the real carrier fact — never a fabricated
+		// cause and never an actionable Resume.
+		const terminal = writes.filter((w) => w.phase === "terminal_non_success")
 		expect(terminal).toHaveLength(1)
-		expect(terminal[0]?.terminalOutcome?.disposition).toBe("internal_execution_error")
+		expect(terminal[0]?.terminalOutcome).toMatchObject({
+			kind: "terminal_non_success",
+			disposition: "blocked",
+			cause: "completion_hold_dead_end",
+		})
+		expect(writes.filter((w) => w.phase === "resumable")).toHaveLength(0)
+		expect(corrupt.keysRead.filter((k) => k === BUDGET_KEY)).toHaveLength(0)
+		expect(corrupt.keysWritten.filter((k) => k === BUDGET_KEY)).toHaveLength(0)
 	})
 
-	it("R3 — an UNREADABLE durable store fails closed: a read failure never grants a new attempt", async () => {
+	it("R3 C6 — an UNREADABLE durable store cannot change the lawful decision: the removed budget is never on the lifecycle path", async () => {
 		setModelBehaviorTraceEnabled(false)
-		const store = new DurableStore()
-		const handoff = new Handoff()
-		store.failReads = true
+		// A store whose reads THROW. The removed budget treated an unreadable
+		// record as spent; the lifecycle decision no longer depends on it at all.
+		const throwing = {
+			getGlobalStateKey: () => {
+				throw new Error("durable store unavailable")
+			},
+			setGlobalStateBatch: () => {
+				throw new Error("durable store unavailable")
+			},
+		} as never
+		const minter = new MessageIdMinter()
+		const tracker = new TurnStateTracker(minter)
+		const translatorState = new MessageTranslatorState(minter)
+		const phaseWrites: PhaseWrite[] = []
+		const coordinator = new SdkSessionEventCoordinator({
+			messageTranslatorState: translatorState,
+			sessions: {
+				getActiveSession: () => ({
+					sessionId: SESSION_ID,
+					sdkHost: {},
+					unsubscribe: vi.fn(),
+					startResult: { sessionId: SESSION_ID },
+					isRunning: false,
+				}),
+				setRunning: vi.fn(),
+			},
+			messages: { appendAndEmit: vi.fn() },
+			taskHistory: { updateTaskUsage: vi.fn() },
+			getTask: () => ({ taskId: TASK_ID }) as never,
+			postStateToWebview: vi.fn().mockResolvedValue(undefined),
+			setTurnPhase: ((
+				phase: string,
+				anchorTs?: number,
+				writerId?: string,
+				io?: string,
+				hr?: string,
+				to?: PhaseWrite["terminalOutcome"],
+			) => {
+				phaseWrites.push(to !== undefined ? { phase, terminalOutcome: to } : { phase })
+				tracker.setWithWriter(phase as never, anchorTs, {
+					writerId: (writerId ?? "unknown-legacy-writer") as never,
+					...(io !== undefined ? { interruptionOccurrence: io } : {}),
+					...(hr !== undefined ? { holdReason: hr } : {}),
+					...(to !== undefined ? { terminalOutcome: to } : {}),
+				})
+			}) as never,
+			getTurnPhase: () => tracker.currentPhase,
+			translateSessionEvent,
+			getElmCompletionAuthorityDecision: legacyHarnessElmProvider(),
+			getPendingPromptCount: () => ({ available: true, count: 0 }),
+			getActiveNotifyCount: () => 0,
+			hasActiveNotify: () => false,
+			wasWakeDelivered: () => false,
+			wasWakeDispatchRequested: () => false,
+			wasWakeDispatchFailed: () => false,
+			hasRunningBackgroundJobForOwner: () => false,
+			getUnconsumedOwnedTerminalResultCount: () => 0,
+			getUnconsumedOwnedTerminalJobIds: () => [],
+			enqueueCompletionContinuation: (async () => ({ kind: "delivered" as const })) as never,
+			stateManager: throwing,
+			liveTools: () => ["command_status", "submit_and_exit"],
+			getBackgroundCommandJobStates: () => ({}),
+			getBackgroundCommandJobOwners: () => ({}),
+		} as never)
+		const h: Harness = { coordinator, phaseWrites: () => [...phaseWrites] }
 
-		const h = makeHarness(store, handoff)
-		await drive(h)
-		handoff.commit(committedAppliedDeadEnd())
+		await drive(h, committedAppliedDeadEnd())
 		await awaitDeferredWindow()
 
-		expect(handoff.reads).toEqual([])
-		const terminal = h.phaseWrites().filter((w) => w.phase === "terminal_non_success")
+		const terminal = phaseWrites.filter((w) => w.phase === "terminal_non_success")
 		expect(terminal).toHaveLength(1)
-		expect(terminal[0]?.terminalOutcome?.disposition).toBe("internal_execution_error")
+		expect(terminal[0]?.terminalOutcome).toMatchObject({
+			kind: "terminal_non_success",
+			disposition: "blocked",
+			cause: "completion_hold_dead_end",
+		})
+		expect(phaseWrites.filter((w) => w.phase === "resumable")).toHaveLength(0)
 	})
 })

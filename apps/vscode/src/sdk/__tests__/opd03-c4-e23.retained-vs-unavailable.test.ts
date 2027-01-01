@@ -130,8 +130,6 @@ function makeHarness(mode: HeldMode): Harness {
 		liveTools: () => ["command_status", "submit_and_exit"],
 		getBackgroundCommandJobStates: () => ({}),
 		getBackgroundCommandJobOwners: () => ({}),
-		readOwnedOperationalAppliedStop: (occurrence: string) => (occurrence === OCCURRENCE ? deadEndAppliedStop() : undefined),
-		lifecycleReconciliationDeadlineMs: 5,
 	} as never)
 
 	return {
@@ -148,7 +146,7 @@ async function deliver(h: Harness, event: Record<string, unknown>): Promise<void
 	} as never)
 }
 
-async function driveIncident(h: Harness): Promise<void> {
+async function driveIncident(h: Harness, fact: AgentAppliedStopRecord): Promise<void> {
 	await deliver(h, { type: "iteration_start", runId: OCCURRENCE })
 	await deliver(h, {
 		type: "content_start",
@@ -163,7 +161,7 @@ async function driveIncident(h: Harness): Promise<void> {
 		toolName: "submit_and_exit",
 		toolCallId: "call-e23-1",
 	})
-	await deliver(h, { type: "done", reason: "aborted", runId: OCCURRENCE })
+	await deliver(h, { type: "done", reason: "aborted", runId: OCCURRENCE, appliedStop: fact })
 	await new Promise((resolve) => setTimeout(resolve, 80))
 }
 
@@ -172,13 +170,13 @@ describe("ACT-CLINEMM-OPD-03-C4 / E23 — retained vs unavailable vs foreign res
 		setModelBehaviorTraceEnabled(false)
 
 		const retained = makeHarness("owned_retained")
-		await driveIncident(retained)
+		await driveIncident(retained, deadEndAppliedStop())
 
 		const unavailable = makeHarness("none")
-		await driveIncident(unavailable)
+		await driveIncident(unavailable, deadEndAppliedStop())
 
 		const foreign = makeHarness("foreign")
-		await driveIncident(foreign)
+		await driveIncident(foreign, deadEndAppliedStop())
 
 		// eslint-disable-next-line no-console
 		console.log(

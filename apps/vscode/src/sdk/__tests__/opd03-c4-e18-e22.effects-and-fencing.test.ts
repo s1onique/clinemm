@@ -66,7 +66,7 @@ function makeHarness(): Harness {
 	const phaseWrites: PhaseWrite[] = []
 	const envelopes: string[] = []
 	let applied: AgentAppliedStopRecord | undefined
-	let ownedReads = 0
+	const ownedReads = 0
 	const continuation = vi.fn(async () => ({ kind: "delivered" as const }))
 
 	const coordinator = new SdkSessionEventCoordinator({
@@ -125,11 +125,6 @@ function makeHarness(): Harness {
 		getBackgroundCommandJobOwners: () => ({}),
 		// The ONLY owner-bound operational source: COUNTED, so "at most one
 		// bounded reconciliation, no loop" is measured rather than asserted.
-		readOwnedOperationalAppliedStop: (occurrence: string) => {
-			ownedReads += 1
-			return applied !== undefined && applied.runId === occurrence ? applied : undefined
-		},
-		lifecycleReconciliationDeadlineMs: 5,
 	} as never)
 
 	return {
@@ -152,7 +147,7 @@ async function deliver(h: Harness, event: Record<string, unknown>): Promise<void
 }
 
 /** The incident analogue: partial report committed, then the interrupted end. */
-async function driveIncident(h: Harness): Promise<void> {
+async function driveIncident(h: Harness, fact?: AgentAppliedStopRecord): Promise<void> {
 	await deliver(h, { type: "iteration_start", runId: OCCURRENCE })
 	await deliver(h, {
 		type: "content_start",
@@ -167,16 +162,20 @@ async function driveIncident(h: Harness): Promise<void> {
 		toolName: "submit_and_exit",
 		toolCallId: "call-e18e22-1",
 	})
-	await deliver(h, { type: "done", reason: "aborted", runId: OCCURRENCE })
+	await deliver(h, {
+		type: "done",
+		reason: "aborted",
+		runId: OCCURRENCE,
+		...(fact !== undefined ? { appliedStop: fact } : {}),
+	})
 }
 
 describe("ACT-CLINEMM-OPD-03-C4 / E18 — terminal effects and residual truth", () => {
 	it("E18 — no success notification, no auto continuation, no success phase, report preserved", async () => {
 		setModelBehaviorTraceEnabled(false)
 		const h = makeHarness()
-		h.committedAppliedStop(deadEndAppliedStop())
 
-		await driveIncident(h)
+		await driveIncident(h, deadEndAppliedStop())
 		await new Promise((resolve) => setTimeout(resolve, 80))
 
 		const writes = h.phaseWrites()

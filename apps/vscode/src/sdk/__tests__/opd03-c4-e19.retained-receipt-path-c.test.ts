@@ -138,8 +138,9 @@ function makeHarness(mode: "owned" | "foreign") {
 		getBackgroundCommandJobStates: () => ({}),
 		getBackgroundCommandJobOwners: () => ({}),
 		// E19 PREMISE: NO matching applied terminal at the real host boundary.
-		readOwnedOperationalAppliedStop: () => undefined,
-		lifecycleReconciliationDeadlineMs: 5,
+		// ACT-CLINEMM-OPD-03-C6 — BC: the test-only delayed-observation supplier
+		// is REMOVED from production, so this premise is now carried by the REAL
+		// carrier alone: the terminal event itself carries no applied-stop fact.
 	} as never)
 
 	return {

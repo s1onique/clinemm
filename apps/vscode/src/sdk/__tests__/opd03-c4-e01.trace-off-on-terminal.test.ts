@@ -55,7 +55,6 @@ interface Harness {
 	readonly coordinator: SdkSessionEventCoordinator
 	readonly phaseWrites: () => readonly PhaseWrite[]
 	readonly envelopes: () => readonly string[]
-	readonly committedAppliedStop: (record: AgentAppliedStopRecord) => void
 }
 
 function makeHarness(): Harness {
@@ -64,7 +63,6 @@ function makeHarness(): Harness {
 	const translatorState = new MessageTranslatorState(minter)
 	const phaseWrites: PhaseWrite[] = []
 	const envelopes: string[] = []
-	let applied: AgentAppliedStopRecord | undefined
 
 	const coordinator = new SdkSessionEventCoordinator({
 		messageTranslatorState: translatorState,
@@ -120,18 +118,12 @@ function makeHarness(): Harness {
 		liveTools: () => ["command_status", "submit_and_exit"],
 		getBackgroundCommandJobStates: () => ({}),
 		getBackgroundCommandJobOwners: () => ({}),
-		readOwnedOperationalAppliedStop: (occurrence: string) =>
-			applied !== undefined && applied.runId === occurrence ? applied : undefined,
-		lifecycleReconciliationDeadlineMs: 5,
 	} as never)
 
 	return {
 		coordinator,
 		phaseWrites: () => [...phaseWrites],
 		envelopes: () => [...envelopes],
-		committedAppliedStop: (record) => {
-			applied = record
-		},
 	}
 }
 
@@ -142,8 +134,18 @@ async function deliver(h: Harness, event: Record<string, unknown>): Promise<void
 	} as never)
 }
 
-/** The incident analogue: partial report committed, then the interrupted end. */
-async function driveIncident(h: Harness): Promise<void> {
+/**
+ * The incident analogue: partial report committed, then the interrupted end.
+ *
+ * ACT-CLINEMM-OPD-03-C6 — BC/E21: the applied-stop FACT travels on the SAME
+ * terminal `done` event, exactly as the real runtime producer and its adapter
+ * emit it. The predecessor witness injected the fact through a test-only
+ * `readOwnedOperationalAppliedStop` supplier that NO production caller ever
+ * provided; that supplier is removed, so this witness now exercises the REAL
+ * owner-correlated carrier (terminal event -> translator slot -> coordinator
+ * -> compiled Elm decision).
+ */
+async function driveIncident(h: Harness, fact: AgentAppliedStopRecord): Promise<void> {
 	await deliver(h, { type: "iteration_start", runId: OCCURRENCE })
 	await deliver(h, {
 		type: "content_start",
@@ -158,15 +160,14 @@ async function driveIncident(h: Harness): Promise<void> {
 		toolName: "submit_and_exit",
 		toolCallId: "call-e01-1",
 	})
-	await deliver(h, { type: "done", reason: "aborted", runId: OCCURRENCE })
+	await deliver(h, { type: "done", reason: "aborted", runId: OCCURRENCE, appliedStop: fact })
 }
 
 /** Run the incident with an explicit diagnostic-tracing mode. */
 async function runIncident(traceEnabled: boolean) {
 	setModelBehaviorTraceEnabled(traceEnabled)
 	const h = makeHarness()
-	h.committedAppliedStop(deadEndAppliedStop())
-	await driveIncident(h)
+	await driveIncident(h, deadEndAppliedStop())
 	await new Promise((resolve) => setTimeout(resolve, 80))
 	const writes = h.phaseWrites()
 	const terminal = writes.filter((w) => w.phase === "terminal_non_success")

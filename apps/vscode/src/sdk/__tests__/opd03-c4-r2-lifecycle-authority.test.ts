@@ -143,9 +143,6 @@ function makeHarness(options: { heldOwnerResultCount?: number } = {}): Harness {
 		liveTools: () => ["command_status", "submit_and_exit"],
 		getBackgroundCommandJobStates: () => ({}),
 		getBackgroundCommandJobOwners: () => ({}),
-		readOwnedOperationalAppliedStop: (occurrence: string) =>
-			applied !== undefined && applied.runId === occurrence ? applied : undefined,
-		lifecycleReconciliationDeadlineMs: 5,
 	} as never)
 
 	return {
@@ -166,7 +163,7 @@ async function deliver(h: Harness, event: Record<string, unknown>): Promise<void
 }
 
 /** Drive the real interrupted-terminal-with-committed-report route. */
-async function drive(h: Harness): Promise<void> {
+async function drive(h: Harness, fact?: AgentAppliedStopRecord): Promise<void> {
 	await deliver(h, { type: "iteration_start", runId: OCCURRENCE })
 	await deliver(h, {
 		type: "content_start",
@@ -181,7 +178,12 @@ async function drive(h: Harness): Promise<void> {
 		toolName: "submit_and_exit",
 		toolCallId: "call-r2-1",
 	})
-	await deliver(h, { type: "done", reason: "aborted", runId: OCCURRENCE })
+	await deliver(h, {
+		type: "done",
+		reason: "aborted",
+		runId: OCCURRENCE,
+		...(fact !== undefined ? { appliedStop: fact } : {}),
+	})
 }
 
 async function awaitDeferredWindow(): Promise<void> {
@@ -192,8 +194,7 @@ describe("ACT-CLINEMM-OPD-03-C4 / R2 — the compiled Elm owns the lifecycle, no
 	it("R2 GREEN — an EXHAUSTED recovery budget ends honestly as terminal non-success (never the actionable resumable pause)", async () => {
 		setModelBehaviorTraceEnabled(false)
 		const h = makeHarness()
-		h.committedAppliedStop(exhaustedBudgetAppliedStop())
-		await drive(h)
+		await drive(h, exhaustedBudgetAppliedStop())
 		await awaitDeferredWindow()
 
 		const writes = h.phaseWrites()
@@ -218,14 +219,12 @@ describe("ACT-CLINEMM-OPD-03-C4 / R2 — the compiled Elm owns the lifecycle, no
 
 		// (a) identical diagnosed cause, NO held owner result
 		const plain = makeHarness()
-		plain.committedAppliedStop(deadEndAppliedStop())
-		await drive(plain)
+		await drive(plain, deadEndAppliedStop())
 		await awaitDeferredWindow()
 
 		// (b) identical diagnosed cause, WITH a held owner result
 		const held = makeHarness({ heldOwnerResultCount: 1 })
-		held.committedAppliedStop(deadEndAppliedStop())
-		await drive(held)
+		await drive(held, deadEndAppliedStop())
 		await awaitDeferredWindow()
 
 		const plainPhases = plain.phaseWrites().map((w) => w.phase)

@@ -134,9 +134,6 @@ function makeHarness(): Harness {
 		liveTools: () => ["command_status", "submit_and_exit"],
 		getBackgroundCommandJobStates: () => ({}),
 		getBackgroundCommandJobOwners: () => ({}),
-		readOwnedOperationalAppliedStop: (occurrence: string) =>
-			applied !== undefined && applied.runId === occurrence ? applied : undefined,
-		lifecycleReconciliationDeadlineMs: 5,
 	} as never)
 
 	return {
@@ -157,7 +154,7 @@ async function deliver(h: Harness, event: Record<string, unknown>): Promise<void
 }
 
 /** The interrupted run WITH a committed final report (the submit_and_exit tool). */
-async function driveWithReport(h: Harness, runId: string): Promise<void> {
+async function driveWithReport(h: Harness, runId: string, fact?: AgentAppliedStopRecord): Promise<void> {
 	await deliver(h, { type: "iteration_start", runId })
 	await deliver(h, {
 		type: "content_start",
@@ -172,16 +169,20 @@ async function driveWithReport(h: Harness, runId: string): Promise<void> {
 		toolName: "submit_and_exit",
 		toolCallId: "call-e03e15-1",
 	})
-	await deliver(h, { type: "done", reason: "aborted", runId })
+	await deliver(h, {
+		type: "done",
+		reason: "aborted",
+		runId,
+		...(fact !== undefined ? { appliedStop: fact } : {}),
+	})
 }
 
 describe("ACT-CLINEMM-OPD-03-C4 / E03 — a REQUESTED-ONLY stop earns no terminal-dead-end credit", () => {
 	it("E03 — requested-only stop: no blocked-dead-end credit, no invented resume authority", async () => {
 		setModelBehaviorTraceEnabled(false)
 		const h = makeHarness()
-		h.committedAppliedStop(requestedOnlyAppliedStop())
 
-		await driveWithReport(h, OCCURRENCE)
+		await driveWithReport(h, OCCURRENCE, requestedOnlyAppliedStop())
 		await new Promise((resolve) => setTimeout(resolve, 80))
 
 		const writes = h.phaseWrites()
@@ -210,10 +211,9 @@ describe("ACT-CLINEMM-OPD-03-C4 / E15 — duplicate and late terminal events", (
 	it("E15 — exactly one report, no old-run resurrection, a stale occurrence cannot overwrite", async () => {
 		setModelBehaviorTraceEnabled(false)
 		const h = makeHarness()
-		h.committedAppliedStop(deadEndAppliedStop())
 
 		// 1. the accepted occurrence reaches its truthful terminal non-success
-		await driveWithReport(h, OCCURRENCE)
+		await driveWithReport(h, OCCURRENCE, deadEndAppliedStop())
 		await new Promise((resolve) => setTimeout(resolve, 80))
 		const afterFirst = h.phaseWrites().filter((w) => w.phase === "terminal_non_success")
 		expect(afterFirst).toHaveLength(1)

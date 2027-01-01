@@ -50,7 +50,7 @@ function makeHarness(): Harness {
 	const translatorState = new MessageTranslatorState(minter)
 	const phaseWrites: PhaseWrite[] = []
 	const envelopes: string[] = []
-	let ownedReads = 0
+	const ownedReads = 0
 
 	const coordinator = new SdkSessionEventCoordinator({
 		messageTranslatorState: translatorState,
@@ -108,11 +108,6 @@ function makeHarness(): Harness {
 		getBackgroundCommandJobOwners: () => ({}),
 		// NO committed applied stop for this occurrence (persistent absence), and
 		// every owner-bound read is COUNTED.
-		readOwnedOperationalAppliedStop: () => {
-			ownedReads += 1
-			return undefined
-		},
-		lifecycleReconciliationDeadlineMs: 5,
 	} as never)
 
 	return {

@@ -58,7 +58,6 @@ interface Harness {
 	readonly phaseWrites: () => readonly PhaseWrite[]
 	readonly envelopes: () => readonly string[]
 	readonly continuationDispatchCount: () => number
-	readonly committedAppliedStop: (record: AgentAppliedStopRecord) => void
 }
 
 function makeHarness(): Harness {
@@ -67,7 +66,6 @@ function makeHarness(): Harness {
 	const translatorState = new MessageTranslatorState(minter)
 	const phaseWrites: PhaseWrite[] = []
 	const envelopes: string[] = []
-	let applied: AgentAppliedStopRecord | undefined
 
 	const continuation = vi.fn(async () => ({ kind: "delivered" as const }))
 
@@ -125,9 +123,6 @@ function makeHarness(): Harness {
 		liveTools: () => ["command_status", "submit_and_exit"],
 		getBackgroundCommandJobStates: () => ({}),
 		getBackgroundCommandJobOwners: () => ({}),
-		readOwnedOperationalAppliedStop: (occurrence: string) =>
-			applied !== undefined && applied.runId === occurrence ? applied : undefined,
-		lifecycleReconciliationDeadlineMs: 5,
 	} as never)
 
 	return {
@@ -135,9 +130,6 @@ function makeHarness(): Harness {
 		phaseWrites: () => [...phaseWrites],
 		envelopes: () => [...envelopes],
 		continuationDispatchCount: () => continuation.mock.calls.length,
-		committedAppliedStop: (record) => {
-			applied = record
-		},
 	}
 }
 
@@ -148,19 +140,24 @@ async function deliver(h: Harness, event: Record<string, unknown>): Promise<void
 	} as never)
 }
 
-/** Drive the real interrupted run that ends with NO committed terminal response. */
-async function driveNoReport(h: Harness): Promise<void> {
+/**
+ * Drive the real interrupted run that ends with NO committed terminal response.
+ *
+ * ACT-CLINEMM-OPD-03-C6 — BC: the applied-stop FACT now travels on the SAME
+ * terminal `done` event (the real owner-correlated carrier) instead of a
+ * removed test-only delayed-observation supplier.
+ */
+async function driveNoReport(h: Harness, fact: AgentAppliedStopRecord): Promise<void> {
 	await deliver(h, { type: "iteration_start", runId: OCCURRENCE })
-	await deliver(h, { type: "done", reason: "aborted", runId: OCCURRENCE })
+	await deliver(h, { type: "done", reason: "aborted", runId: OCCURRENCE, appliedStop: fact })
 }
 
 describe("ACT-CLINEMM-OPD-03-C4 / E02 — the same applied dead end with NO final model report", () => {
 	it("E02 — a deterministic truthful terminal envelope, exactly once, with no model re-entry", async () => {
 		setModelBehaviorTraceEnabled(false)
 		const h = makeHarness()
-		h.committedAppliedStop(deadEndAppliedStop())
 
-		await driveNoReport(h)
+		await driveNoReport(h, deadEndAppliedStop())
 		await new Promise((resolve) => setTimeout(resolve, 60))
 
 		const writes = h.phaseWrites()

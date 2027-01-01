@@ -105,8 +105,6 @@ function makeHarness() {
 		liveTools: () => ["command_status", "submit_and_exit"],
 		getBackgroundCommandJobStates: () => ({}),
 		getBackgroundCommandJobOwners: () => ({}),
-		readOwnedOperationalAppliedStop: (occurrence: string) => (occurrence === OCCURRENCE ? deadEndAppliedStop() : undefined),
-		lifecycleReconciliationDeadlineMs: 5,
 	} as never)
 
 	const deliver = async (event: Record<string, unknown>): Promise<void> => {
