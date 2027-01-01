@@ -1,0 +1,307 @@
+{
+  "actId": "ACT-CLINEMM-OPD-02-C2-TRUSTED-ORACLE-DETAIL-CORRESPONDENCE-AND-NATIVE-CURRENT-01",
+  "evidenceClass": "NONQUALIFYING_CONTROL_ONLY",
+  "liveInvocation": {
+    "subjectHead": "6b1adbae008e2f535c94718cd64f5ff22dd256c6",
+    "subjectTree": "da5585117063a26636aebce102649fa246f50447",
+    "artifactSha256": "78ef1fe61b2447a8af8ec27929febff847ac52a13f82dade78c6318d04c28b5b",
+    "artifactSize": 151019,
+    "modelSha256": "7d42a4dba6a9d7e5c9a66e89cc763d314ff7e7c670e6d811a9bd0affea63785d",
+    "harnessSha256": "d494a782336b08ea1ce5702ea077f6f0caf24921b443517ceaaa4e8bfd1d60c5",
+    "rawStdoutSha256": "37cf1e8ff6f895f7ad8c5a8cab187fdb5ee77ea34472993f7e7c7374267b6673",
+    "inputClosureSha256": "8d88aa096f036b60aa47e147b1de16289cb726b61f72da4dcd724d611e4e3caa"
+  },
+  "controls": [
+    {
+      "control": "POSITIVE_LIVE_CAPABILITY",
+      "expectation": "POSITIVE_GREEN",
+      "satisfied": true,
+      "admissionFailures": [],
+      "dispatch": 56,
+      "ok": true,
+      "rowsPassed": 56,
+      "detailPassed": 25,
+      "detailCompared": 25,
+      "mismatches": []
+    },
+    {
+      "control": "R1A_ARCHIVED_RECEIPT_NO_CAPABILITY",
+      "expectation": "REFUSE_ZERO_DISPATCH",
+      "satisfied": true,
+      "admissionFailures": [
+        "INVOCATION_CAPABILITY_ABSENT"
+      ],
+      "dispatch": 0,
+      "ok": false,
+      "rowsPassed": 0,
+      "detailPassed": 0,
+      "detailCompared": 0,
+      "mismatches": []
+    },
+    {
+      "control": "R1B_NONEXISTENT_EXECUTABLE_PATHS",
+      "expectation": "REFUSE_ZERO_DISPATCH",
+      "satisfied": true,
+      "admissionFailures": [
+        "SOURCE_ABSENT:HARNESS:/definitely/absent/opd02c1.compiled-oracle.harness.dfy",
+        "SOURCE_ABSENT:MODEL:/definitely/absent/opd02.pause-authority.dfy",
+        "ARTIFACT_ABSENT:/definitely/absent/harness.js"
+      ],
+      "dispatch": 0,
+      "ok": false,
+      "rowsPassed": 0,
+      "detailPassed": 0,
+      "detailCompared": 0,
+      "mismatches": []
+    },
+    {
+      "control": "R1C_ARTIFACT_DIGEST_DRIFT",
+      "expectation": "REFUSE_ZERO_DISPATCH",
+      "satisfied": true,
+      "admissionFailures": [
+        "ARTIFACT_DIGEST_DRIFT:78ef1fe61b2447a8af8ec27929febff847ac52a13f82dade78c6318d04c28b5b!=0000000000000000000000000000000000000000000000000000000000000000"
+      ],
+      "dispatch": 0,
+      "ok": false,
+      "rowsPassed": 0,
+      "detailPassed": 0,
+      "detailCompared": 0,
+      "mismatches": []
+    },
+    {
+      "control": "R1D_STALE_SUBJECT_HEAD",
+      "expectation": "REFUSE_ZERO_DISPATCH",
+      "satisfied": true,
+      "admissionFailures": [
+        "SUBJECT_HEAD_DRIFT:0000000000000000000000000000000000000000!=6b1adbae008e2f535c94718cd64f5ff22dd256c6"
+      ],
+      "dispatch": 0,
+      "ok": false,
+      "rowsPassed": 0,
+      "detailPassed": 0,
+      "detailCompared": 0,
+      "mismatches": []
+    },
+    {
+      "control": "R2A_RAW_PARSED_DIVERGENCE_COHERENT_REHASH",
+      "expectation": "REFUSE_ZERO_DISPATCH",
+      "satisfied": true,
+      "admissionFailures": [
+        "RAW_PARSED_DIAGNOSIS_MISMATCH:W4-16-rt-reconnaissance"
+      ],
+      "dispatch": 0,
+      "ok": false,
+      "rowsPassed": 0,
+      "detailPassed": 0,
+      "detailCompared": 0,
+      "mismatches": []
+    },
+    {
+      "control": "R2B_RAW_PARSED_DIVERGENCE_INCOHERENT",
+      "expectation": "REFUSE_ZERO_DISPATCH",
+      "satisfied": true,
+      "admissionFailures": [
+        "RAW_DIGEST_DRIFT:486fc25bbb7a655f2a922073442f824ed5a340cb40cc1845dafa33f1398ac30a!=37cf1e8ff6f895f7ad8c5a8cab187fdb5ee77ea34472993f7e7c7374267b6673",
+        "RAW_FILE_DISAGREES:37cf1e8ff6f895f7ad8c5a8cab187fdb5ee77ea34472993f7e7c7374267b6673!=486fc25bbb7a655f2a922073442f824ed5a340cb40cc1845dafa33f1398ac30a",
+        "RAW_PARSED_DIAGNOSIS_MISMATCH:W4-16-rt-reconnaissance"
+      ],
+      "dispatch": 0,
+      "ok": false,
+      "rowsPassed": 0,
+      "detailPassed": 0,
+      "detailCompared": 0,
+      "mismatches": []
+    },
+    {
+      "control": "R3_E9_DETAIL_COLLAPSE_REACHES_COMPARATOR",
+      "expectation": "FAIL_AT_DETAIL",
+      "satisfied": true,
+      "admissionFailures": [],
+      "dispatch": 56,
+      "ok": false,
+      "rowsPassed": 55,
+      "detailPassed": 24,
+      "detailCompared": 25,
+      "mismatches": [
+        {
+          "id": "W4-16-rt-reconnaissance",
+          "field": "detail"
+        }
+      ],
+      "note": "detail collapse must fail the actual detail field, not be killed by a stale digest"
+    },
+    {
+      "control": "R3B_INPUT_KEY_ALTERATION_UNCHANGED_DIAGNOSIS",
+      "expectation": "FAIL_AT_DETAIL",
+      "satisfied": true,
+      "admissionFailures": [],
+      "dispatch": 56,
+      "ok": false,
+      "rowsPassed": 55,
+      "detailPassed": 25,
+      "detailCompared": 25,
+      "mismatches": [
+        {
+          "id": "W4-15-rt-stagnation-recovery",
+          "field": "inputKey"
+        }
+      ],
+      "note": "an altered input identity must be rejected independently of the diagnosis"
+    },
+    {
+      "control": "S1_DUPLICATE_ROW_ID",
+      "expectation": "REFUSE_ZERO_DISPATCH",
+      "satisfied": true,
+      "admissionFailures": [
+        "ORACLE_DUPLICATE_ROW_ID:W4-01-controller-cancel"
+      ],
+      "dispatch": 0,
+      "ok": false,
+      "rowsPassed": 0,
+      "detailPassed": 0,
+      "detailCompared": 0,
+      "mismatches": []
+    },
+    {
+      "control": "S2_REORDERED_ROWS",
+      "expectation": "REFUSE_ZERO_DISPATCH",
+      "satisfied": true,
+      "admissionFailures": [
+        "ORACLE_IDS_NOT_EXACT_ORDER"
+      ],
+      "dispatch": 0,
+      "ok": false,
+      "rowsPassed": 0,
+      "detailPassed": 0,
+      "detailCompared": 0,
+      "mismatches": []
+    },
+    {
+      "control": "S3_MISSING_ROW",
+      "expectation": "REFUSE_ZERO_DISPATCH",
+      "satisfied": true,
+      "admissionFailures": [
+        "ORACLE_ROW_COUNT:55!=56"
+      ],
+      "dispatch": 0,
+      "ok": false,
+      "rowsPassed": 0,
+      "detailPassed": 0,
+      "detailCompared": 0,
+      "mismatches": []
+    },
+    {
+      "control": "S4_EXTRA_ROW",
+      "expectation": "REFUSE_ZERO_DISPATCH",
+      "satisfied": true,
+      "admissionFailures": [
+        "ORACLE_ROW_COUNT:57!=56"
+      ],
+      "dispatch": 0,
+      "ok": false,
+      "rowsPassed": 0,
+      "detailPassed": 0,
+      "detailCompared": 0,
+      "mismatches": []
+    },
+    {
+      "control": "S5_MALFORMED_DETAIL",
+      "expectation": "REFUSE_ZERO_DISPATCH",
+      "satisfied": true,
+      "admissionFailures": [
+        "ORACLE_MALFORMED_DETAIL:W4-16-rt-reconnaissance:some_prose_detail"
+      ],
+      "dispatch": 0,
+      "ok": false,
+      "rowsPassed": 0,
+      "detailPassed": 0,
+      "detailCompared": 0,
+      "mismatches": []
+    },
+    {
+      "control": "S6_MALFORMED_ENUM",
+      "expectation": "REFUSE_ZERO_DISPATCH",
+      "satisfied": true,
+      "admissionFailures": [
+        "ORACLE_MALFORMED_ENUM:W4-01-controller-cancel:not_a_closed_token"
+      ],
+      "dispatch": 0,
+      "ok": false,
+      "rowsPassed": 0,
+      "detailPassed": 0,
+      "detailCompared": 0,
+      "mismatches": []
+    },
+    {
+      "control": "S7_MISSING_BEGIN_MARKER",
+      "expectation": "REFUSE_ZERO_DISPATCH",
+      "satisfied": true,
+      "admissionFailures": [
+        "ORACLE_MISSING_BEGIN_MARKER"
+      ],
+      "dispatch": 0,
+      "ok": false,
+      "rowsPassed": 0,
+      "detailPassed": 0,
+      "detailCompared": 0,
+      "mismatches": []
+    },
+    {
+      "control": "S8_DUPLICATE_BEGIN_MARKER",
+      "expectation": "REFUSE_ZERO_DISPATCH",
+      "satisfied": true,
+      "admissionFailures": [
+        "ORACLE_DUPLICATE_BEGIN_MARKER"
+      ],
+      "dispatch": 0,
+      "ok": false,
+      "rowsPassed": 0,
+      "detailPassed": 0,
+      "detailCompared": 0,
+      "mismatches": []
+    },
+    {
+      "control": "S9_ROW_BEFORE_FRAMING",
+      "expectation": "REFUSE_ZERO_DISPATCH",
+      "satisfied": true,
+      "admissionFailures": [
+        "ORACLE_ROW_OUTSIDE_FRAMING"
+      ],
+      "dispatch": 0,
+      "ok": false,
+      "rowsPassed": 0,
+      "detailPassed": 0,
+      "detailCompared": 0,
+      "mismatches": []
+    },
+    {
+      "control": "S10_EMPTY_FIELD",
+      "expectation": "REFUSE_ZERO_DISPATCH",
+      "satisfied": true,
+      "admissionFailures": [
+        "ORACLE_EMPTY_FIELD:W4-01-controller-cancel"
+      ],
+      "dispatch": 0,
+      "ok": false,
+      "rowsPassed": 0,
+      "detailPassed": 0,
+      "detailCompared": 0,
+      "mismatches": []
+    },
+    {
+      "control": "S11_ZERO_ROWS",
+      "expectation": "REFUSE_ZERO_DISPATCH",
+      "satisfied": true,
+      "admissionFailures": [
+        "ORACLE_EMPTY_ROSTER"
+      ],
+      "dispatch": 0,
+      "ok": false,
+      "rowsPassed": 0,
+      "detailPassed": 0,
+      "detailCompared": 0,
+      "mismatches": []
+    }
+  ],
+  "allSatisfied": true
+}

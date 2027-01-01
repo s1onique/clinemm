@@ -1,0 +1,88 @@
+{
+  "controls": [
+    {
+      "control": "FIXTURE_BASELINE_HISTORICAL",
+      "admissionFailures": [],
+      "dispatch": 56,
+      "ok": true,
+      "rowsPassed": 56,
+      "rowsRequired": 56,
+      "fieldsCompared": 70,
+      "fieldsPassed": 70,
+      "mismatches": 0
+    },
+    {
+      "control": "R1_NONEXISTENT_EXECUTABLE_PATHS",
+      "admissionFailures": [],
+      "dispatch": 56,
+      "ok": true,
+      "rowsPassed": 56,
+      "rowsRequired": 56,
+      "fieldsCompared": 70,
+      "fieldsPassed": 70,
+      "mismatches": 0,
+      "absentPaths": [
+        "/definitely/absent/opd02c1.compiled-oracle.harness.dfy",
+        "/definitely/absent/opd02.pause-authority.dfy",
+        "/definitely/absent/harness.js"
+      ],
+      "recordedArtifactSha256": "78ef1fe61b2447a8af8ec27929febff847ac52a13f82dade78c6318d04c28b5b",
+      "recordedArtifactSize": 151019
+    },
+    {
+      "control": "R2_RAW_PARSED_DIVERGENCE",
+      "admissionFailures": [],
+      "dispatch": 56,
+      "ok": true,
+      "rowsPassed": 56,
+      "rowsRequired": 56,
+      "fieldsCompared": 70,
+      "fieldsPassed": 70,
+      "mismatches": 0,
+      "rawSha256Before": "37cf1e8ff6f895f7ad8c5a8cab187fdb5ee77ea34472993f7e7c7374267b6673",
+      "rawSha256After": "486fc25bbb7a655f2a922073442f824ed5a340cb40cc1845dafa33f1398ac30a"
+    },
+    {
+      "control": "R2B_RAW_PARSED_DIVERGENCE_COHERENT_REHASH",
+      "admissionFailures": [],
+      "dispatch": 56,
+      "ok": true,
+      "rowsPassed": 56,
+      "rowsRequired": 56,
+      "fieldsCompared": 70,
+      "fieldsPassed": 70,
+      "mismatches": 0,
+      "rawSha256Before": "37cf1e8ff6f895f7ad8c5a8cab187fdb5ee77ea34472993f7e7c7374267b6673",
+      "rawSha256After": "486fc25bbb7a655f2a922073442f824ed5a340cb40cc1845dafa33f1398ac30a",
+      "coherentStdoutDigest": "486fc25bbb7a655f2a922073442f824ed5a340cb40cc1845dafa33f1398ac30a"
+    },
+    {
+      "control": "R3_E9_DETAIL_COLLAPSE",
+      "admissionFailures": [],
+      "dispatch": 56,
+      "ok": true,
+      "rowsPassed": 56,
+      "rowsRequired": 56,
+      "fieldsCompared": 70,
+      "fieldsPassed": 70,
+      "mismatches": 0,
+      "rawSha256Before": "37cf1e8ff6f895f7ad8c5a8cab187fdb5ee77ea34472993f7e7c7374267b6673",
+      "rawSha256After": "b4d266ef80919904ceb778bc0cc6f3e7870dd2edf061c41f9dafface0c933e86",
+      "reparsedRowCount": 56,
+      "w416Detail": "stagnation_recovery"
+    },
+    {
+      "control": "R3B_INPUT_KEY_ALTERATION_UNCHANGED_DIAGNOSIS",
+      "admissionFailures": [],
+      "dispatch": 56,
+      "ok": true,
+      "rowsPassed": 56,
+      "rowsRequired": 56,
+      "fieldsCompared": 70,
+      "fieldsPassed": 70,
+      "mismatches": 0,
+      "rawSha256After": "f44b21c2035c4ee4f46447d4cb2c2665d41b2ecaaef13f363cb0ad1f0ec3c8fd",
+      "w415InputKey": "writer=session-event-turn-complete-interrupted-resumable;hold=absent_or_unknown;ev=unique(terminalStatus=aborted,terminalOutcome=applied,abortOrigin=runtime_controlled_stop,stopAuthority=terminal_authority,stopReason=operator_cancellation)"
+    }
+  ]
+}
