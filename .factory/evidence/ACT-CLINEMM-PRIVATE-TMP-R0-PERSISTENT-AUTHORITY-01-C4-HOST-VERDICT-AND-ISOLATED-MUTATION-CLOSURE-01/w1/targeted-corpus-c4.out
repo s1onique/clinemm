@@ -1,0 +1,218 @@
+cwd=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+head=382d19ef2b3d2ce949f6f43632e959e1c4c633ac
+tree=46c052178534f2fd6ce252aaf53b7bab41dbba81
+corpus: c1.durable-revocation c2-production-seam c3.executable-qualification c3-c5.host c4.decisive-closure (all under src/sdk/__tests__)
+(node:15824) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+ ✓ src/sdk/__tests__/temporary-external-path-authority01.c2-production-seam.test.ts (19 tests) 102ms
+ ✓ src/sdk/__tests__/act-clinemm-private-tmp-r0-persistent-authority01-c1.durable-revocation.test.ts (5 tests) 107ms
+(node:15877) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:15878) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:15879) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/act-clinemm-private-tmp-r0-persistent-authority01-c3.executable-qualification.test.ts (9 tests) 213ms
+ ✓ src/sdk/__tests__/act-clinemm-private-tmp-r0-persistent-authority01-c4.decisive-closure.test.ts (10 tests) 225ms
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts (51 tests | 9 failed) 1689ms
+     ✓ X04-1: DEFAULT manual base + bound ALL, eligible hardened-profile command, planner failure => DENY execution_plan_invalid, no own pending, ZERO executor invocations, ordinary YES inert 45ms
+     ✓ X04-2: same positive fixture with a genuine valid plan => ALLOW, no inherited ASK, exactly one executor invocation carrying the hardened transformedInput and typed plan 17ms
+     ✓ X04-3a: genuine OrdinaryAsk under persisted safe-only base retains the required plan; NO => ZERO invocations 62ms
+     ✓ X04-3b: bound YES executes the authorized hardened operation exactly once with the retained plan; raw text is never substituted 55ms
+     ✓ X04-4: absorbing hard DENY remains under ALL with model hint and Seatbelt context; ordinary YES inert, ZERO invocations 3ms
+     × X14-1: canonical existing inside-workspace operand, bound ALL allows the eligible operation exactly once (evidence joined to decision and admission) 19ms
+     ✓ X14-1b: genuine manual control (no ALL override) ASKs for the same inside operand; 0 auto-admissions 54ms
+     × X14-2: outside-workspace target, symlink escape and missing operand each fail closed (OrdinaryAsk) with 0 auto-admissions 60ms
+     × X14-2b: the production builder's directory-type gate rejects a regular file used as a cd target (false directory fact) 15ms
+     × X14-2c: a literal /./ lexical alias that resolves inside the workspace remains a positive — the INPUT is distinct from the canonical path, the production operand mapping carries that literal alias and the same admitted realpath 15ms
+     ✓ X14-3a: path-authority builder unavailable (nonexistent root) => evidence undefined, path-bearing command fails closed to ASK host_workspace_realpath_authority, 0 admissions 53ms
+     ✓ X14-3b: parser-helper exception through the REAL selected callback => V1 preserved (no invented grant, no bypass), hardened git command still ALLOW once 4ms
+     ✓ X14-3c: parser-helper malformed result through the REAL selected callback => V1 preserved, no auto-grant invented beyond V1 2ms
+     ✓ X14-3be: helper throw/malformed fallback is NOT an authority escalation — a path-bearing outside-workspace negative still fails closed to ASK host_workspace_realpath_authority with 0 admissions (W3: fault rows carry a real refusal) 109ms
+     ✓ X14-3d: POSITIVE parser-helper route — an independently produced authenticated parser output (incumbent joinRunCommandsForParse digest + structure) is transported through the REAL selected callback; hardened required profile plan, transformed input and typed final effect are all preserved 9ms
+     ✓ X14-3d-real: the REAL V4 parser-helper output emitted for the exact benign command bytes is the object consumed by the real selected callback; hardened git profile plan, transformed input and counted admission are conserved 42ms
+     ✓ X14-3p: parser-result provenance digest mismatch is rejected by the real consumer — a substituted benign static AST cannot promote a structure-only ASK (stays ASK, 0 admissions) 52ms
+     × X14-4a: actual evidence for operand A paired with a different operand B is rejected (operand identity binding) 4ms
+     ✓ X14-4b: actual evidence for operand A paired with a different root set is rejected (root scope binding) 1ms
+     ✓ X14-4c: actual evidence for operand A paired with a different cwd is rejected (cwd binding) 1ms
+     × X14-4d: reachable model-supplied competing host facts cannot substitute host authority — the real callback/runtime ignores forged evidence fields; a missing/outside operand still gets NO auto grant 6ms
+     ✓ X14-5a: getLastKnownWorkspaceRoot getter is evaluated after the workspace-path await (fallback anchor observed) 1ms
+     × T01: valid unexpired external directory admits an inside operand once under bound ALL with the temp root in evidence; a neighbor outside the root stays fail-closed 8ms
+     ✓ T01b: neighbor outside the temp root remains fail-closed under the same authority snapshot 53ms
+     ✓ T02: no root / expired (incl. exact expiry boundary) / invalid / beyond-ceiling / nonexistent root are dropped at fresh read => 0 auto-admissions  322ms
+     × T03: revoking via the persisted backing file is observed by the fresh next occurrence; one snapshot used for evidence and decision 7ms
+     × T04: single snapshot contract — the occurrence reads the actual persisted backing fixture ONCE, the snapshot taken at the read drives fact and decision even when the file and expiry change during the path-evidence await, and a fresh next occurrence reads again and sees the updated roots 8ms
+     ✓ MKT-1a: an unrelated ordinary command and a bare mktemp command receive NO tempAuthorityEvidence (no probing, no broadening) 0ms
+     ✓ MKT-1b: a non-command tool and a cancel_command-shaped input receive NO tempAuthorityEvidence 0ms
+     ✓ MKT-2a: controlled Darwin probe — explicit /usr/bin/mktemp -d under bound ALL admits exactly once with the typed create-only capability rooted at the canonical getconf root 4ms
+     ✓ MKT-2b-i: non-Darwin platform — same explicit command under bound ALL stays ASK host_mktemp_temp_authority_unbound, no temp evidence, NO probe 64ms
+     ✓ MKT-2b-ii: getconf failure (non-zero status, thrown error) — identity gate passed, temp root unavailable => ASK host_mktemp_temp_authority_unbound, no evidence, no grant 121ms
+     ✓ MKT-2b-iii: wrong executable realpath (homebrew gmktemp) — fails the strict /usr/bin/mktemp identity gate; getconf NOT probed; ASK host_mktemp_temp_authority_unbound 55ms
+     ✓ MKT-2b-iv: missing/malformed root fact (empty or whitespace-only getconf stdout) — ASK host_mktemp_temp_authority_unbound, no evidence, no grant 106ms
+     ✓ MKT-2b-v: root realpath failure at the canonicalization branch — existing fallback keeps the HOST-SOURCED getconf root; observed decision, plan and capability scope are BOUND to that host root (never to model input) 3ms
+     ✓ MKT-2c-i: default manual base — reviewed /usr/bin/mktemp -d ASKs (host_mode_manual), 0 admissions, no create-only capability in the retained plan 54ms
+     ✓ MKT-2c-ii: persisted safe-only base — reviewed /usr/bin/mktemp -d ALLOWs via host_safe_mktemp_default_temp with the typed capability and one admission; no PATH identity is consulted 2ms
+     ✓ MKT-2c-iii: bare mktemp ASKs (host_mktemp_shell_resolution_unbound) with NO probe; unreviewed /usr/bin/mktemp -u under ALL carries NO create-only capability even with a model requires_approval hint 54ms
+     ✓ MKT-3: mixed plan [/usr/bin/mktemp -d, cat <pkg>] under bound ALL — per-command plan entries with the typed capability ONLY on command 0; a later separate unrelated occurrence neither probes nor inherits it 4ms
+     ✓ MKT-1c: controlled Darwin probe counts — unrelated command, bare mktemp, non-command tool and cancel_command jobId-only produce NO getconf/realpath temp probe and NO temp evidence 1ms
+     ✓ S01: eligible ordinary operation under bound ALL — runtime-issued mandatorySeatbeltExecution reaches the real manager, which prepares via the controlled backend and the controlled supervisor observes the PREPARED executable/argv/env/envSemantics/cwd 17ms
+     ✓ S01b: same real route with reviewed mktemp — runtime-issued obligation AND typed create-only capability reach the real manager; backend.prepare receives createOnlyRoots=[canonical getconf root] 4ms
+     ✓ S02: valid mandatory decision first, then sandbox unavailable at the actual consumption boundary (CLINEMM_EXPERIMENTAL_SANDBOX=off) — real manager refuses seatbelt-required-but-unavailable, zero supervisor calls, no host-shell fallback 6ms
+     ✓ S03a: runtime-produced obligation, selected mode but NO backend resolved — manager refuses sandbox-unavailable, zero supervisors 6ms
+     ✓ S03b: runtime-produced obligation, backend.prepare throws — manager fails closed (sandbox-prepare-failed), zero supervisors; available-backend positive control admits one supervisor 9ms
+     ✓ S04a: hard DENY stays absorbing under ALL with a model hint — 0 SDK admissions, 0 manager starts, 0 supervisors 3ms
+     ✓ S04b: model-supplied forged authority fields cannot mint an obligation or create-only roots; a schema-valid ordinary command under ALL carries the host-issued obligation with NO capability roots 3ms
+     ✓ S04c: genuine manual ASK stays pending until its own YES — NO leaves zero effects; YES executes once with no forged obligation and NO create-only roots 120ms
+     ✓ S04d: mixed plan [reviewed mktemp, ordinary neighbor] through the real tool/manager — per-command createOnlyRoots only on the reviewed command; the neighbor prepare carries no create-only capability 4ms
+     ✓ SP-S02-BARRIER (RP-15): availability SELECTED at authorization, flips AFTER authorization and BEFORE the real manager consumes the obligation — real manager refuses seatbelt-required-but-unavailable, zero prepare/supervisor, no host-shell fallback 5ms
+     ✓ RP-17: required hardened plan reaches the real selected run_commands tool/manager consumer — transformed hardened argv at prepare/supervisor, no raw command substitution 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts > ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14 (P14/A7) path-fact construction and binding > X14-1: canonical existing inside-workspace operand, bound ALL allows the eligible operation exactly once (evidence joined to decision and admission)
+Error: UNEXPECTED_MANUAL_PENDING: an eligible command opened a manual approval card (decision kind=ask source=host_workspace_realpath_authority reason=workspace realpath authority: host evidence operand count (0) does not match command operand count (1))
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts:659:11
+    657|    if (seam.task.messageStateHandler.getClineMessages().length > basel…
+    658|     const last = seam.decisions[seam.decisions.length - 1]
+    659|     throw new Error(
+       |           ^
+    660|      `UNEXPECTED_MANUAL_PENDING: an eligible command opened a manual a…
+    661|     )
+ ❯ runExpectingAutoDispatch src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts:667:31
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts:1009:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts > ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14 (P14/A7) path-fact construction and binding > X14-2: outside-workspace target, symlink escape and missing operand each fail closed (OrdinaryAsk) with 0 auto-admissions
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts:1095:25
+    1093|    expect(seam.decisionHostAuths[0].mode).toBe("all")
+    1094|    const ev = evidenceOf(seam)
+    1095|    expect(ev?.operands).toHaveLength(1)
+       |                         ^
+    1096|    expect(ev?.operands[0].contained).toBe(false)
+    1097|    expect(observed.kind).toBe("ask")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts > ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14 (P14/A7) path-fact construction and binding > X14-2b: the production builder's directory-type gate rejects a regular file used as a cd target (false directory fact)
+AssertionError: expected undefined to be defined
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts:1114:21
+    1112|   expect(evidence).toBeDefined()
+    1113|   const cdOperand = evidence?.operands.find((o) => o.operand === pkgPa…
+    1114|   expect(cdOperand).toBeDefined()
+       |                     ^
+    1115|   expect(cdOperand?.resolvedRealPath).toBeNull()
+    1116|   expect(cdOperand?.contained).toBe(false)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts > ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14 (P14/A7) path-fact construction and binding > X14-2c: a literal /./ lexical alias that resolves inside the workspace remains a positive — the INPUT is distinct from the canonical path, the production operand mapping carries that literal alias and the same admitted realpath
+Error: UNEXPECTED_MANUAL_PENDING: an eligible command opened a manual approval card (decision kind=ask source=host_workspace_realpath_authority reason=workspace realpath authority: host evidence operand count (0) does not match command operand count (1))
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts:659:11
+    657|    if (seam.task.messageStateHandler.getClineMessages().length > basel…
+    658|     const last = seam.decisions[seam.decisions.length - 1]
+    659|     throw new Error(
+       |           ^
+    660|      `UNEXPECTED_MANUAL_PENDING: an eligible command opened a manual a…
+    661|     )
+ ❯ runExpectingAutoDispatch src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts:667:31
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts:1135:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts > ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14-4 (A7) evidence substitution pressure > X14-4a: actual evidence for operand A paired with a different operand B is rejected (operand identity binding)
+AssertionError: expected undefined to be '/Volumes/UserData/Users/chistyakov/Pr…' // Object.is equality
+
+- Expected:
+"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/.factory/tmp/aa01c3c3c5-YKJOed/package.json"
+
++ Received:
+undefined
+
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts:1550:42
+    1548|  it("X14-4a: actual evidence for operand A paired with a different ope…
+    1549|   const evidenceA = await realEvidenceFor(`cat ${pkgPath}`)
+    1550|   expect(evidenceA.operands[0]?.operand).toBe(pkgPath)
+       |                                          ^
+    1551|   const authWithA = commandHostAuthorization({
+    1552|    mode: "all",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts > ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14-4 (A7) evidence substitution pressure > X14-4d: reachable model-supplied competing host facts cannot substitute host authority — the real callback/runtime ignores forged evidence fields; a missing/outside operand still gets NO auto grant
+Error: UNEXPECTED_MANUAL_PENDING: an eligible command opened a manual approval card (decision kind=ask source=host_workspace_realpath_authority reason=workspace realpath authority: host evidence operand count (0) does not match command operand count (1))
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts:659:11
+    657|    if (seam.task.messageStateHandler.getClineMessages().length > basel…
+    658|     const last = seam.decisions[seam.decisions.length - 1]
+    659|     throw new Error(
+       |           ^
+    660|      `UNEXPECTED_MANUAL_PENDING: an eligible command opened a manual a…
+    661|     )
+ ❯ runExpectingAutoDispatch src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts:667:31
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts:1630:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts > ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 T01-T04 temporary external roots > T01: valid unexpired external directory admits an inside operand once under bound ALL with the temp root in evidence; a neighbor outside the root stays fail-closed
+Error: UNEXPECTED_MANUAL_PENDING: an eligible command opened a manual approval card (decision kind=ask source=host_workspace_realpath_authority reason=workspace realpath authority: host evidence operand count (0) does not match command operand count (1))
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts:659:11
+    657|    if (seam.task.messageStateHandler.getClineMessages().length > basel…
+    658|     const last = seam.decisions[seam.decisions.length - 1]
+    659|     throw new Error(
+       |           ^
+    660|      `UNEXPECTED_MANUAL_PENDING: an eligible command opened a manual a…
+    661|     )
+ ❯ runExpectingAutoDispatch src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts:667:31
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts:1721:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts > ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 T01-T04 temporary external roots > T03: revoking via the persisted backing file is observed by the fresh next occurrence; one snapshot used for evidence and decision
+Error: UNEXPECTED_MANUAL_PENDING: an eligible command opened a manual approval card (decision kind=ask source=host_workspace_realpath_authority reason=workspace realpath authority: host evidence operand count (0) does not match command operand count (1))
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts:659:11
+    657|    if (seam.task.messageStateHandler.getClineMessages().length > basel…
+    658|     const last = seam.decisions[seam.decisions.length - 1]
+    659|     throw new Error(
+       |           ^
+    660|      `UNEXPECTED_MANUAL_PENDING: an eligible command opened a manual a…
+    661|     )
+ ❯ runExpectingAutoDispatch src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts:667:31
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts:1795:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts > ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 T01-T04 temporary external roots > T04: single snapshot contract — the occurrence reads the actual persisted backing fixture ONCE, the snapshot taken at the read drives fact and decision even when the file and expiry change during the path-evidence await, and a fresh next occurrence reads again and sees the updated roots
+Error: UNEXPECTED_MANUAL_PENDING: an eligible command opened a manual approval card (decision kind=ask source=host_workspace_realpath_authority reason=workspace realpath authority: host evidence operand count (0) does not match command operand count (1))
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts:659:11
+    657|    if (seam.task.messageStateHandler.getClineMessages().length > basel…
+    658|     const last = seam.decisions[seam.decisions.length - 1]
+    659|     throw new Error(
+       |           ^
+    660|      `UNEXPECTED_MANUAL_PENDING: an eligible command opened a manual a…
+    661|     )
+ ❯ runExpectingAutoDispatch src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts:667:31
+ ❯ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts:1847:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  9 failed | 85 passed (94)
+   Start at  10:35:19
+   Duration  20.40s (transform 41.05s, setup 44.55s, import 29.82s, tests 2.34s, environment 2ms)
+
+VITEST_EXIT=1

@@ -1,0 +1,1478 @@
+cwd=/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui
+Building webview for vscode
+(node:11843) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ RUN  v3.2.7 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode/webview-ui
+
+ ❯ src/components/settings/sections/TemporaryExternalPathsSection.spec.tsx (18 tests | 4 failed) 116ms
+   ✓ ACT-CLINEMM-TEMPORARY-EXTERNAL-PATH-AUTHORITY01 — TemporaryExternalPathsSection > renders the section header and the empty-state message 20ms
+   × ACT-CLINEMM-TEMPORARY-EXTERNAL-PATH-AUTHORITY01 — TemporaryExternalPathsSection > adding a path with 4h duration persists expiresAt ≈ now + 4h 10ms
+     → Unable to find an element by: [data-testid="temp-external-path-input"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-col gap-3 pl-[16px] pr-[12px] py-2 "[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"text-xs font-medium text-foreground/80 uppercase tracking-wider mb-3"[39m
+        [36m>[39m
+          [0mTemporary External Paths[0m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"relative p-3 pt-0 my-3 rounded-md border border-editor-widget-border/50"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground pt-3 pb-2"[39m
+          [36m>[39m
+            [0mTemporarily trust specific external filesystem roots for R0 read-only command auto-approval. Each entry expires automatically. Maximum lifetime: 24h. This widens the workspace path authority set; it does not bypass hard deny, Seatbelt, sensitive-file protections, or realpath verification.[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs text-muted-foreground italic pb-2"[39m
+          [36m>[39m
+            [0mCORRECTION01: each entry shows the path you typed. The host canonicalizes it (via[0m
+            [0m [0m
+            [36m<code>[39m
+              [0mfs.realpathSync[0m
+            [36m</code>[39m
+            [0m) before granting authority at evaluation time, so symlinks at the configured path resolve to their target and only match when the target is itself inside the configured root. Expired entries are visually marked and do not grant authority.[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground italic pb-2"[39m
+          [36m>[39m
+            [0mNo temporary paths configured.[0m
+          [36m</p>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-col gap-2 pb-2"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"text-xs font-medium text-foreground/80"[39m
+            [36m>[39m
+              [0mAdd a path[0m
+            [36m</label>[39m
+            [36m<input[39m
+              [33mplaceholder[39m=[32m"/private/tmp"[39m
+              [33mvalue[39m=[32m""[39m
+            [36m/>[39m
+            [36m<fieldset[39m
+              [33mclass[39m=[32m"flex flex-col gap-1"[39m
+            [36m>[39m
+              [36m<legend[39m
+                [33mclass[39m=[32m"text-xs font-medium text-foreground/80"[39m
+              [36m>[39m
+                [0mDuration[0m
+              [36m</legend>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"flex items-center gap-3 text-sm"[39m
+              [36m>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"flex items-center gap-1"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33mdata-testid[39m=[32m"temp-external-duration-1h"[39m
+                    [33mname[39m=[32m"temp-external-duration"[39m
+                    [33mtype[39m=[32m"radio"[39m
+                  [36m/>[39m
+                  [0m1h[0m
+                [36m</label>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"flex items-center gap-1"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33mchecked[39m=[32m""[39m
+                    [33mdata-testid[39m=[32m"temp-external-duration-4h"[39m
+                    [33mname[39m=[32m"temp-external-duration"[39m
+                    [33mtype[39m=[32m"radio"[39m
+                  [36m/>[39m
+                  [0m4h[0m
+                [36m</label>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"flex items-center gap-1"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33mdata-testid[39m=[32m"temp-external-duration-8h"[39m
+                    [33mname[39m=[32m"temp-external-duration"[39m
+                    [33mtype[39m=[32m"radio"[39m
+                  [36m/>[39m
+                  [0m8h[0m
+                [36m</label>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"flex items-center gap-1"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33mdata-testid[39m=[32m"temp-external-duration-24h"[39m
+                    [33mname[39m=[32m"temp-external-duration"[39m
+                    [33mtype[39m=[32m"radio"[39m
+                  [36m/>[39m
+                  [0m24h (max)[0m
+                [36m</label>[39m
+              [36m</div>[39m
+            [36m</fieldset>[39m
+            [36m<button[39m
+              [33mdisabled[39m=[32m""[39m
+            [36m>[39m
+              [0mAdd path[0m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-col gap-1 pt-2 border-t border-editor-widget-border/30"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"text-xs font-medium text-foreground/80"[39m
+            [36m>[39m
+              [0mQuick presets[0m
+            [36m</label>[39m
+            [36m<button>[39m
+              [0mAllow /private/tmp for 24h[0m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-col gap-1 pt-2 border-t border-editor-widget-border/30"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"text-xs font-medium text-foreground/80"[39m
+              [33mfor[39m=[32m"temp-external-persistent-toggle"[39m
+            [36m>[39m
+              [0mAllow /private/tmp until revoked (R0 read-only)[0m
+            [36m</label>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex items-center gap-2"[39m
+            [36m>[39m
+              [36m<input[39m
+                [33mdata-testid[39m=[32m"temp-external-persistent-private-tmp"[39m
+                [33mid[39m=[32m"temp-external-persistent-toggle"[39m
+                [33mtype[39m=[32m"checkbox"[39m
+              [36m/>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                [33mdata-testid[39m=[32m"temp-external-persistent-state"[39m
+              [36m>[39m
+                [0mDisabled[0m
+              [36m</span>[39m
+            [36m</div>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-xs text-muted-foreground"[39m
+            [36m>[39m
+              [0mThis is a shared temporary directory. Enabling this permanently adds the single fixed root[0m
+              [0m [0m
+              [36m<code>[39m
+                [0m/private/tmp[0m
+              [36m</code>[39m
+              [0m to the R0 read-only path-containment exception until you revoke it. It does not bypass hard deny, Seatbelt, sensitive-file protections, realpath verification, or any write, network, or SSH authority. A timed entry above is independent: disabling this does not cancel an active timed grant, and enabling it does not convert a timed entry into permanent authority.[0m
+            [36m</p>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+   ✓ ACT-CLINEMM-TEMPORARY-EXTERNAL-PATH-AUTHORITY01 — TemporaryExternalPathsSection > 24h duration is the hard ceiling (no longer option exposed) 25ms
+   × ACT-CLINEMM-TEMPORARY-EXTERNAL-PATH-AUTHORITY01 — TemporaryExternalPathsSection > removing an entry calls updateSetting with the array minus that entry 5ms
+     → Unable to find an element by: [data-testid="remove-temp-external-/private/tmp"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-col gap-3 pl-[16px] pr-[12px] py-2 "[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"text-xs font-medium text-foreground/80 uppercase tracking-wider mb-3"[39m
+        [36m>[39m
+          [0mTemporary External Paths[0m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"relative p-3 pt-0 my-3 rounded-md border border-editor-widget-border/50"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground pt-3 pb-2"[39m
+          [36m>[39m
+            [0mTemporarily trust specific external filesystem roots for R0 read-only command auto-approval. Each entry expires automatically. Maximum lifetime: 24h. This widens the workspace path authority set; it does not bypass hard deny, Seatbelt, sensitive-file protections, or realpath verification.[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs text-muted-foreground italic pb-2"[39m
+          [36m>[39m
+            [0mCORRECTION01: each entry shows the path you typed. The host canonicalizes it (via[0m
+            [0m [0m
+            [36m<code>[39m
+              [0mfs.realpathSync[0m
+            [36m</code>[39m
+            [0m) before granting authority at evaluation time, so symlinks at the configured path resolve to their target and only match when the target is itself inside the configured root. Expired entries are visually marked and do not grant authority.[0m
+          [36m</p>[39m
+          [36m<ul[39m
+            [33mclass[39m=[32m"flex flex-col gap-2 pb-2"[39m
+          [36m>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"flex items-center justify-between gap-2 px-3 py-2 rounded border border-editor-widget-border/40 bg-background/50"[39m
+              [33mdata-testid[39m=[32m"temp-external-entry-/private/tmp"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"flex flex-col gap-0.5 min-w-0"[39m
+              [36m>[39m
+                [36m<code[39m
+                  [33mclass[39m=[32m"text-sm truncate"[39m
+                  [33mtitle[39m=[32m"/private/tmp"[39m
+                [36m>[39m
+                  [0m/private/tmp[0m
+                [36m</code>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"text-xs text-description"[39m
+                  [33mdata-testid[39m=[32m"temp-external-status-/private/tmp"[39m
+                [36m>[39m
+                  [0mexpires in 23h 59m[0m
+                [36m</span>[39m
+              [36m</div>[39m
+              [36m<button>[39m
+                [0mRemove[0m
+              [36m</button>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"flex items-center justify-between gap-2 px-3 py-2 rounded border border-editor-widget-border/40 bg-background/50"[39m
+              [33mdata-testid[39m=[32m"temp-external-entry-/var/log"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"flex flex-col gap-0.5 min-w-0"[39m
+              [36m>[39m
+                [36m<code[39m
+                  [33mclass[39m=[32m"text-sm truncate"[39m
+                  [33mtitle[39m=[32m"/var/log"[39m
+                [36m>[39m
+                  [0m/var/log[0m
+                [36m</code>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"text-xs text-description"[39m
+                  [33mdata-testid[39m=[32m"temp-external-status-/var/log"[39m
+                [36m>[39m
+                  [0mexpires in 59m[0m
+                [36m</span>[39m
+              [36m</div>[39m
+              [36m<button>[39m
+                [0mRemove[0m
+              [36m</button>[39m
+            [36m</li>[39m
+          [36m</ul>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-col gap-2 pb-2"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"text-xs font-medium text-foreground/80"[39m
+            [36m>[39m
+              [0mAdd a path[0m
+            [36m</label>[39m
+            [36m<input[39m
+              [33mplaceholder[39m=[32m"/private/tmp"[39m
+              [33mvalue[39m=[32m""[39m
+            [36m/>[39m
+            [36m<fieldset[39m
+              [33mclass[39m=[32m"flex flex-col gap-1"[39m
+            [36m>[39m
+              [36m<legend[39m
+                [33mclass[39m=[32m"text-xs font-medium text-foreground/80"[39m
+              [36m>[39m
+                [0mDuration[0m
+              [36m</legend>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"flex items-center gap-3 text-sm"[39m
+              [36m>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"flex items-center gap-1"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33mdata-testid[39m=[32m"temp-external-duration-1h"[39m
+                    [33mname[39m=[32m"temp-external-duration"[39m
+                    [33mtype[39m=[32m"radio"[39m
+                  [36m/>[39m
+                  [0m1h[0m
+                [36m</label>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"flex items-center gap-1"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33mchecked[39m=[32m""[39m
+                    [33mdata-testid[39m=[32m"temp-external-duration-4h"[39m
+                    [33mname[39m=[32m"temp-external-duration"[39m
+                    [33mtype[39m=[32m"radio"[39m
+                  [36m/>[39m
+                  [0m4h[0m
+                [36m</label>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"flex items-center gap-1"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33mdata-testid[39m=[32m"temp-external-duration-8h"[39m
+                    [33mname[39m=[32m"temp-external-duration"[39m
+                    [33mtype[39m=[32m"radio"[39m
+                  [36m/>[39m
+                  [0m8h[0m
+                [36m</label>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"flex items-center gap-1"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33mdata-testid[39m=[32m"temp-external-duration-24h"[39m
+                    [33mname[39m=[32m"temp-external-duration"[39m
+                    [33mtype[39m=[32m"radio"[39m
+                  [36m/>[39m
+                  [0m24h (max)[0m
+                [36m</label>[39m
+              [36m</div>[39m
+            [36m</fieldset>[39m
+            [36m<button[39m
+              [33mdisabled[39m=[32m""[39m
+            [36m>[39m
+              [0mAdd path[0m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-col gap-1 pt-2 border-t border-editor-widget-border/30"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"text-xs font-medium text-foreground/80"[39m
+            [36m>[39m
+              [0mQuick presets[0m
+            [36m</label>[39m
+            [36m<button>[39m
+              [0mAllow /private/tmp for 24h[0m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-col gap-1 pt-2 border-t border-editor-widget-border/30"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"text-xs font-medium text-foreground/80"[39m
+              [33mfor[39m=[32m"temp-external-persistent-toggle"[39m
+            [36m>[39m
+              [0mAllow /private/tmp until revoked (R0 read-only)[0m
+            [36m</label>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex items-center gap-2"[39m
+            [36m>[39m
+              [36m<input[39m
+                [33mdata-testid[39m=[32m"temp-external-persistent-private-tmp"[39m
+                [33mid[39m=[32m"temp-external-persistent-toggle"[39m
+                [33mtype[39m=[32m"checkbox"[39m
+              [36m/>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                [33mdata-testid[39m=[32m"temp-external-persistent-state"[39m
+              [36m>[39m
+                [0mDisabled[0m
+              [36m</span>[39m
+            [36m</div>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-xs text-muted-foreground"[39m
+            [36m>[39m
+              [0mThis is a shared temporary directory. Enabling this permanently adds the single fixed root[0m
+              [0m [0m
+              [36m<code>[39m
+                [0m/private/tmp[0m
+              [36m</code>[39m
+              [0m to the R0 read-only path-containment exception until you revoke it. It does not bypass hard deny, Seatbelt, sensitive-file protections, realpath verification, or any write, network, or SSH authority. A timed entry above is independent: disabling this does not cancel an active timed grant, and enabling it does not convert a timed entry into permanent authority.[0m
+            [36m</p>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+   × ACT-CLINEMM-TEMPORARY-EXTERNAL-PATH-AUTHORITY01 — TemporaryExternalPathsSection > 'Allow /private/tmp for 24h' preset resolves /private/tmp with a 24h expiry 4ms
+     → Unable to find an element by: [data-testid="temp-external-preset-private-tmp"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-col gap-3 pl-[16px] pr-[12px] py-2 "[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"text-xs font-medium text-foreground/80 uppercase tracking-wider mb-3"[39m
+        [36m>[39m
+          [0mTemporary External Paths[0m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"relative p-3 pt-0 my-3 rounded-md border border-editor-widget-border/50"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground pt-3 pb-2"[39m
+          [36m>[39m
+            [0mTemporarily trust specific external filesystem roots for R0 read-only command auto-approval. Each entry expires automatically. Maximum lifetime: 24h. This widens the workspace path authority set; it does not bypass hard deny, Seatbelt, sensitive-file protections, or realpath verification.[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs text-muted-foreground italic pb-2"[39m
+          [36m>[39m
+            [0mCORRECTION01: each entry shows the path you typed. The host canonicalizes it (via[0m
+            [0m [0m
+            [36m<code>[39m
+              [0mfs.realpathSync[0m
+            [36m</code>[39m
+            [0m) before granting authority at evaluation time, so symlinks at the configured path resolve to their target and only match when the target is itself inside the configured root. Expired entries are visually marked and do not grant authority.[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground italic pb-2"[39m
+          [36m>[39m
+            [0mNo temporary paths configured.[0m
+          [36m</p>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-col gap-2 pb-2"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"text-xs font-medium text-foreground/80"[39m
+            [36m>[39m
+              [0mAdd a path[0m
+            [36m</label>[39m
+            [36m<input[39m
+              [33mplaceholder[39m=[32m"/private/tmp"[39m
+              [33mvalue[39m=[32m""[39m
+            [36m/>[39m
+            [36m<fieldset[39m
+              [33mclass[39m=[32m"flex flex-col gap-1"[39m
+            [36m>[39m
+              [36m<legend[39m
+                [33mclass[39m=[32m"text-xs font-medium text-foreground/80"[39m
+              [36m>[39m
+                [0mDuration[0m
+              [36m</legend>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"flex items-center gap-3 text-sm"[39m
+              [36m>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"flex items-center gap-1"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33mdata-testid[39m=[32m"temp-external-duration-1h"[39m
+                    [33mname[39m=[32m"temp-external-duration"[39m
+                    [33mtype[39m=[32m"radio"[39m
+                  [36m/>[39m
+                  [0m1h[0m
+                [36m</label>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"flex items-center gap-1"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33mchecked[39m=[32m""[39m
+                    [33mdata-testid[39m=[32m"temp-external-duration-4h"[39m
+                    [33mname[39m=[32m"temp-external-duration"[39m
+                    [33mtype[39m=[32m"radio"[39m
+                  [36m/>[39m
+                  [0m4h[0m
+                [36m</label>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"flex items-center gap-1"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33mdata-testid[39m=[32m"temp-external-duration-8h"[39m
+                    [33mname[39m=[32m"temp-external-duration"[39m
+                    [33mtype[39m=[32m"radio"[39m
+                  [36m/>[39m
+                  [0m8h[0m
+                [36m</label>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"flex items-center gap-1"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33mdata-testid[39m=[32m"temp-external-duration-24h"[39m
+                    [33mname[39m=[32m"temp-external-duration"[39m
+                    [33mtype[39m=[32m"radio"[39m
+                  [36m/>[39m
+                  [0m24h (max)[0m
+                [36m</label>[39m
+              [36m</div>[39m
+            [36m</fieldset>[39m
+            [36m<button[39m
+              [33mdisabled[39m=[32m""[39m
+            [36m>[39m
+              [0mAdd path[0m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-col gap-1 pt-2 border-t border-editor-widget-border/30"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"text-xs font-medium text-foreground/80"[39m
+            [36m>[39m
+              [0mQuick presets[0m
+            [36m</label>[39m
+            [36m<button>[39m
+              [0mAllow /private/tmp for 24h[0m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-col gap-1 pt-2 border-t border-editor-widget-border/30"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"text-xs font-medium text-foreground/80"[39m
+              [33mfor[39m=[32m"temp-external-persistent-toggle"[39m
+            [36m>[39m
+              [0mAllow /private/tmp until revoked (R0 read-only)[0m
+            [36m</label>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex items-center gap-2"[39m
+            [36m>[39m
+              [36m<input[39m
+                [33mdata-testid[39m=[32m"temp-external-persistent-private-tmp"[39m
+                [33mid[39m=[32m"temp-external-persistent-toggle"[39m
+                [33mtype[39m=[32m"checkbox"[39m
+              [36m/>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                [33mdata-testid[39m=[32m"temp-external-persistent-state"[39m
+              [36m>[39m
+                [0mDisabled[0m
+              [36m</span>[39m
+            [36m</div>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-xs text-muted-foreground"[39m
+            [36m>[39m
+              [0mThis is a shared temporary directory. Enabling this permanently adds the single fixed root[0m
+              [0m [0m
+              [36m<code>[39m
+                [0m/private/tmp[0m
+              [36m</code>[39m
+              [0m to the R0 read-only path-containment exception until you revoke it. It does not bypass hard deny, Seatbelt, sensitive-file protections, realpath verification, or any write, network, or SSH authority. A timed entry above is independent: disabling this does not cancel an active timed grant, and enabling it does not convert a timed entry into permanent authority.[0m
+            [36m</p>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+   × ACT-CLINEMM-TEMPORARY-EXTERNAL-PATH-AUTHORITY01 — TemporaryExternalPathsSection > the Add button is disabled while the path field is empty 3ms
+     → Unable to find an element by: [data-testid="temp-external-add"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-col gap-3 pl-[16px] pr-[12px] py-2 "[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"text-xs font-medium text-foreground/80 uppercase tracking-wider mb-3"[39m
+        [36m>[39m
+          [0mTemporary External Paths[0m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"relative p-3 pt-0 my-3 rounded-md border border-editor-widget-border/50"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground pt-3 pb-2"[39m
+          [36m>[39m
+            [0mTemporarily trust specific external filesystem roots for R0 read-only command auto-approval. Each entry expires automatically. Maximum lifetime: 24h. This widens the workspace path authority set; it does not bypass hard deny, Seatbelt, sensitive-file protections, or realpath verification.[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs text-muted-foreground italic pb-2"[39m
+          [36m>[39m
+            [0mCORRECTION01: each entry shows the path you typed. The host canonicalizes it (via[0m
+            [0m [0m
+            [36m<code>[39m
+              [0mfs.realpathSync[0m
+            [36m</code>[39m
+            [0m) before granting authority at evaluation time, so symlinks at the configured path resolve to their target and only match when the target is itself inside the configured root. Expired entries are visually marked and do not grant authority.[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground italic pb-2"[39m
+          [36m>[39m
+            [0mNo temporary paths configured.[0m
+          [36m</p>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-col gap-2 pb-2"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"text-xs font-medium text-foreground/80"[39m
+            [36m>[39m
+              [0mAdd a path[0m
+            [36m</label>[39m
+            [36m<input[39m
+              [33mplaceholder[39m=[32m"/private/tmp"[39m
+              [33mvalue[39m=[32m""[39m
+            [36m/>[39m
+            [36m<fieldset[39m
+              [33mclass[39m=[32m"flex flex-col gap-1"[39m
+            [36m>[39m
+              [36m<legend[39m
+                [33mclass[39m=[32m"text-xs font-medium text-foreground/80"[39m
+              [36m>[39m
+                [0mDuration[0m
+              [36m</legend>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"flex items-center gap-3 text-sm"[39m
+              [36m>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"flex items-center gap-1"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33mdata-testid[39m=[32m"temp-external-duration-1h"[39m
+                    [33mname[39m=[32m"temp-external-duration"[39m
+                    [33mtype[39m=[32m"radio"[39m
+                  [36m/>[39m
+                  [0m1h[0m
+                [36m</label>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"flex items-center gap-1"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33mchecked[39m=[32m""[39m
+                    [33mdata-testid[39m=[32m"temp-external-duration-4h"[39m
+                    [33mname[39m=[32m"temp-external-duration"[39m
+                    [33mtype[39m=[32m"radio"[39m
+                  [36m/>[39m
+                  [0m4h[0m
+                [36m</label>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"flex items-center gap-1"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33mdata-testid[39m=[32m"temp-external-duration-8h"[39m
+                    [33mname[39m=[32m"temp-external-duration"[39m
+                    [33mtype[39m=[32m"radio"[39m
+                  [36m/>[39m
+                  [0m8h[0m
+                [36m</label>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"flex items-center gap-1"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33mdata-testid[39m=[32m"temp-external-duration-24h"[39m
+                    [33mname[39m=[32m"temp-external-duration"[39m
+                    [33mtype[39m=[32m"radio"[39m
+                  [36m/>[39m
+                  [0m24h (max)[0m
+                [36m</label>[39m
+              [36m</div>[39m
+            [36m</fieldset>[39m
+            [36m<button[39m
+              [33mdisabled[39m=[32m""[39m
+            [36m>[39m
+              [0mAdd path[0m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-col gap-1 pt-2 border-t border-editor-widget-border/30"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"text-xs font-medium text-foreground/80"[39m
+            [36m>[39m
+              [0mQuick presets[0m
+            [36m</label>[39m
+            [36m<button>[39m
+              [0mAllow /private/tmp for 24h[0m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-col gap-1 pt-2 border-t border-editor-widget-border/30"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"text-xs font-medium text-foreground/80"[39m
+              [33mfor[39m=[32m"temp-external-persistent-toggle"[39m
+            [36m>[39m
+              [0mAllow /private/tmp until revoked (R0 read-only)[0m
+            [36m</label>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex items-center gap-2"[39m
+            [36m>[39m
+              [36m<input[39m
+                [33mdata-testid[39m=[32m"temp-external-persistent-private-tmp"[39m
+                [33mid[39m=[32m"temp-external-persistent-toggle"[39m
+                [33mtype[39m=[32m"checkbox"[39m
+              [36m/>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                [33mdata-testid[39m=[32m"temp-external-persistent-state"[39m
+              [36m>[39m
+                [0mDisabled[0m
+              [36m</span>[39m
+            [36m</div>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-xs text-muted-foreground"[39m
+            [36m>[39m
+              [0mThis is a shared temporary directory. Enabling this permanently adds the single fixed root[0m
+              [0m [0m
+              [36m<code>[39m
+                [0m/private/tmp[0m
+              [36m</code>[39m
+              [0m to the R0 read-only path-containment exception until you revoke it. It does not bypass hard deny, Seatbelt, sensitive-file protections, realpath verification, or any write, network, or SSH authority. A timed entry above is independent: disabling this does not cancel an active timed grant, and enabling it does not convert a timed entry into permanent authority.[0m
+            [36m</p>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+   ✓ ACT-CLINEMM-TEMPORARY-EXTERNAL-PATH-AUTHORITY01 — TemporaryExternalPathsSection > CORRECTION01: expired entries render as 'Expired (no authority)' not 'expires in …' 2ms
+   ✓ ACT-CLINEMM-TEMPORARY-EXTERNAL-PATH-AUTHORITY01 — TemporaryExternalPathsSection > CORRECTION01: unparseable expiresAt also renders as 'Expired' (not 'expires in NaN') 3ms
+   ✓ ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01 — persistent fixed-root opt-in (P09) > default is DISABLED: absent/false durable value shows unchecked and 'Disabled' 2ms
+   ✓ ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01 — persistent fixed-root opt-in (P09) > enabling persists the strictly boolean key with the literal true payload 4ms
+   ✓ ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01 — persistent fixed-root opt-in (P09) > an enabled durable value shows checked and the 'Enabled' label 2ms
+   ✓ ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01 — persistent fixed-root opt-in (P09) > disabling an enabled opt-in persists the literal false payload 2ms
+   ✓ ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01 — persistent fixed-root opt-in (P09) > repeated enable/disable operations are idempotent boolean writes and never touch the timed list 10ms
+   ✓ ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01 — persistent fixed-root opt-in (P09) > an existing independent timed row is preserved when the persistent opt-in is toggled 3ms
+   ✓ ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01 — persistent fixed-root opt-in (P09) > does NOT expose a 'Forever' option for arbitrary paths (no permanent-path chooser) 12ms
+   ✓ ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01-C4 — E14-C4 confirmed-state contract > E14-C4 REJECTED: when the host posts NO new state the component keeps showing the LAST CONFIRMED value and never a false success 3ms
+   ✓ ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01-C4 — E14-C4 confirmed-state contract > E14-C4 COMMITTED: when the host posts the new confirmed state the component shows the new value 2ms
+   ✓ ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01-C4 — E14-C4 confirmed-state contract > E14-C4: an independent timed row stays visible and independent across a REJECTED persistent toggle (the payload never rewrites the timed list) 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/settings/sections/TemporaryExternalPathsSection.spec.tsx > ACT-CLINEMM-TEMPORARY-EXTERNAL-PATH-AUTHORITY01 — TemporaryExternalPathsSection > adding a path with 4h duration persists expiresAt ≈ now + 4h
+TestingLibraryElementError: Unable to find an element by: [data-testid="temp-external-path-input"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-col gap-3 pl-[16px] pr-[12px] py-2 "[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"text-xs font-medium text-foreground/80 uppercase tracking-wider mb-3"[39m
+        [36m>[39m
+          [0mTemporary External Paths[0m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"relative p-3 pt-0 my-3 rounded-md border border-editor-widget-border/50"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground pt-3 pb-2"[39m
+          [36m>[39m
+            [0mTemporarily trust specific external filesystem roots for R0 read-only command auto-approval. Each entry expires automatically. Maximum lifetime: 24h. This widens the workspace path authority set; it does not bypass hard deny, Seatbelt, sensitive-file protections, or realpath verification.[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs text-muted-foreground italic pb-2"[39m
+          [36m>[39m
+            [0mCORRECTION01: each entry shows the path you typed. The host canonicalizes it (via[0m
+            [0m [0m
+            [36m<code>[39m
+              [0mfs.realpathSync[0m
+            [36m</code>[39m
+            [0m) before granting authority at evaluation time, so symlinks at the configured path resolve to their target and only match when the target is itself inside the configured root. Expired entries are visually marked and do not grant authority.[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground italic pb-2"[39m
+          [36m>[39m
+            [0mNo temporary paths configured.[0m
+          [36m</p>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-col gap-2 pb-2"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"text-xs font-medium text-foreground/80"[39m
+            [36m>[39m
+              [0mAdd a path[0m
+            [36m</label>[39m
+            [36m<input[39m
+              [33mplaceholder[39m=[32m"/private/tmp"[39m
+              [33mvalue[39m=[32m""[39m
+            [36m/>[39m
+            [36m<fieldset[39m
+              [33mclass[39m=[32m"flex flex-col gap-1"[39m
+            [36m>[39m
+              [36m<legend[39m
+                [33mclass[39m=[32m"text-xs font-medium text-foreground/80"[39m
+              [36m>[39m
+                [0mDuration[0m
+              [36m</legend>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"flex items-center gap-3 text-sm"[39m
+              [36m>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"flex items-center gap-1"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33mdata-testid[39m=[32m"temp-external-duration-1h"[39m
+                    [33mname[39m=[32m"temp-external-duration"[39m
+                    [33mtype[39m=[32m"radio"[39m
+                  [36m/>[39m
+                  [0m1h[0m
+                [36m</label>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"flex items-center gap-1"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33mchecked[39m=[32m""[39m
+                    [33mdata-testid[39m=[32m"temp-external-duration-4h"[39m
+                    [33mname[39m=[32m"temp-external-duration"[39m
+                    [33mtype[39m=[32m"radio"[39m
+                  [36m/>[39m
+                  [0m4h[0m
+                [36m</label>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"flex items-center gap-1"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33mdata-testid[39m=[32m"temp-external-duration-8h"[39m
+                    [33mname[39m=[32m"temp-external-duration"[39m
+                    [33mtype[39m=[32m"radio"[39m
+                  [36m/>[39m
+                  [0m8h[0m
+                [36m</label>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"flex items-center gap-1"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33mdata-testid[39m=[32m"temp-external-duration-24h"[39m
+                    [33mname[39m=[32m"temp-external-duration"[39m
+                    [33mtype[39m=[32m"radio"[39m
+                  [36m/>[39m
+                  [0m24h (max)[0m
+                [36m</label>[39m
+              [36m</div>[39m
+            [36m</fieldset>[39m
+            [36m<button[39m
+              [33mdisabled[39m=[32m""[39m
+            [36m>[39m
+              [0mAdd path[0m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-col gap-1 pt-2 border-t border-editor-widget-border/30"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"text-xs font-medium text-foreground/80"[39m
+            [36m>[39m
+              [0mQuick presets[0m
+            [36m</label>[39m
+            [36m<button>[39m
+              [0mAllow /private/tmp for 24h[0m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-col gap-1 pt-2 border-t border-editor-widget-border/30"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"text-xs font-medium text-foreground/80"[39m
+              [33mfor[39m=[32m"temp-external-persistent-toggle"[39m
+            [36m>[39m
+              [0mAllow /private/tmp until revoked (R0 read-only)[0m
+            [36m</label>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex items-center gap-2"[39m
+            [36m>[39m
+              [36m<input[39m
+                [33mdata-testid[39m=[32m"temp-external-persistent-private-tmp"[39m
+                [33mid[39m=[32m"temp-external-persistent-toggle"[39m
+                [33mtype[39m=[32m"checkbox"[39m
+              [36m/>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                [33mdata-testid[39m=[32m"temp-external-persistent-state"[39m
+              [36m>[39m
+                [0mDisabled[0m
+              [36m</span>[39m
+            [36m</div>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-xs text-muted-foreground"[39m
+            [36m>[39m
+              [0mThis is a shared temporary directory. Enabling this permanently adds the single fixed root[0m
+              [0m [0m
+              [36m<code>[39m
+                [0m/private/tmp[0m
+              [36m</code>[39m
+              [0m to the R0 read-only path-containment exception until you revoke it. It does not bypass hard deny, Seatbelt, sensitive-file protections, realpath verification, or any write, network, or SSH authority. A timed entry above is independent: disabling this does not cancel an active timed grant, and enabling it does not convert a timed entry into permanent authority.[0m
+            [36m</p>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ getElementError ../../../node_modules/.bun/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/config.js:37:23
+ ❯ ../../../node_modules/.bun/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../../node_modules/.bun/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../../node_modules/.bun/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/components/settings/sections/TemporaryExternalPathsSection.spec.tsx:73:35
+     71|   const before = Date.now()
+     72|   render(<TemporaryExternalPathsSection renderSectionHeader={() => nul…
+     73|   const input = screen.getByTestId("temp-external-path-input") as HTML…
+       |                                   ^
+     74|   fireEvent.change(input, { target: { value: "/private/tmp" } })
+     75|   // Click the 4h radio then the Add button.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/components/settings/sections/TemporaryExternalPathsSection.spec.tsx > ACT-CLINEMM-TEMPORARY-EXTERNAL-PATH-AUTHORITY01 — TemporaryExternalPathsSection > removing an entry calls updateSetting with the array minus that entry
+TestingLibraryElementError: Unable to find an element by: [data-testid="remove-temp-external-/private/tmp"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-col gap-3 pl-[16px] pr-[12px] py-2 "[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"text-xs font-medium text-foreground/80 uppercase tracking-wider mb-3"[39m
+        [36m>[39m
+          [0mTemporary External Paths[0m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"relative p-3 pt-0 my-3 rounded-md border border-editor-widget-border/50"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground pt-3 pb-2"[39m
+          [36m>[39m
+            [0mTemporarily trust specific external filesystem roots for R0 read-only command auto-approval. Each entry expires automatically. Maximum lifetime: 24h. This widens the workspace path authority set; it does not bypass hard deny, Seatbelt, sensitive-file protections, or realpath verification.[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs text-muted-foreground italic pb-2"[39m
+          [36m>[39m
+            [0mCORRECTION01: each entry shows the path you typed. The host canonicalizes it (via[0m
+            [0m [0m
+            [36m<code>[39m
+              [0mfs.realpathSync[0m
+            [36m</code>[39m
+            [0m) before granting authority at evaluation time, so symlinks at the configured path resolve to their target and only match when the target is itself inside the configured root. Expired entries are visually marked and do not grant authority.[0m
+          [36m</p>[39m
+          [36m<ul[39m
+            [33mclass[39m=[32m"flex flex-col gap-2 pb-2"[39m
+          [36m>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"flex items-center justify-between gap-2 px-3 py-2 rounded border border-editor-widget-border/40 bg-background/50"[39m
+              [33mdata-testid[39m=[32m"temp-external-entry-/private/tmp"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"flex flex-col gap-0.5 min-w-0"[39m
+              [36m>[39m
+                [36m<code[39m
+                  [33mclass[39m=[32m"text-sm truncate"[39m
+                  [33mtitle[39m=[32m"/private/tmp"[39m
+                [36m>[39m
+                  [0m/private/tmp[0m
+                [36m</code>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"text-xs text-description"[39m
+                  [33mdata-testid[39m=[32m"temp-external-status-/private/tmp"[39m
+                [36m>[39m
+                  [0mexpires in 23h 59m[0m
+                [36m</span>[39m
+              [36m</div>[39m
+              [36m<button>[39m
+                [0mRemove[0m
+              [36m</button>[39m
+            [36m</li>[39m
+            [36m<li[39m
+              [33mclass[39m=[32m"flex items-center justify-between gap-2 px-3 py-2 rounded border border-editor-widget-border/40 bg-background/50"[39m
+              [33mdata-testid[39m=[32m"temp-external-entry-/var/log"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"flex flex-col gap-0.5 min-w-0"[39m
+              [36m>[39m
+                [36m<code[39m
+                  [33mclass[39m=[32m"text-sm truncate"[39m
+                  [33mtitle[39m=[32m"/var/log"[39m
+                [36m>[39m
+                  [0m/var/log[0m
+                [36m</code>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"text-xs text-description"[39m
+                  [33mdata-testid[39m=[32m"temp-external-status-/var/log"[39m
+                [36m>[39m
+                  [0mexpires in 59m[0m
+                [36m</span>[39m
+              [36m</div>[39m
+              [36m<button>[39m
+                [0mRemove[0m
+              [36m</button>[39m
+            [36m</li>[39m
+          [36m</ul>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-col gap-2 pb-2"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"text-xs font-medium text-foreground/80"[39m
+            [36m>[39m
+              [0mAdd a path[0m
+            [36m</label>[39m
+            [36m<input[39m
+              [33mplaceholder[39m=[32m"/private/tmp"[39m
+              [33mvalue[39m=[32m""[39m
+            [36m/>[39m
+            [36m<fieldset[39m
+              [33mclass[39m=[32m"flex flex-col gap-1"[39m
+            [36m>[39m
+              [36m<legend[39m
+                [33mclass[39m=[32m"text-xs font-medium text-foreground/80"[39m
+              [36m>[39m
+                [0mDuration[0m
+              [36m</legend>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"flex items-center gap-3 text-sm"[39m
+              [36m>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"flex items-center gap-1"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33mdata-testid[39m=[32m"temp-external-duration-1h"[39m
+                    [33mname[39m=[32m"temp-external-duration"[39m
+                    [33mtype[39m=[32m"radio"[39m
+                  [36m/>[39m
+                  [0m1h[0m
+                [36m</label>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"flex items-center gap-1"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33mchecked[39m=[32m""[39m
+                    [33mdata-testid[39m=[32m"temp-external-duration-4h"[39m
+                    [33mname[39m=[32m"temp-external-duration"[39m
+                    [33mtype[39m=[32m"radio"[39m
+                  [36m/>[39m
+                  [0m4h[0m
+                [36m</label>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"flex items-center gap-1"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33mdata-testid[39m=[32m"temp-external-duration-8h"[39m
+                    [33mname[39m=[32m"temp-external-duration"[39m
+                    [33mtype[39m=[32m"radio"[39m
+                  [36m/>[39m
+                  [0m8h[0m
+                [36m</label>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"flex items-center gap-1"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33mdata-testid[39m=[32m"temp-external-duration-24h"[39m
+                    [33mname[39m=[32m"temp-external-duration"[39m
+                    [33mtype[39m=[32m"radio"[39m
+                  [36m/>[39m
+                  [0m24h (max)[0m
+                [36m</label>[39m
+              [36m</div>[39m
+            [36m</fieldset>[39m
+            [36m<button[39m
+              [33mdisabled[39m=[32m""[39m
+            [36m>[39m
+              [0mAdd path[0m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-col gap-1 pt-2 border-t border-editor-widget-border/30"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"text-xs font-medium text-foreground/80"[39m
+            [36m>[39m
+              [0mQuick presets[0m
+            [36m</label>[39m
+            [36m<button>[39m
+              [0mAllow /private/tmp for 24h[0m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-col gap-1 pt-2 border-t border-editor-widget-border/30"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"text-xs font-medium text-foreground/80"[39m
+              [33mfor[39m=[32m"temp-external-persistent-toggle"[39m
+            [36m>[39m
+              [0mAllow /private/tmp until revoked (R0 read-only)[0m
+            [36m</label>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex items-center gap-2"[39m
+            [36m>[39m
+              [36m<input[39m
+                [33mdata-testid[39m=[32m"temp-external-persistent-private-tmp"[39m
+                [33mid[39m=[32m"temp-external-persistent-toggle"[39m
+                [33mtype[39m=[32m"checkbox"[39m
+              [36m/>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                [33mdata-testid[39m=[32m"temp-external-persistent-state"[39m
+              [36m>[39m
+                [0mDisabled[0m
+              [36m</span>[39m
+            [36m</div>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-xs text-muted-foreground"[39m
+            [36m>[39m
+              [0mThis is a shared temporary directory. Enabling this permanently adds the single fixed root[0m
+              [0m [0m
+              [36m<code>[39m
+                [0m/private/tmp[0m
+              [36m</code>[39m
+              [0m to the R0 read-only path-containment exception until you revoke it. It does not bypass hard deny, Seatbelt, sensitive-file protections, realpath verification, or any write, network, or SSH authority. A timed entry above is independent: disabling this does not cancel an active timed grant, and enabling it does not convert a timed entry into permanent authority.[0m
+            [36m</p>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ getElementError ../../../node_modules/.bun/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/config.js:37:23
+ ❯ ../../../node_modules/.bun/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../../node_modules/.bun/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../../node_modules/.bun/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/components/settings/sections/TemporaryExternalPathsSection.spec.tsx:103:37
+    101|   ]
+    102|   render(<TemporaryExternalPathsSection renderSectionHeader={() => nul…
+    103|   fireEvent.click(screen.getByTestId("remove-temp-external-/private/tm…
+       |                                     ^
+    104|   expect(mockUpdateSetting).toHaveBeenCalledTimes(1)
+    105|   const [, payload] = mockUpdateSetting.mock.calls[0] as [string, stri…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/components/settings/sections/TemporaryExternalPathsSection.spec.tsx > ACT-CLINEMM-TEMPORARY-EXTERNAL-PATH-AUTHORITY01 — TemporaryExternalPathsSection > 'Allow /private/tmp for 24h' preset resolves /private/tmp with a 24h expiry
+TestingLibraryElementError: Unable to find an element by: [data-testid="temp-external-preset-private-tmp"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-col gap-3 pl-[16px] pr-[12px] py-2 "[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"text-xs font-medium text-foreground/80 uppercase tracking-wider mb-3"[39m
+        [36m>[39m
+          [0mTemporary External Paths[0m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"relative p-3 pt-0 my-3 rounded-md border border-editor-widget-border/50"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground pt-3 pb-2"[39m
+          [36m>[39m
+            [0mTemporarily trust specific external filesystem roots for R0 read-only command auto-approval. Each entry expires automatically. Maximum lifetime: 24h. This widens the workspace path authority set; it does not bypass hard deny, Seatbelt, sensitive-file protections, or realpath verification.[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs text-muted-foreground italic pb-2"[39m
+          [36m>[39m
+            [0mCORRECTION01: each entry shows the path you typed. The host canonicalizes it (via[0m
+            [0m [0m
+            [36m<code>[39m
+              [0mfs.realpathSync[0m
+            [36m</code>[39m
+            [0m) before granting authority at evaluation time, so symlinks at the configured path resolve to their target and only match when the target is itself inside the configured root. Expired entries are visually marked and do not grant authority.[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground italic pb-2"[39m
+          [36m>[39m
+            [0mNo temporary paths configured.[0m
+          [36m</p>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-col gap-2 pb-2"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"text-xs font-medium text-foreground/80"[39m
+            [36m>[39m
+              [0mAdd a path[0m
+            [36m</label>[39m
+            [36m<input[39m
+              [33mplaceholder[39m=[32m"/private/tmp"[39m
+              [33mvalue[39m=[32m""[39m
+            [36m/>[39m
+            [36m<fieldset[39m
+              [33mclass[39m=[32m"flex flex-col gap-1"[39m
+            [36m>[39m
+              [36m<legend[39m
+                [33mclass[39m=[32m"text-xs font-medium text-foreground/80"[39m
+              [36m>[39m
+                [0mDuration[0m
+              [36m</legend>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"flex items-center gap-3 text-sm"[39m
+              [36m>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"flex items-center gap-1"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33mdata-testid[39m=[32m"temp-external-duration-1h"[39m
+                    [33mname[39m=[32m"temp-external-duration"[39m
+                    [33mtype[39m=[32m"radio"[39m
+                  [36m/>[39m
+                  [0m1h[0m
+                [36m</label>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"flex items-center gap-1"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33mchecked[39m=[32m""[39m
+                    [33mdata-testid[39m=[32m"temp-external-duration-4h"[39m
+                    [33mname[39m=[32m"temp-external-duration"[39m
+                    [33mtype[39m=[32m"radio"[39m
+                  [36m/>[39m
+                  [0m4h[0m
+                [36m</label>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"flex items-center gap-1"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33mdata-testid[39m=[32m"temp-external-duration-8h"[39m
+                    [33mname[39m=[32m"temp-external-duration"[39m
+                    [33mtype[39m=[32m"radio"[39m
+                  [36m/>[39m
+                  [0m8h[0m
+                [36m</label>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"flex items-center gap-1"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33mdata-testid[39m=[32m"temp-external-duration-24h"[39m
+                    [33mname[39m=[32m"temp-external-duration"[39m
+                    [33mtype[39m=[32m"radio"[39m
+                  [36m/>[39m
+                  [0m24h (max)[0m
+                [36m</label>[39m
+              [36m</div>[39m
+            [36m</fieldset>[39m
+            [36m<button[39m
+              [33mdisabled[39m=[32m""[39m
+            [36m>[39m
+              [0mAdd path[0m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-col gap-1 pt-2 border-t border-editor-widget-border/30"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"text-xs font-medium text-foreground/80"[39m
+            [36m>[39m
+              [0mQuick presets[0m
+            [36m</label>[39m
+            [36m<button>[39m
+              [0mAllow /private/tmp for 24h[0m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-col gap-1 pt-2 border-t border-editor-widget-border/30"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"text-xs font-medium text-foreground/80"[39m
+              [33mfor[39m=[32m"temp-external-persistent-toggle"[39m
+            [36m>[39m
+              [0mAllow /private/tmp until revoked (R0 read-only)[0m
+            [36m</label>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex items-center gap-2"[39m
+            [36m>[39m
+              [36m<input[39m
+                [33mdata-testid[39m=[32m"temp-external-persistent-private-tmp"[39m
+                [33mid[39m=[32m"temp-external-persistent-toggle"[39m
+                [33mtype[39m=[32m"checkbox"[39m
+              [36m/>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                [33mdata-testid[39m=[32m"temp-external-persistent-state"[39m
+              [36m>[39m
+                [0mDisabled[0m
+              [36m</span>[39m
+            [36m</div>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-xs text-muted-foreground"[39m
+            [36m>[39m
+              [0mThis is a shared temporary directory. Enabling this permanently adds the single fixed root[0m
+              [0m [0m
+              [36m<code>[39m
+                [0m/private/tmp[0m
+              [36m</code>[39m
+              [0m to the R0 read-only path-containment exception until you revoke it. It does not bypass hard deny, Seatbelt, sensitive-file protections, realpath verification, or any write, network, or SSH authority. A timed entry above is independent: disabling this does not cancel an active timed grant, and enabling it does not convert a timed entry into permanent authority.[0m
+            [36m</p>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ getElementError ../../../node_modules/.bun/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/config.js:37:23
+ ❯ ../../../node_modules/.bun/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../../node_modules/.bun/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../../node_modules/.bun/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/components/settings/sections/TemporaryExternalPathsSection.spec.tsx:114:37
+    112|   const before = Date.now()
+    113|   render(<TemporaryExternalPathsSection renderSectionHeader={() => nul…
+    114|   fireEvent.click(screen.getByTestId("temp-external-preset-private-tmp…
+       |                                     ^
+    115|   expect(mockUpdateSetting).toHaveBeenCalledTimes(1)
+    116|   const [, payload] = mockUpdateSetting.mock.calls[0] as [string, stri…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/components/settings/sections/TemporaryExternalPathsSection.spec.tsx > ACT-CLINEMM-TEMPORARY-EXTERNAL-PATH-AUTHORITY01 — TemporaryExternalPathsSection > the Add button is disabled while the path field is empty
+TestingLibraryElementError: Unable to find an element by: [data-testid="temp-external-add"]
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-col gap-3 pl-[16px] pr-[12px] py-2 "[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"text-xs font-medium text-foreground/80 uppercase tracking-wider mb-3"[39m
+        [36m>[39m
+          [0mTemporary External Paths[0m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"relative p-3 pt-0 my-3 rounded-md border border-editor-widget-border/50"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground pt-3 pb-2"[39m
+          [36m>[39m
+            [0mTemporarily trust specific external filesystem roots for R0 read-only command auto-approval. Each entry expires automatically. Maximum lifetime: 24h. This widens the workspace path authority set; it does not bypass hard deny, Seatbelt, sensitive-file protections, or realpath verification.[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs text-muted-foreground italic pb-2"[39m
+          [36m>[39m
+            [0mCORRECTION01: each entry shows the path you typed. The host canonicalizes it (via[0m
+            [0m [0m
+            [36m<code>[39m
+              [0mfs.realpathSync[0m
+            [36m</code>[39m
+            [0m) before granting authority at evaluation time, so symlinks at the configured path resolve to their target and only match when the target is itself inside the configured root. Expired entries are visually marked and do not grant authority.[0m
+          [36m</p>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-sm text-muted-foreground italic pb-2"[39m
+          [36m>[39m
+            [0mNo temporary paths configured.[0m
+          [36m</p>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-col gap-2 pb-2"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"text-xs font-medium text-foreground/80"[39m
+            [36m>[39m
+              [0mAdd a path[0m
+            [36m</label>[39m
+            [36m<input[39m
+              [33mplaceholder[39m=[32m"/private/tmp"[39m
+              [33mvalue[39m=[32m""[39m
+            [36m/>[39m
+            [36m<fieldset[39m
+              [33mclass[39m=[32m"flex flex-col gap-1"[39m
+            [36m>[39m
+              [36m<legend[39m
+                [33mclass[39m=[32m"text-xs font-medium text-foreground/80"[39m
+              [36m>[39m
+                [0mDuration[0m
+              [36m</legend>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"flex items-center gap-3 text-sm"[39m
+              [36m>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"flex items-center gap-1"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33mdata-testid[39m=[32m"temp-external-duration-1h"[39m
+                    [33mname[39m=[32m"temp-external-duration"[39m
+                    [33mtype[39m=[32m"radio"[39m
+                  [36m/>[39m
+                  [0m1h[0m
+                [36m</label>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"flex items-center gap-1"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33mchecked[39m=[32m""[39m
+                    [33mdata-testid[39m=[32m"temp-external-duration-4h"[39m
+                    [33mname[39m=[32m"temp-external-duration"[39m
+                    [33mtype[39m=[32m"radio"[39m
+                  [36m/>[39m
+                  [0m4h[0m
+                [36m</label>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"flex items-center gap-1"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33mdata-testid[39m=[32m"temp-external-duration-8h"[39m
+                    [33mname[39m=[32m"temp-external-duration"[39m
+                    [33mtype[39m=[32m"radio"[39m
+                  [36m/>[39m
+                  [0m8h[0m
+                [36m</label>[39m
+                [36m<label[39m
+                  [33mclass[39m=[32m"flex items-center gap-1"[39m
+                [36m>[39m
+                  [36m<input[39m
+                    [33mdata-testid[39m=[32m"temp-external-duration-24h"[39m
+                    [33mname[39m=[32m"temp-external-duration"[39m
+                    [33mtype[39m=[32m"radio"[39m
+                  [36m/>[39m
+                  [0m24h (max)[0m
+                [36m</label>[39m
+              [36m</div>[39m
+            [36m</fieldset>[39m
+            [36m<button[39m
+              [33mdisabled[39m=[32m""[39m
+            [36m>[39m
+              [0mAdd path[0m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-col gap-1 pt-2 border-t border-editor-widget-border/30"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"text-xs font-medium text-foreground/80"[39m
+            [36m>[39m
+              [0mQuick presets[0m
+            [36m</label>[39m
+            [36m<button>[39m
+              [0mAllow /private/tmp for 24h[0m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-col gap-1 pt-2 border-t border-editor-widget-border/30"[39m
+          [36m>[39m
+            [36m<label[39m
+              [33mclass[39m=[32m"text-xs font-medium text-foreground/80"[39m
+              [33mfor[39m=[32m"temp-external-persistent-toggle"[39m
+            [36m>[39m
+              [0mAllow /private/tmp until revoked (R0 read-only)[0m
+            [36m</label>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex items-center gap-2"[39m
+            [36m>[39m
+              [36m<input[39m
+                [33mdata-testid[39m=[32m"temp-external-persistent-private-tmp"[39m
+                [33mid[39m=[32m"temp-external-persistent-toggle"[39m
+                [33mtype[39m=[32m"checkbox"[39m
+              [36m/>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"text-sm text-muted-foreground"[39m
+                [33mdata-testid[39m=[32m"temp-external-persistent-state"[39m
+              [36m>[39m
+                [0mDisabled[0m
+              [36m</span>[39m
+            [36m</div>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-xs text-muted-foreground"[39m
+            [36m>[39m
+              [0mThis is a shared temporary directory. Enabling this permanently adds the single fixed root[0m
+              [0m [0m
+              [36m<code>[39m
+                [0m/private/tmp[0m
+              [36m</code>[39m
+              [0m to the R0 read-only path-containment exception until you revoke it. It does not bypass hard deny, Seatbelt, sensitive-file protections, realpath verification, or any write, network, or SSH authority. A timed entry above is independent: disabling this does not cancel an active timed grant, and enabling it does not convert a timed entry into permanent authority.[0m
+            [36m</p>[39m
+          [36m</div>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ getElementError ../../../node_modules/.bun/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/config.js:37:23
+ ❯ ../../../node_modules/.bun/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../../node_modules/.bun/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../../node_modules/.bun/@testing-library+dom@10.4.1/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/components/settings/sections/TemporaryExternalPathsSection.spec.tsx:127:36
+    125|  it("the Add button is disabled while the path field is empty", () => {
+    126|   render(<TemporaryExternalPathsSection renderSectionHeader={() => nul…
+    127|   const addBtn = screen.getByTestId("temp-external-add") as HTMLButton…
+       |                                    ^
+    128|   expect(addBtn.disabled).toBe(true)
+    129|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 14 passed (18)
+   Start at  10:34:31
+   Duration  1.12s (transform 102ms, setup 208ms, collect 98ms, tests 116ms, environment 477ms, prepare 49ms)
+
+VITEST_EXIT=1
