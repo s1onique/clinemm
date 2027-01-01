@@ -710,9 +710,20 @@ export const ALM05_CELL_RELATIONS: Readonly<Record<string, Alm05RelationKind>> =
 	// outcome or independent-work eligibility.
 	"R:Q12": "capture_insufficient",
 	"R:Q13": "semantic_equality",
-	// C9/R2 correction: an unknown reason denied without a typed carrier is NOT
-	// an admitted typed refusal carrying unknown execution knowledge.
-	"R:Q14": "capture_insufficient",
+	// C11/W2e (c11-r-q14): STRUCTURAL APPLICABILITY, not equality. The formal
+	// Q14 abstraction (admitted_unknown_exec) has NO exact runtime transport:
+	// the receiving translator types commandExecutionDisposition as the closed
+	// union "executed" | "rejected_before_execution" | "backgrounded" |
+	// undefined (message-translator.ts:2684) and its else branch assigns
+	// undefined (2697) under the explicit no-synthesis rule - there is NO
+	// "unknown" member. Unknown execution can therefore only exist as ABSENT
+	// (a missing dispatch stamp), never as a typed admitted state, so no
+	// semantic equality can be invented. What IS established at the real
+	// owner: the typed carrier, the strict adapter decode and the receiving
+	// row (policyRefused true, carrier executed false, disposition absent),
+	// with the unknown-reason/no-carrier case kept as a SEPARATE negative and
+	// a forged executed flag refused. The original proposition is unchanged.
+	"R:Q14": "structural_applicability",
 	// C9/R2 correction: both routes carrying a marker alone does not establish
 	// the renderer/lifecycle relation or the forged-label controls.
 	"R:Q15": "capture_insufficient",

@@ -106,11 +106,13 @@ describe("ALM-05 C8 W3b — frozen manifest + D/E/R/T collectors + independent v
 		// production closed helper/decoder.
 		// C11/W2b (c11-r-q06b-c): R:Q06b was reclassified capture_insufficient ->
 		// semantic_equality on the discriminating mixed-batch execution.
-		expect(verdict.comparableCount).toBe(32);
+		// C11/W2e (c11-r-q14): R:Q14 was reclassified capture_insufficient ->
+		// structural_applicability (the formal abstraction has no exact runtime
+		// transport; the closed disposition union has no "unknown" member).
+		expect(verdict.comparableCount).toBe(33);
 		expect(verdict.relations.captureInsufficient).toEqual([
 			"R:Q06c",
 			"R:Q12",
-			"R:Q14",
 			"R:Q15",
 		]);
 	});
@@ -184,7 +186,7 @@ describe("ALM-05 C8 W3b — frozen manifest + D/E/R/T collectors + independent v
 		expect(verdict.reasons.every((reason) => reason.startsWith("capture_insufficient_relation:"))).toBe(true);
 		expect(verdict.accepted).toBe(false);
 		expect(verdict.cellCount).toBe(36);
-		expect(verdict.comparableCount).toBe(32);
+		expect(verdict.comparableCount).toBe(33);
 	});
 });
 
