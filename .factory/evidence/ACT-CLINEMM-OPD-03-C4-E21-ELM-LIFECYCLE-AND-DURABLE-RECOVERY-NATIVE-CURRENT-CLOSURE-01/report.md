@@ -189,20 +189,18 @@ fail-closed recovery allowance* (tree
 - Committed-state re-verification: `opd03-c4-r3-...` (4) +
   `opd03-c4-e21-...` (4) → **8 passed (8)**, `git status --short` empty.
 
-## 6. R2 — the compiled Elm does NOT own the lifecycle (RED reproduced, repair NOT implemented)
+## 6. R2 — compiled Elm ownership of the closed lifecycle (RED reproduced, then repaired to GREEN)
 
-### 6.1 Executed causal RED
+### 6.1 Executed causal RED (pre-repair subject)
 
 Witness: `apps/vscode/src/sdk/__tests__/opd03-c4-r2-lifecycle-authority.test.ts`
 (real coordinator receiving boundary, real translator/turn state, real
 compiled Elm kernel through the real bridge in `operational_only` mode,
-diagnostics OFF). Committed at `a11dec453669189450ed5bc888481b92c4d96b98`
-(tree `36e654f055cfe7789379ec61ba9f711ef5527e79`); the fixture is excluded
-from the default suite through the repo's RED-only convention
-(`apps/vscode/vitest.config.ts` exclude list, documented), so no failing test
-is left in the default gate.
+diagnostics OFF). RED captured at `a11dec453669189450ed5bc888481b92c4d96b98`
+(tree `36e654f055cfe7789379ec61ba9f711ef5527e79`), where the fixture was
+excluded from the default suite under the repo's RED-only convention.
 
-Observed output (verbatim):
+Observed RED output (verbatim):
 
 ```
 R2_EXHAUSTED [{"phase":"resumable","writerId":"session-event-turn-complete-interrupted-resumable"}]
@@ -210,37 +208,67 @@ R2_LIFECYCLE_CENSUS {"plainPhases":["terminal_non_success"],"heldPhases":["final
 2 failed (2)
 ```
 
-1. **EXHAUSTED BUDGET REACHES IMPLICIT RESUME.** An applied stop whose
-   `stopAuthority` is `bounded_recovery_latch` with stopReason
-   `bounded_recovery_exhausted` classifies (compiled Elm) as the closed cause
-   `BoundedRecoveryExhausted`; the incumbent TS coordinator publishes the
-   ACTIONABLE `resumable` phase for it. I05 states an exhausted budget may not
-   by itself authorise Pause/Resume.
-2. **THE SAME ELM DIAGNOSIS YIELDS TWO DIFFERENT LIFECYCLES.** With the
-   identical diagnosed cause (`completion_hold_dead_end` from the same
-   committed applied-stop record) the TS branch publishes
-   `terminal_non_success` without a held owner result and the NONTERMINAL
-   `finalizing` when one exists — a lifecycle/effect choice made in TS from
-   host facts the compiled Elm never saw.
+1. **EXHAUSTED BUDGET REACHED IMPLICIT RESUME.** An applied stop with
+   `stopAuthority: bounded_recovery_latch` / `bounded_recovery_exhausted`
+   classified (compiled Elm) as `BoundedRecoveryExhausted`, and the incumbent
+   TS coordinator published the ACTIONABLE `resumable` phase — I05 forbids an
+   exhausted budget from authorising Pause/Resume on its own.
+2. **ONE ELM DIAGNOSIS, TWO TS-SELECTED LIFECYCLES.** The identical diagnosed
+   cause (`completion_hold_dead_end`, same committed applied-stop record)
+   produced `terminal_non_success` without a held owner result and the
+   NONTERMINAL `finalizing` with one — a lifecycle/effect choice made in TS
+   from host facts the compiled Elm never saw.
 
-This is the executed census evidence that Elm is currently DIAGNOSE-ONLY: the
-compiled kernel returns only `PauseDiagnosis`, never a closed
-Lifecycle/TerminalOutcome/Effect, and the three receiving writers branch on
-the diagnosis in TypeScript.
+### 6.2 The repair (compiled Elm ownership)
 
-### 6.2 Repair status
+Commits: `cee793f9b` (closed lifecycle + permitted effect in
+`Domain`/`Policy`/`Codec`/`Main`, pinned elm 0.19.2, artifact `1a1bc080f…`),
+`46230eb29` (durable recovery state as a kernel input; bridge +
+`resolveLifecycleDecisionForWriter`; artifact `203dcc4778…`),
+`1446d2cba` (receiving-writer cutover: the TS lifecycle table is deleted and
+the writer executes exactly the Elm-permitted effect; the witness is GREEN and
+re-included in the default gate).
 
-**NOT IMPLEMENTED.** The compiled Elm (`Domain`/`Policy`/`Codec`/`Main`) still
-exposes only the diagnosis; no closed lifecycle/outcome/effect decision, no
-regenerated artifact, no writer cutover. The composite effect is that the R2
-obligation is a reproduced RED without a GREEN.
+The kernel now returns a CLOSED lifecycle (`recovering` / `finalizing` /
+`actionable_pause` / `terminal`) with an explicit permitted effect
+(`fail_closed` / `no_op` / `admit_reconciliation` / `hold_finalization` /
+`admit_actionable_pause` / `publish_terminal`), decided from the diagnosis
+plus independently produced host facts (retained consumable owner result,
+owner liveness, durable reconciliation allowance). There is NO success
+constructor. The bridge decodes fail-closed and rejects incoherent
+lifecycle/effect pairs.
+
+### 6.3 Executed GREEN (post-repair subject)
+
+```
+R2_EXHAUSTED [{"phase":"terminal_non_success","writerId":"session-event-turn-complete-terminal-non-success","terminalOutcome":{"kind":"terminal_non_success","disposition":"internal_execution_error","cause":"bounded_recovery_exhausted","occurrence":"run-opd03-c4-r2-accepted-owner"}}]
+R2_LIFECYCLE_CENSUS {"plainPhases":["terminal_non_success"],"heldPhases":["finalizing"]}
+2 passed (2)
+```
+
+The witness assertions were STRENGTHENED to positive outcomes after the first
+post-cutover run passed VACUOUSLY on empty write sets (a defect I caught and
+fixed): `terminal_non_success` is now asserted to be really committed once
+with `internal_execution_error`/`bounded_recovery_exhausted`, and both census
+rows are asserted positively.
+
+### 6.4 Conservation (A/B)
+
+`opd01 opd02 completion-hold-dead-end05` suites: post-cutover
+`13 failed | 23 passed (36)` files / `63 failed | 136 passed | 4 skipped (203)`
+tests; pre-cutover (`46230eb29` coordinator + turn-abort-origin restored in
+place) IDENTICAL `13 failed | 23 passed (36)` / `63 failed | 136 passed | 4 skipped (203)`.
+The failures are pre-existing baseline residue, NOT cutover regressions.
+
+All 11 OPD-03 suites pass: 59 tests (R2 2, R3 4, E21 4, plus the C3 rows).
 
 ## 7. NOT EXECUTED — the honest residual
 
 | Obligation | State |
 | --- | --- |
-| **R2** compiled Elm owning the closed lifecycle/outcome/effect decision | **RED REPRODUCED, REPAIR NOT IMPLEMENTED** (section 6) |
-| R2 receiving-writer bypass / authority-bypass discriminator | EXECUTED (RED reproduced, section 6.1) |
+| R2 remaining receiving writers (deferred Q5 release, straggler route) | NOT CUT OVER — the accepted-non-success writer is cut over; the other affected writers still carry TS conditionals |
+| R2 causal ablation (bypass Elm / reinstate TS branch) | NOT EXECUTED |
+
 | E01–E19, E22–E26 on a C4 qualifying subject | NOT EXECUTED (no inherited credit claimed; only the four E21 rows ran) |
 | E01 OFF/ON re-run on C4 | NOT EXECUTED |
 | R1/R3 causal ablations (revert the deferred observation; restore rolling eviction + permissive read) | NOT EXECUTED |
