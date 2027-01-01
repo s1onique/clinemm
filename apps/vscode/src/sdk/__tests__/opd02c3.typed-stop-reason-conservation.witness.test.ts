@@ -72,6 +72,21 @@ const NO_SUCCESSOR_CONTROL_PLANE = "twl_control_plane_bound_exhausted:no_admissi
 const GENERIC_LABEL = "Paused — reason unavailable"
 
 /**
+ * Narrow the `PauseDiagnosis` discriminated union.
+ *
+ * Only the `caused` variant carries `cause`; `restored_legacy_interrupted_task`
+ * has none, so a bare `.cause` access is a type error. These helpers read the
+ * field structurally and return undefined for any other variant.
+ */
+function diagnosisCause(diagnosis: unknown): string | undefined {
+	return (diagnosis as { cause?: string } | undefined)?.cause
+}
+
+function diagnosisFault(diagnosis: unknown): string | undefined {
+	return (diagnosis as { fault?: string } | undefined)?.fault
+}
+
+/**
  * Retain ONE applied runtime stop record-stream for a session, through the
  * REAL recorder (and therefore the REAL sanitiser this ACT repairs) and the
  * REAL retention ingestion.
@@ -235,7 +250,9 @@ describe("ACT-CLINEMM-OPD-02-C3 W1 — typed stop reason conservation at the rea
 			expect(`${row.id}:readBack:${observed.readBackStopReason}`).toBe(`${row.id}:readBack:${row.reason}`)
 			// 2. The REAL resolver must emit the coarse cause.
 			expect(`${row.id}:cause:${observed.resolution?.diagnosis?.kind}`).toBe(`${row.id}:cause:caused`)
-			expect(`${row.id}:causeCode:${observed.resolution?.diagnosis?.cause}`).toBe(`${row.id}:causeCode:${row.cause}`)
+			expect(`${row.id}:causeCode:${diagnosisCause(observed.resolution?.diagnosis)}`).toBe(
+				`${row.id}:causeCode:${row.cause}`,
+			)
 			// 3. The bounded detail must be the EXACT applied reason.
 			expect(`${row.id}:detail:${observed.resolution?.detail?.stopReasonCode}`).toBe(`${row.id}:detail:${row.detailCode}`)
 			// 4. The source occurrence must be the accepted interruption occurrence.
@@ -266,7 +283,7 @@ describe("ACT-CLINEMM-OPD-02-C3 W1 — typed stop reason conservation at the rea
 			byId.set(row.id, driveAppliedStop(row.authority, row.reason, row.runId))
 		}
 		const detail = (id: string) => byId.get(id)?.resolution?.detail?.stopReasonCode
-		const cause = (id: string) => byId.get(id)?.resolution?.diagnosis?.cause
+		const cause = (id: string) => diagnosisCause(byId.get(id)?.resolution?.diagnosis)
 		// The three control-plane rows share ONE coarse cause ...
 		expect(cause("W4-25")).toBe(cause("W4-26"))
 		expect(cause("W4-26")).toBe(cause("W4-27"))
