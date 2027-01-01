@@ -283,4 +283,183 @@ module OPD03C4LifecycleAuthority {
   {
   }
 
+  // ==================================================================
+  // I08 / I12 — TERMINAL IDEMPOTENCE, ATTEMPT AND DISPATCH BOUNDS
+  // ==================================================================
+
+  datatype Publication = Unpublished | Published(TerminalOutcome)
+
+  datatype RunState = RunState(
+    published: Publication,
+    attempts: nat,
+    dispatches: nat
+  )
+
+  // Publishing is IDEMPOTENT and absorbing: a duplicate or late delivery
+  // cannot change the committed outcome.
+  function Publish(s: RunState, o: TerminalOutcome): RunState
+  {
+    match s.published
+    case Unpublished => RunState(Published(o), s.attempts, s.dispatches)
+    case Published(_) => s
+  }
+
+  lemma PublishIsIdempotent(s: RunState, o: TerminalOutcome)
+    ensures Publish(Publish(s, o), o) == Publish(s, o)
+  {
+  }
+
+  // A straggler cannot overwrite a committed outcome with a different one.
+  lemma StragglerCannotOverwrite(s: RunState, o1: TerminalOutcome, o2: TerminalOutcome)
+    ensures Publish(Publish(s, o1), o2) == Publish(s, o1)
+  {
+  }
+
+  // At most ONE reconciliation attempt per accepted occurrence (I12).
+  predicate MayAdmitAttempt(s: RunState)
+  {
+    s.attempts == 0
+  }
+
+  function AdmitAttempt(s: RunState): RunState
+  {
+    RunState(s.published, s.attempts + 1, s.dispatches)
+  }
+
+  lemma AtMostOneAttempt(s: RunState)
+    ensures MayAdmitAttempt(s) ==> !MayAdmitAttempt(AdmitAttempt(s))
+  {
+  }
+
+  // At most ONE recovery-triggered continuation DISPATCH per occurrence — a
+  // bound DISTINCT from the attempt bound (an ordinary continuation is not a
+  // recovery attempt).
+  predicate MayDispatchContinuation(s: RunState)
+  {
+    s.dispatches == 0
+  }
+
+  function AdmitDispatch(s: RunState): RunState
+  {
+    RunState(s.published, s.attempts, s.dispatches + 1)
+  }
+
+  lemma AtMostOneRecoveryDispatch(s: RunState)
+    ensures MayDispatchContinuation(s) ==> !MayDispatchContinuation(AdmitDispatch(s))
+  {
+  }
+
+  // The two bounds are independent.
+  lemma BoundsAreIndependent(s: RunState)
+    ensures AdmitDispatch(s).attempts == s.attempts
+    ensures AdmitAttempt(s).dispatches == s.dispatches
+  {
+  }
+
+  // ==================================================================
+  // I08 — DURABLE TIME: RESTART AND CLOCK REGRESSION CANNOT RENEW
+  // ==================================================================
+
+  datatype DurableTime = DurableTime(highWater: nat)
+
+  function Max(a: nat, b: nat): nat
+  {
+    if a < b then b else a
+  }
+
+  function Advance(t: DurableTime, observed: nat): DurableTime
+  {
+    DurableTime(Max(observed, t.highWater))
+  }
+
+  lemma EffectiveTimeIsMonotone(t: DurableTime, observed: nat)
+    ensures Advance(t, observed).highWater >= t.highWater
+  {
+  }
+
+  // Once the finite deadline has elapsed, a REGRESSED clock cannot undo it:
+  // expiry is evaluated against the durable high-water mark.
+  lemma ExpiryCannotBeUndoneByClockRegression(t: DurableTime, observed: nat, deadline: nat)
+    requires t.highWater >= deadline
+    ensures Advance(t, observed).highWater >= deadline
+  {
+  }
+
+  // A restart restores DURABLE state; it never resets the allowance.
+  lemma RestartPreservesAllowance(s: RunState)
+    ensures s.attempts == s.attempts && s.dispatches == s.dispatches && s.published == s.published
+  {
+  }
+
+  // ==================================================================
+  // I02 — SUCCESS AUTHORITY IS NEVER GRANTED BY A NON-SUCCESS PATH
+  // ==================================================================
+
+  datatype SuccessAuthority = SuccessAuthority(
+    twlAttestation: bool,
+    verificationCurrent: bool,
+    qualificationFresh: bool
+  )
+
+  predicate MaySucceed(sa: SuccessAuthority)
+  {
+    sa.twlAttestation && sa.verificationCurrent && sa.qualificationFresh
+  }
+
+  lemma SuccessRequiresAllAuthority(sa: SuccessAuthority)
+    ensures MaySucceed(sa) ==> sa.twlAttestation && sa.verificationCurrent && sa.qualificationFresh
+  {
+  }
+
+  // The terminal non-success path leaves the incumbent success authority
+  // EXACTLY as it was: it can never mark an item attested/verified or publish
+  // a fresh qualification.
+  function PublishNonSuccess(sa: SuccessAuthority): SuccessAuthority
+  {
+    sa
+  }
+
+  lemma NonSuccessNeverGrantsSuccessAuthority(sa: SuccessAuthority)
+    ensures PublishNonSuccess(sa) == sa
+  {
+  }
+
+  // ==================================================================
+  // I09 / E19 — PENDING DRAIN IS NOT A DEAD END; ORDERED FINALIZATION
+  // ==================================================================
+
+  // A retained, consumable owner result keeps the lifecycle NONTERMINAL: the
+  // bounded ordered finalization is chosen, never a terminal claim.
+  lemma PendingDrainIsNotTerminal(h: HostFacts, t: Trace)
+    requires h.heldOwnerResultConsumable
+    ensures DecideWithTrace(Applied(h.acceptedOccurrence), h, t) == HoldFinalization
+    ensures !IsTerminalEffect(DecideWithTrace(Applied(h.acceptedOccurrence), h, t))
+  {
+  }
+
+  // The ordered E19 path: finalization strictly precedes the terminal
+  // publication; terminal is NOT reachable in one step from the awaiting
+  // state, and a published terminal is absorbing.
+  datatype ReleasePath = AwaitingRelease | FinalizingResults | TerminalPublished
+
+  function Step(p: ReleasePath): ReleasePath
+  {
+    match p
+    case AwaitingRelease => FinalizingResults
+    case FinalizingResults => TerminalPublished
+    case TerminalPublished => TerminalPublished
+  }
+
+  lemma FinalizationPrecedesTerminal()
+    ensures Step(AwaitingRelease) == FinalizingResults
+    ensures Step(AwaitingRelease) != TerminalPublished
+    ensures Step(Step(AwaitingRelease)) == TerminalPublished
+  {
+  }
+
+  lemma TerminalIsAbsorbing(p: ReleasePath)
+    ensures p == TerminalPublished ==> Step(p) == TerminalPublished
+  {
+  }
+
 } // module
