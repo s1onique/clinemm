@@ -1,0 +1,10 @@
+{
+  "ctx02oracle": {
+    "path": "ctx02oracle.js",
+    "sha256": "4e540196dc47c994b91e872b29c18e64d9b9bfa602e41b0b95f37949cde588f7"
+  },
+  "ctx01oracle": {
+    "path": "ctx01oracle.js",
+    "sha256": "d71c8120e5bfe227526b474015900a25682380e7e3397e882e5ea0a1108b5c72"
+  }
+}

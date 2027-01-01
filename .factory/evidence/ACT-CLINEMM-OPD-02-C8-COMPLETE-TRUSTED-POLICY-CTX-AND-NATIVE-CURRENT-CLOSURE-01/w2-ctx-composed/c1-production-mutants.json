@@ -1,0 +1,247 @@
+{
+  "baselineExit": {
+    "apps/vscode": 0,
+    "sdk/packages/core": 0,
+    "apps/vscode/webview-ui": 0
+  },
+  "postRestoreAccountingExit": 0,
+  "total": 18,
+  "detected": 18,
+  "rows": [
+    {
+      "id": "M01",
+      "file": "apps/vscode/src/sdk/context-accounting-report.ts",
+      "target": "admit: a repeat delivery is never recognised (charged as a NEW occurrence)",
+      "clause": "F02 / Q04 / Q13 / Q14",
+      "beforeSha256": "1b8ad2cb7406d8080e1b99c5f34257b8639ca014fa86e61675da5a097143ec02",
+      "mutatedSha256": "fc28a9ea67ea0111d16718b2bfbc79d25953820f8afdcce7286260be12fb5c37",
+      "restoredSha256": "1b8ad2cb7406d8080e1b99c5f34257b8639ca014fa86e61675da5a097143ec02",
+      "outcome": "DETECTED",
+      "details": [
+        "apps/vscode: exit 1"
+      ]
+    },
+    {
+      "id": "M02",
+      "file": "apps/vscode/src/sdk/context-accounting-report.ts",
+      "target": "scope key: incarnation dropped, subjects of one session JOIN",
+      "clause": "F01 / Q16",
+      "beforeSha256": "1b8ad2cb7406d8080e1b99c5f34257b8639ca014fa86e61675da5a097143ec02",
+      "mutatedSha256": "318b1ddfdc5e0a9a71c524506257af1f7dd98bb30cb52c1cd8eda065f3aa9a96",
+      "restoredSha256": "1b8ad2cb7406d8080e1b99c5f34257b8639ca014fa86e61675da5a097143ec02",
+      "outcome": "DETECTED",
+      "details": [
+        "apps/vscode: exit 1"
+      ]
+    },
+    {
+      "id": "M03",
+      "file": "apps/vscode/src/sdk/context-accounting-report.ts",
+      "target": "admit: distinct occurrences collapse onto ONE identity (payload dedupe)",
+      "clause": "F02 / Q13",
+      "beforeSha256": "1b8ad2cb7406d8080e1b99c5f34257b8639ca014fa86e61675da5a097143ec02",
+      "mutatedSha256": "98bef0b702e402b681e30d0ef0a2386b9a13600830acdd617bbe58b4a6cef7c8",
+      "restoredSha256": "1b8ad2cb7406d8080e1b99c5f34257b8639ca014fa86e61675da5a097143ec02",
+      "outcome": "DETECTED",
+      "details": [
+        "apps/vscode: exit 1"
+      ]
+    },
+    {
+      "id": "M04",
+      "file": "apps/vscode/src/sdk/context-accounting-report.ts",
+      "target": "merge: a DENIAL falls back to the aggregate expenditure as occupancy",
+      "clause": "F03 / Q12 / Q17",
+      "beforeSha256": "1b8ad2cb7406d8080e1b99c5f34257b8639ca014fa86e61675da5a097143ec02",
+      "mutatedSha256": "3a6ebb728cf4459cfe1004e8ac28eab161d3a8bc090b27acafd141b43a0f0d3d",
+      "restoredSha256": "1b8ad2cb7406d8080e1b99c5f34257b8639ca014fa86e61675da5a097143ec02",
+      "outcome": "DETECTED",
+      "details": [
+        "apps/vscode: exit 1"
+      ]
+    },
+    {
+      "id": "M05",
+      "file": "apps/vscode/src/sdk/context-accounting-report.ts",
+      "target": "project: an UNAVAILABLE compaction metric is published as a measured zero",
+      "clause": "F03 / F08 / Q05 / Q20",
+      "beforeSha256": "1b8ad2cb7406d8080e1b99c5f34257b8639ca014fa86e61675da5a097143ec02",
+      "mutatedSha256": "4424754ad5d5ee7703d6dce966d6c0bf0fe9da008c3a3aee3557705ad4b3a6ce",
+      "restoredSha256": "1b8ad2cb7406d8080e1b99c5f34257b8639ca014fa86e61675da5a097143ec02",
+      "outcome": "DETECTED",
+      "details": [
+        "apps/vscode: exit 1"
+      ]
+    },
+    {
+      "id": "M06",
+      "file": "apps/vscode/src/sdk/context-accounting-report.ts",
+      "target": "project: lost evidence (overflow/eviction/contested) no longer invalidates exactness",
+      "clause": "F04 / Q06 / Q15",
+      "beforeSha256": "1b8ad2cb7406d8080e1b99c5f34257b8639ca014fa86e61675da5a097143ec02",
+      "mutatedSha256": "9abf07fb8392b061e3e725de097520a25045d35e128fb312c951394aa16e67f9",
+      "restoredSha256": "1b8ad2cb7406d8080e1b99c5f34257b8639ca014fa86e61675da5a097143ec02",
+      "outcome": "DETECTED",
+      "details": [
+        "apps/vscode: exit 1"
+      ]
+    },
+    {
+      "id": "M07",
+      "file": "apps/vscode/src/sdk/context-accounting-report.ts",
+      "target": "project: the FINAL capacity is taken from the final OCCUPANCY (wrong association)",
+      "clause": "F05 / Q01 / Q18",
+      "beforeSha256": "1b8ad2cb7406d8080e1b99c5f34257b8639ca014fa86e61675da5a097143ec02",
+      "mutatedSha256": "aff09a2900f42b42cfc6760558c5d4a75c533d542b02950a4da53a22835c7dc5",
+      "restoredSha256": "1b8ad2cb7406d8080e1b99c5f34257b8639ca014fa86e61675da5a097143ec02",
+      "outcome": "DETECTED",
+      "details": [
+        "apps/vscode: exit 1"
+      ]
+    },
+    {
+      "id": "M08",
+      "file": "apps/vscode/src/sdk/context-accounting-report.ts",
+      "target": "cut: the terminal gate does not freeze/retire — a re-cut recomputes over late intake",
+      "clause": "F06 / Q02 / Q21",
+      "beforeSha256": "1b8ad2cb7406d8080e1b99c5f34257b8639ca014fa86e61675da5a097143ec02",
+      "mutatedSha256": "4d200d00b068655a4fe9d6940a5039513531b5b13a9d182381e757e99cc74628",
+      "restoredSha256": "1b8ad2cb7406d8080e1b99c5f34257b8639ca014fa86e61675da5a097143ec02",
+      "outcome": "DETECTED",
+      "details": [
+        "apps/vscode: exit 1"
+      ]
+    },
+    {
+      "id": "M09",
+      "file": "apps/vscode/src/sdk/context-accounting-report.ts",
+      "target": "occupancyPercentage: wrong rounding (CEILED instead of FLOORED)",
+      "clause": "F08 / Q19",
+      "beforeSha256": "1b8ad2cb7406d8080e1b99c5f34257b8639ca014fa86e61675da5a097143ec02",
+      "mutatedSha256": "69805a64549c214eafabcbbfee3e60926345ddb08a6aba39f48ee8d14771bb39",
+      "restoredSha256": "1b8ad2cb7406d8080e1b99c5f34257b8639ca014fa86e61675da5a097143ec02",
+      "outcome": "DETECTED",
+      "details": [
+        "apps/vscode: exit 1"
+      ]
+    },
+    {
+      "id": "M10",
+      "file": "apps/vscode/src/sdk/sdk-session-event-coordinator.ts",
+      "target": "publication: the host report is MERGED INTO the model-authored completion text",
+      "clause": "F06 / Q21 / Q22 (production byte-conservation twin)",
+      "beforeSha256": "0d88673eac0c7521125b1a0647c0c92bc4ac4bad00a9f0abe6b60e3e26b67502",
+      "mutatedSha256": "5acec15d6c4a7b8deef5ac4f03d81301f26212e4be5c40dce5e86cad65865152",
+      "restoredSha256": "0d88673eac0c7521125b1a0647c0c92bc4ac4bad00a9f0abe6b60e3e26b67502",
+      "outcome": "DETECTED",
+      "details": [
+        "apps/vscode: exit 1"
+      ]
+    },
+    {
+      "id": "M11",
+      "file": "apps/vscode/src/sdk/context-accounting-report.ts",
+      "target": "compaction: coverage claimed with no committed identity, and a notice counted as a commit",
+      "clause": "F07 / Q11 / Q20",
+      "beforeSha256": "1b8ad2cb7406d8080e1b99c5f34257b8639ca014fa86e61675da5a097143ec02",
+      "mutatedSha256": "0dc6e39f568179845924db5ace241a55f797582c9a1ea827ecd70e3122b26d5d",
+      "restoredSha256": "1b8ad2cb7406d8080e1b99c5f34257b8639ca014fa86e61675da5a097143ec02",
+      "outcome": "DETECTED",
+      "details": [
+        "apps/vscode: exit 1"
+      ]
+    },
+    {
+      "id": "M12",
+      "file": "apps/vscode/src/sdk/context-accounting-report.ts",
+      "target": "projectNow: the preterminal resolver FREEZES the accumulator",
+      "clause": "F06 / Q03",
+      "beforeSha256": "1b8ad2cb7406d8080e1b99c5f34257b8639ca014fa86e61675da5a097143ec02",
+      "mutatedSha256": "44fb7b863d206d4e75e2abee299a00a0399332a67df94354d8187d0cac4a82b3",
+      "restoredSha256": "1b8ad2cb7406d8080e1b99c5f34257b8639ca014fa86e61675da5a097143ec02",
+      "outcome": "DETECTED",
+      "details": [
+        "apps/vscode: exit 1"
+      ]
+    },
+    {
+      "id": "M13",
+      "file": "apps/vscode/src/sdk/context-accounting-report.ts",
+      "target": "admit: LAWFUL same-occurrence stage enrichment is DROPPED",
+      "clause": "F02 / F04 / Q04 / Q14",
+      "beforeSha256": "1b8ad2cb7406d8080e1b99c5f34257b8639ca014fa86e61675da5a097143ec02",
+      "mutatedSha256": "be3cbd190a151bf4377e373871222c88ca7de45ee1a83fcc77f35d47c6f7b493",
+      "restoredSha256": "1b8ad2cb7406d8080e1b99c5f34257b8639ca014fa86e61675da5a097143ec02",
+      "outcome": "DETECTED",
+      "details": [
+        "apps/vscode: exit 1"
+      ]
+    },
+    {
+      "id": "M14",
+      "file": "apps/vscode/src/sdk/context-accounting-report.ts",
+      "target": "admission: an EVICTED/RELEASED subject is not remembered, so it re-admits as a fresh complete subject",
+      "clause": "F01 / F04 / F06 / Q02 / Q06 / Q15 / Q16",
+      "beforeSha256": "1b8ad2cb7406d8080e1b99c5f34257b8639ca014fa86e61675da5a097143ec02",
+      "mutatedSha256": "a9ead58075e68929c144a7486f616e62cec33e523fa1b4d64919cb98e9414eca",
+      "restoredSha256": "1b8ad2cb7406d8080e1b99c5f34257b8639ca014fa86e61675da5a097143ec02",
+      "outcome": "DETECTED",
+      "details": [
+        "apps/vscode: exit 1"
+      ]
+    },
+    {
+      "id": "P-M01",
+      "file": "sdk/packages/core/src/runtime/orchestration/runtime-event-adapter.ts",
+      "target": "integration control: the request-bound occupancy is NOT transported at the real SDK bridge",
+      "clause": "R08 / Q08",
+      "beforeSha256": "ad527b55ea648ab79a8afba8893913c67258a822e6553e93fb440d0b6fdddaa4",
+      "mutatedSha256": "dae12ba257ac8afb389a5f70ddd0ffad7cd9f60c92e85df1addd48f15859b1b4",
+      "restoredSha256": "ad527b55ea648ab79a8afba8893913c67258a822e6553e93fb440d0b6fdddaa4",
+      "outcome": "DETECTED",
+      "details": [
+        "sdk/packages/core: exit 1",
+        "apps/vscode: exit 1"
+      ]
+    },
+    {
+      "id": "P-M02",
+      "file": "apps/vscode/src/sdk/sdk-session-event-coordinator.ts",
+      "target": "integration control: the occurrence key is RE-MINTED per delivery (delivery ordinal, not request identity)",
+      "clause": "R09 / Q13",
+      "beforeSha256": "0d88673eac0c7521125b1a0647c0c92bc4ac4bad00a9f0abe6b60e3e26b67502",
+      "mutatedSha256": "a8898a3932a79b71a53ba140bb636087141389881519649a7774da2872e16775",
+      "restoredSha256": "0d88673eac0c7521125b1a0647c0c92bc4ac4bad00a9f0abe6b60e3e26b67502",
+      "outcome": "DETECTED",
+      "details": [
+        "apps/vscode: exit 1"
+      ]
+    },
+    {
+      "id": "P-M03",
+      "file": "apps/vscode/webview-ui/src/components/chat/CompletionOutputRow.tsx",
+      "target": "integration control: the actual CTX renderer is REMOVED from the completion row",
+      "clause": "R07 / Q21",
+      "beforeSha256": "8423534bca0798b2a1e6d2e5cff61a97ab1f912358101ba4b5019ff83a4dc92e",
+      "mutatedSha256": "ad6c4c8c8a677d8cfe643c2e44b69614b1768b8413c898b33eac960de7e6f510",
+      "restoredSha256": "8423534bca0798b2a1e6d2e5cff61a97ab1f912358101ba4b5019ff83a4dc92e",
+      "outcome": "DETECTED",
+      "details": [
+        "apps/vscode/webview-ui: exit 1"
+      ]
+    },
+    {
+      "id": "P-M04",
+      "file": "apps/vscode/src/sdk/sdk-session-event-coordinator.ts",
+      "target": "integration control: the report is published for the WRONG subject/owner (not the published row's own subject)",
+      "clause": "R10 / Q21",
+      "beforeSha256": "0d88673eac0c7521125b1a0647c0c92bc4ac4bad00a9f0abe6b60e3e26b67502",
+      "mutatedSha256": "15ffb458f37da7ac4154c3c72391ff352ccc0457cf2fa887a432747ce4babb69",
+      "restoredSha256": "0d88673eac0c7521125b1a0647c0c92bc4ac4bad00a9f0abe6b60e3e26b67502",
+      "outcome": "DETECTED",
+      "details": [
+        "apps/vscode: exit 1"
+      ]
+    }
+  ]
+}

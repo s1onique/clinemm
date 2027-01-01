@@ -1,0 +1,19 @@
+ACT-CLINEMM-OPD-02-C8-COMPLETE-TRUSTED-POLICY-CTX-AND-NATIVE-CURRENT-CLOSURE-01
+Host gate: repository-hygiene
+Subject: working copy at HEAD df5c2501b435a5defcb01db38a6cba1adc2ab47f / tree 820c7f26f7cbe4be10c0b263884e2b1274decd54
+Cwd: /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth
+Executable: ~/.bun/bin/bun
+Command: bun factory/scripts/check-repository-hygiene.ts
+Script: factory/scripts/check-repository-hygiene.ts (package.json script verify:repository-hygiene)
+
+Output:
+repository-root hygiene gate PASS: 33059 tracked paths, 0 ephemeral root fixtures, 0 non-portable tracked paths (committed tree blobs=33058, tree entries=38106)
+HYGIENE_EXIT=0
+
+command-job-id: cmd_myd993pcxw2o6kd9
+
+CLASSIFICATION: preliminary host gate observation on the entry committed subject,
+not the final C8 subject. This is NOT a final W6 gate receipt: the C8 qualification
+work (W1..W5) has not been executed, so the committed subject is not the qualified
+C8 source subject. Recorded as the actual observed terminal result for the
+repository-hygiene obligation bound to the CURRENT committed working copy.
