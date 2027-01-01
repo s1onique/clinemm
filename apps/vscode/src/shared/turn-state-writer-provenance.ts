@@ -95,6 +95,15 @@ export type TurnStateWriterId =
 	 * terminal non-success) for the accepted occurrence.
 	 */
 	| "session-event-turn-complete-terminal-non-success"
+	/**
+	 * ACT-CLINEMM-OPD-03-C3 — W2b: the ONE writer of the NONTERMINAL
+	 * finalization phase. Taken ONLY when an independently authorized
+	 * host-owned obligation (a REALLY RETAINED owner result) is still
+	 * outstanding and the incumbent authorized continuation can really
+	 * consume it (I12). The lawful terminal commit happens only AFTER the
+	 * actual bound consumption.
+	 */
+	| "session-event-turn-complete-finalizing"
 	// ACT-CLINEMM-P0-PREMATURE-HANDOFF-CONTAINMENT-FAILURE01
 	// (PHCF01): host authority for the RECOVERY phase published when
 	// an owned background command's process-group containment FAILED

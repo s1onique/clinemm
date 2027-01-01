@@ -1576,6 +1576,59 @@ export class SdkSessionEventCoordinator {
 						? "[SdkController] bounded owner-bound reconciliation exhausted without an established applied-stop cause; publishing terminal non-success internal execution error (not the actionable pause)"
 						: "[SdkController] applied completion dead end with no eligible continuation; publishing terminal non-success (not the actionable pause)",
 				)
+				// ACT-CLINEMM-OPD-03-C3 — W2b: ORDERED FINALIZATION.
+				//
+				// Before the lifecycle declares itself OVER, check whether an
+				// INDEPENDENTLY AUTHORIZED host-owned obligation is still
+				// outstanding: a REALLY RETAINED owner result that the model has
+				// NOT yet observed, and an incumbent authorized continuation that
+				// can really consume it (I12).
+				//
+				// Declaring terminal here would ABANDON that retained result —
+				// the C1 order committed the terminal phase and only enqueued
+				// the continuation afterwards. The lifecycle must instead be
+				// NONTERMINAL while the admitted continuation does its work, and
+				// reach the lawful terminal only AFTER the actual bound
+				// consumption.
+				const finalizationSessionId = this.options.sessions.getActiveSession()?.sessionId
+				const finalizationTaskId = this.options.getTask?.()?.taskId
+				const heldOwnerResultCount =
+					finalizationSessionId !== undefined
+						? (this.options.getUnconsumedOwnedTerminalResultCount?.(finalizationSessionId) ?? 0)
+						: 0
+				const heldOwnerJobIds =
+					finalizationSessionId !== undefined
+						? (this.options.getUnconsumedOwnedTerminalJobIds?.(finalizationSessionId, finalizationTaskId) ?? [])
+						: []
+				// The incumbent continuation must REALLY exist for the retained
+				// result to be consumable at all: without it there is no eligible
+				// continuation and the terminal is the honest outcome.
+				const holderCanBeConsumed =
+					finalizationSessionId !== undefined &&
+					this.options.enqueueCompletionContinuation !== undefined &&
+					(heldOwnerResultCount > 0 || heldOwnerJobIds.length > 0)
+				if (holderCanBeConsumed) {
+					Logger.warn(
+						`[SdkController] applied completion dead end with a RETAINED owner result (held=${heldOwnerResultCount} ids=${heldOwnerJobIds.length}); publishing NONTERMINAL finalization and dispatching the incumbent authorized continuation (the lawful terminal waits for the actual bound consumption)`,
+					)
+					this.options.setTurnPhase?.(
+						"finalizing",
+						undefined,
+						"session-event-turn-complete-finalizing",
+						interruptedOccurrence,
+					)
+					this.bcbHoldResumablePublished = false
+					// The ALREADY-AUTHORIZED incumbent continuation consumes the
+					// retained result. This is NOT a new continuation authority and
+					// NOT a recovery-triggered dispatch: it is the same bounded
+					// coalesced continuation the settlement path already uses.
+					void this.enqueueCompletionContinuationIfHeld(
+						finalizationSessionId,
+						heldOwnerResultCount > 0 ? heldOwnerResultCount : heldOwnerJobIds.length,
+						finalizationTaskId,
+					)
+					return
+				}
 				// The typed terminal outcome travels WITH the committed phase in
 				// ONE mutation. `setTurnPhase` accepts the optional typed outcome
 				// so the phase and its disposition can never be observed apart.
@@ -8918,22 +8971,66 @@ export class SdkSessionEventCoordinator {
 												? "[SdkController] bounded owner-bound reconciliation exhausted without an established applied-stop cause; publishing terminal non-success internal execution error (not the actionable pause)"
 												: "[SdkController] applied completion dead end with no eligible continuation; publishing terminal non-success (not the actionable pause)",
 										)
-										this.options.setTurnPhase?.(
-											"terminal_non_success",
-											undefined,
-											"session-event-turn-complete-terminal-non-success",
-											interruptedOccurrence,
-											undefined,
-											{
-												kind: "terminal_non_success",
-												disposition: isExhaustedFault ? "internal_execution_error" : "blocked",
-												cause,
-												...(interruptedOccurrence !== undefined
-													? { occurrence: interruptedOccurrence }
-													: {}),
-											},
-										)
-										this.bcbHoldResumablePublished = false
+										// ACT-CLINEMM-OPD-03-C3 — W2b: ORDERED FINALIZATION.
+										//
+										// The SAME divert as the
+										// accepted-controlled-non-success fence: an
+										// INDEPENDENTLY AUTHORIZED host-owned obligation
+										// (a REALLY RETAINED owner result the model has
+										// not observed, with an incumbent authorized
+										// continuation that can really consume it) means
+										// the lifecycle is NOT over yet (I12).
+										const stragglerSessionId = this.options.sessions.getActiveSession()?.sessionId
+										const stragglerTaskId = this.options.getTask?.()?.taskId
+										const stragglerHeldCount =
+											stragglerSessionId !== undefined
+												? (this.options.getUnconsumedOwnedTerminalResultCount?.(stragglerSessionId) ?? 0)
+												: 0
+										const stragglerHeldIds =
+											stragglerSessionId !== undefined
+												? (this.options.getUnconsumedOwnedTerminalJobIds?.(
+														stragglerSessionId,
+														stragglerTaskId,
+													) ?? [])
+												: []
+										const stragglerHeldConsumable =
+											stragglerSessionId !== undefined &&
+											this.options.enqueueCompletionContinuation !== undefined &&
+											(stragglerHeldCount > 0 || stragglerHeldIds.length > 0)
+										if (stragglerHeldConsumable) {
+											Logger.warn(
+												`[SdkController] applied completion dead end with a RETAINED owner result (held=${stragglerHeldCount} ids=${stragglerHeldIds.length}); publishing NONTERMINAL finalization (the lawful terminal waits for the actual bound consumption)`,
+											)
+											this.options.setTurnPhase?.(
+												"finalizing",
+												undefined,
+												"session-event-turn-complete-finalizing",
+												interruptedOccurrence,
+											)
+											this.bcbHoldResumablePublished = false
+											void this.enqueueCompletionContinuationIfHeld(
+												stragglerSessionId,
+												stragglerHeldCount > 0 ? stragglerHeldCount : stragglerHeldIds.length,
+												stragglerTaskId,
+											)
+										} else {
+											this.options.setTurnPhase?.(
+												"terminal_non_success",
+												undefined,
+												"session-event-turn-complete-terminal-non-success",
+												interruptedOccurrence,
+												undefined,
+												{
+													kind: "terminal_non_success",
+													disposition: isExhaustedFault ? "internal_execution_error" : "blocked",
+													cause,
+													...(interruptedOccurrence !== undefined
+														? { occurrence: interruptedOccurrence }
+														: {}),
+												},
+											)
+											this.bcbHoldResumablePublished = false
+										}
 									} else {
 										Logger.warn(
 											"[SdkController] done with no committed terminal response after an INTERRUPTED run; publishing resumable (not awaiting_followup)",

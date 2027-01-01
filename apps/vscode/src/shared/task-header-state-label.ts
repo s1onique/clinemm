@@ -53,6 +53,10 @@ const TASK_HEADER_STATE_LABELS: ReadonlyMap<TurnPhase, string> = new Map<TurnPha
 	// actionable Resume the operator cannot truthfully take) and never
 	// "Complete" (which asserts success).
 	["terminal_non_success", "Stopped"],
+	// ACT-CLINEMM-OPD-03-C3 — W2b: the occurrence is ENDING while a really
+	// retained, independently authorized owner result is still being consumed.
+	// Plain language, never "Working" (the run is over) and never "Paused".
+	["finalizing", "Finalizing results…"],
 ])
 
 /**

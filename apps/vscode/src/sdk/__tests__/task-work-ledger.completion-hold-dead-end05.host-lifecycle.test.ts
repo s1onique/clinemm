@@ -975,7 +975,25 @@ describe("ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host
 		// an APPLIED completion dead end is the terminal non-success, not the
 		// actionable `resumable` pause (the operator cannot truthfully resume a
 		// dead end). The no-false-success and identity assertions are KEPT.
-		expect(h.tracker.currentPhase).toBe("terminal_non_success")
+		//
+		// ACT-CLINEMM-OPD-03-C3 — W2b SUPERSEDES THE C1 ORDER.
+		//
+		// The C1 witness pinned the ENQUEUE-ONLY order: the TERMINAL phase was
+		// committed BEFORE the retained result was ever observed, and only
+		// afterwards (on `notifyAgentTurnDone`) was the continuation enqueued.
+		// That order declares the lifecycle OVER while an independently
+		// authorized host-owned obligation (a REALLY RETAINED owner result the
+		// model has not observed) is still outstanding (I12).
+		//
+		// The corrected order is: eligible current-owner observation =>
+		// NONTERMINAL `finalizing` => actual admitted dispatch => actual bound
+		// consumption => lawful terminal. The no-false-success, no-actionable-
+		// pause and exact-held-identity assertions are KEPT.
+		expect(
+			h.tracker.currentPhase,
+			`the retained owner result job-terminal-1 has NOT been observed yet, so the lifecycle must NOT be terminal; writes: ${JSON.stringify(h.phaseWrites())}`,
+		).toBe("finalizing")
+		expect(h.phaseWrites().filter((w) => w.phase === "terminal_non_success")).toHaveLength(0)
 		expect(h.phaseWrites().filter((w) => w.phase === "resumable")).toHaveLength(0)
 		expect(h.phaseWrites().filter((w) => w.phase === "completed")).toHaveLength(0)
 
@@ -1156,5 +1174,63 @@ describe("ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host
 		expect(outcome.ledgerState).not.toContain("root=attested")
 		expect(outcome.ledgerState).not.toContain("verified")
 		expect(outcome.attestOutcomes).not.toContain("committed")
+	})
+
+	/**
+	 * ACT-CLINEMM-OPD-03-C3 — W2b, E19 (second incident analogue).
+	 *
+	 * A GENUINE retained owner result that the model has NOT yet observed,
+	 * together with an applied completion dead end.
+	 *
+	 * The C1 order commits the TERMINAL phase at the receiving route and only
+	 * afterwards (on `notifyAgentTurnDone`) enqueues the coalesced
+	 * continuation that would hand the held `jobId`s to the model. That order
+	 * is what this witness questions: an independently authorized, REALLY
+	 * RETAINED result has not yet been consumed when the lifecycle declares
+	 * itself over (I12 — "if an owned result is positively established as
+	 * pending and an incumbent authorized continuation can really consume it,
+	 * ... Present 'Finalizing results…' ... A genuine retained terminal result
+	 * must actually be observed through the production receipt/command_status
+	 * path").
+	 *
+	 * RED (current behaviour): `terminal_non_success` is already committed
+	 * before ANY observation of the retained result.
+	 *
+	 * GREEN (required): the lifecycle must first be NONTERMINAL (finalizing
+	 * the results), dispatch the already-authorized continuation, and reach
+	 * the lawful terminal only AFTER the actual bound consumption.
+	 */
+	it("OPD-03 C3 W2b RED — a RETAINED owner result must reach nonterminal finalization before the terminal commit", async () => {
+		process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "1"
+
+		// THE REAL RUNTIME reaches the completion-hold dead end.
+		const outcome = await driveRealRuntime("SESSION-C3-W2B-FINALIZE", true)
+		expect(outcome.status).toBe("aborted")
+		expect(outcome.reason ?? "").toContain("twl_completion_hold_dead_end")
+
+		const h = makeHarness("SESSION-C3-W2B-FINALIZE")
+		// A GENUINE retained owner result — the model has NOT observed it.
+		h.setHeldTerminalFacts(["job-terminal-1"])
+
+		const delivered = await deliverRuntimeEvents(h, outcome.runtimeEvents, h.activeSessionId)
+		expect(delivered.delivered).toBeGreaterThan(0)
+		expect(delivered.terminalReason).toBe("aborted")
+
+		const writes = h.phaseWrites()
+
+		// I12: the retained result is independently authorized and an
+		// incumbent continuation can really consume it. The lifecycle must
+		// therefore NOT be terminal yet — no terminal commit may precede the
+		// actual bound consumption of the retained receipt.
+		expect(
+			writes.filter((w) => w.phase === "terminal_non_success"),
+			`PREMATURE TERMINAL: the retained owner result job-terminal-1 was never observed, yet the lifecycle already declared itself over; writes: ${JSON.stringify(writes)}; currentPhase: ${h.tracker.currentPhase}`,
+		).toHaveLength(0)
+
+		// ...and it must NOT be the actionable pause either (I05/I11): the
+		// retained result is a host-owned obligation, not an operator action.
+		expect(writes.filter((w) => w.phase === "resumable")).toHaveLength(0)
+		// ...and never a false success.
+		expect(writes.filter((w) => w.phase === "completed")).toHaveLength(0)
 	})
 })

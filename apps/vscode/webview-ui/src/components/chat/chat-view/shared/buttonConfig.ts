@@ -200,6 +200,22 @@ export const BUTTON_CONFIGS: Record<string, ButtonConfig> = {
 		primaryAction: "new_task",
 		secondaryAction: undefined,
 	},
+	// ACT-CLINEMM-OPD-03-C3 — W2b: NONTERMINAL FINALIZATION.
+	//
+	// The accepted occurrence is ending while a really retained, independently
+	// authorized owner result is still being consumed by the incumbent
+	// authorized continuation. This is NOT the actionable pause (no Resume
+	// Task) and NOT success (no Complete). The host is doing its admitted work
+	// on the retained result, so no operator action is actionable for THIS
+	// occurrence while it runs.
+	finalizing: {
+		sendingDisabled: true,
+		enableButtons: false,
+		primaryText: undefined,
+		secondaryText: undefined,
+		primaryAction: undefined,
+		secondaryAction: undefined,
+	},
 	new_task: {
 		sendingDisabled: false,
 		enableButtons: true,
@@ -453,6 +469,12 @@ export function buttonsForPhase(
 			// NO Resume, NO Cancel and NO false "Your turn". Only a deliberate
 			// NEW task with fresh identity is offered.
 			return BUTTON_CONFIGS.terminal_non_success
+		case "finalizing":
+			// ACT-CLINEMM-OPD-03-C3 — W2b: NONTERMINAL FINALIZATION. The host is
+			// doing its admitted work on a really retained owner result. Neither
+			// the actionable Resume Task (I05/I07) nor a false success is
+			// offered while it runs.
+			return BUTTON_CONFIGS.finalizing
 		case "error":
 			// ACT-CLINEMM-P0-BLOCKED-RECOVERY-PUBLICATION-AND-UI-AUTHORITY01 — BRPU01
 			// The host's BCB barrier is the only authority for "this task is

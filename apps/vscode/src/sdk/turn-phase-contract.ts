@@ -128,6 +128,12 @@ export const TURN_PHASE_VOCABULARY = [
 	// admission is owned by the compiled Elm lifecycle authority and it can
 	// never be produced by a diagnosis alone.
 	"terminal_non_success",
+	// ACT-CLINEMM-OPD-03-C3 — W2b: NONTERMINAL FINALIZATION. The accepted
+	// occurrence is ending while an independently authorized host-owned
+	// obligation (a REALLY RETAINED owner result) is still being consumed by
+	// the incumbent authorized continuation. The lawful terminal commit
+	// happens only AFTER that actual bound consumption.
+	"finalizing",
 ] as const
 
 export type TurnPhaseValue = (typeof TURN_PHASE_VOCABULARY)[number]
@@ -467,6 +473,12 @@ export const TURN_PHASE_WRITER_MAP: Readonly<Record<TurnPhaseValue, readonly str
 	// positively established an APPLIED completion dead end (or an equivalent
 	// honest terminal non-success) for the accepted occurrence.
 	terminal_non_success: ["session-event-turn-complete-terminal-non-success"],
+	// ACT-CLINEMM-OPD-03-C3 — W2b: the NONTERMINAL finalization phase. Its ONE
+	// production writer is the accepted-controlled-non-success fence's
+	// FINALIZING branch, taken ONLY when an independently authorized host-owned
+	// obligation (a REALLY RETAINED owner result) is still outstanding and the
+	// incumbent authorized continuation can really consume it (I12).
+	finalizing: ["session-event-turn-complete-finalizing"],
 }
 
 /**
@@ -511,6 +523,10 @@ export const TURN_PHASE_PROJECTION_AUTHORITY: Readonly<Record<TurnPhaseValue, re
 	// committed by the host coordinator and carries its typed outcome on the
 	// host projection, so the canonical shadow cannot represent it.
 	terminal_non_success: ["host"],
+	// ACT-CLINEMM-OPD-03-C3 — W2b: the host-owned NONTERMINAL finalization
+	// phase. The canonical shadow cannot represent a host-owned retained-result
+	// obligation, so the host projection is the only authority.
+	finalizing: ["host"],
 }
 
 /** The claims that are eligible for executable conformance. */

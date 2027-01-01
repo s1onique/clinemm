@@ -914,6 +914,29 @@ export type TurnPhase =
 	// event can never change the committed outcome or resurrect the run.
 	// The typed terminal outcome travels with it on `TurnState`.
 	| "terminal_non_success"
+	// ACT-CLINEMM-OPD-03-C3 — W2b: NONTERMINAL FINALIZATION.
+	//
+	// The accepted occurrence is ENDING, but an INDEPENDENTLY AUTHORIZED
+	// host-owned obligation is still outstanding: a REALLY RETAINED owner
+	// result that the model has not yet observed, and an incumbent authorized
+	// continuation can really consume it (I12). Declaring the lifecycle over
+	// while such a result is still unobserved would abandon it — so the
+	// lifecycle publishes THIS nonterminal state instead: "Finalizing
+	// results…".
+	//
+	// WHY NOT `streaming` / `resumable` / `terminal_non_success`:
+	//   - `streaming` advertises model work and an actionable Cancel the
+	//     operator cannot meaningfully take here;
+	//   - `resumable` advertises the actionable Resume Task (I05/I07);
+	//   - `terminal_non_success` would assert the occurrence is OVER before
+	//     the retained result was actually consumed.
+	//
+	// The phase is NOT terminal: the lawful terminal commit happens only
+	// AFTER the actual bound consumption of the retained receipt (or after
+	// the lawful fence when consumption is impossible). No new continuation
+	// authority is granted by this phase — it only witnesses that the
+	// incumbent authorized continuation is doing its admitted work.
+	| "finalizing"
 
 /**
  * ACT-CLINEMM-OPD-03-C1 — the CLOSED typed terminal outcome.
