@@ -17,6 +17,13 @@
 import { execFileSync } from "node:child_process"
 import { createHash } from "node:crypto"
 import { writeFileSync } from "node:fs"
+import { join } from "node:path"
+import {
+	TEST_ONLY_CONTEXT,
+	admitC2,
+	invokeTrustedInvocation,
+} from "./opd02c2.compiled-correspondence.ts"
+import type { TrustedInvocationC2 } from "./opd02c2.compiled-correspondence.ts"
 
 const sha256Hex = (s: string): string => createHash("sha256").update(s).digest("hex")
 
@@ -380,9 +387,104 @@ let artifactArms = 0
 	)
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// ISOLATED NON-QUALIFYING ADMISSION-RECEIPT CONTROLS (successor receipt class).
+//
+// These drive the REAL admission primitive the dispatcher uses (`admitC2`) with
+// a CLONE of the live invocation, so the receipt-class refusals (archived
+// receipt with no live capability, coherent rehash, cross-invocation relabel,
+// loaded-module digest drift) are exercised on the SUCCESSOR's own admission
+// path. They are NON-QUALIFYING: a clone carries no live capability, and the
+// TEST_ONLY_CONTEXT only lets a control reach the structural checks.
+// ─────────────────────────────────────────────────────────────────────────────
+lines.push("# stage=C6-admission-receipt-controls")
+let receiptArms = 0
+{
+	const liveInv = invokeTrustedInvocation()
+	const cloneLive = (): TrustedInvocationC2 =>
+		({
+			receipt: JSON.parse(JSON.stringify(liveInv.receipt)),
+			rawStdout: liveInv.rawStdout,
+			rows: liveInv.rows,
+			live: true,
+		}) as TrustedInvocationC2
+
+	// C6-CTL-19 — an ARCHIVED receipt clone has NO live capability.
+	receiptArms += 1
+	const archivedFails = admitC2(cloneLive())
+	const archivedOk = archivedFails.includes("INVOCATION_CAPABILITY_ABSENT")
+	if (!archivedOk) failed += 1
+	lines.push(
+		`control=C6-CTL-19-archived-receipt-no-capability admission_failures=${archivedFails.length} expect_reason=INVOCATION_CAPABILITY_ABSENT matched=${archivedOk} verdict=${archivedOk ? "PASS" : "FAIL"}`,
+	)
+
+	// C6-CTL-20 — COHERENT REHASH: raw mutated, receipt digest + path rewritten
+	// coherently, but the supplied parsed view left stale → raw/parsed divergence.
+	receiptArms += 1
+	{
+		const mutatedRaw = liveInv.rawStdout.replace(
+			"ROW\tW4-16-rt-reconnaissance\tcaused:execution_stagnation_exhausted\t",
+			"ROW\tW4-16-rt-reconnaissance\tcaused:mode_switch\t",
+		)
+		const applied = mutatedRaw !== liveInv.rawStdout
+		const c = cloneLive() as unknown as {
+			receipt: Record<string, unknown>
+			rawStdout: string
+			rows: unknown
+		}
+		c.rawStdout = mutatedRaw
+		const rawPath = join(liveInv.receipt.scratchDir, "c6-control-raw-coherent-rehash.txt")
+		writeFileSync(rawPath, mutatedRaw, "utf8")
+		c.receipt.rawStdoutPath = rawPath
+		c.receipt.rawStdoutSha256 = sha256Hex(mutatedRaw)
+		const fails = admitC2(c as unknown as TrustedInvocationC2, {
+			testOnlyContext: TEST_ONLY_CONTEXT,
+		})
+		const matched = fails.some((f) => f.includes("RAW_PARSED_"))
+		const ok = applied && matched
+		if (!ok) failed += 1
+		lines.push(
+			`control=C6-CTL-20-coherent-rehash-raw-parsed-divergence transform="mutate raw + rewrite receipt raw digest/path coherently, leave the supplied parsed view stale" baseline_sha=${sha256Hex(liveInv.rawStdout)} transformed_sha=${sha256Hex(mutatedRaw)} changed=${applied} admission_failures=${fails.length} first_reason=${JSON.stringify((fails[0] ?? "").slice(0, 60))} expect_reason=RAW_PARSED_ matched=${matched} verdict=${ok ? "PASS" : "FAIL"}`,
+		)
+	}
+
+	// C6-CTL-21 — CROSS-INVOCATION RELABEL: the receipt is relabelled as belonging
+	// to a DIFFERENT invocation (foreign subject head).
+	receiptArms += 1
+	{
+		const c = cloneLive() as unknown as { receipt: Record<string, unknown> }
+		const foreignHead = "f".repeat(40)
+		c.receipt.subjectHead = foreignHead
+		const fails = admitC2(c as unknown as TrustedInvocationC2, {
+			testOnlyContext: TEST_ONLY_CONTEXT,
+		})
+		const matched = fails.some((f) => f.includes("SUBJECT_HEAD_DRIFT"))
+		if (!matched) failed += 1
+		lines.push(
+			`control=C6-CTL-21-cross-invocation-relabel transform="relabel the receipt subject head to a FOREIGN invocation identity" admission_failures=${fails.length} expect_reason=SUBJECT_HEAD_DRIFT matched=${matched} verdict=${matched ? "PASS" : "FAIL"}`,
+		)
+	}
+
+	// C6-CTL-22 — LOADED-MODULE / HASH DRIFT: the recorded model digest no longer
+	// matches the module actually on disk.
+	receiptArms += 1
+	{
+		const c = cloneLive() as unknown as { receipt: Record<string, unknown> }
+		c.receipt.modelSha256 = "0".repeat(64)
+		const fails = admitC2(c as unknown as TrustedInvocationC2, {
+			testOnlyContext: TEST_ONLY_CONTEXT,
+		})
+		const matched = fails.some((f) => f.includes("MODEL_DIGEST_DRIFT"))
+		if (!matched) failed += 1
+		lines.push(
+			`control=C6-CTL-22-loaded-module-hash-drift transform="replace the receipt's recorded model digest with a foreign digest" admission_failures=${fails.length} expect_reason=MODEL_DIGEST_DRIFT matched=${matched} verdict=${matched ? "PASS" : "FAIL"}`,
+		)
+	}
+}
+
 for (const l of lines) console.log(l)
 console.log(
-	`CONTROLS executed=${ARMS.length + PARSER_ARMS.length + SEMANTIC_ARMS.length + artifactArms} dispatcher_arms=${ARMS.length} parser_arms=${PARSER_ARMS.length} semantic_arms=${SEMANTIC_ARMS.length} artifact_arms=${artifactArms} failed=${failed}`,
+	`CONTROLS executed=${ARMS.length + PARSER_ARMS.length + SEMANTIC_ARMS.length + artifactArms + receiptArms} dispatcher_arms=${ARMS.length} parser_arms=${PARSER_ARMS.length} semantic_arms=${SEMANTIC_ARMS.length} artifact_arms=${artifactArms} receipt_arms=${receiptArms} failed=${failed}`,
 )
 console.log(`ALL_PASS=${failed === 0}`)
 if (failed !== 0) process.exit(1)
