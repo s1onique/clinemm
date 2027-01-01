@@ -50,7 +50,14 @@ c7 q07-q11 4, c7 q08 5).
 ## Owned elsewhere (unchanged)
 
 - Q08 replay idempotence / repeated delivery is owned by `c8-replay` (R1) — `alm05c8.q08-replay-idempotence.test.ts`, 4/4.
-- Q17 ALM-03 (11 files / 83 tests) and ALM-04 (4 files / 30 tests) conservation — unchanged; corpus
-  bytes/roster/hash untouched.
+- Q17 conservation RE-EXECUTED on committed subject 98c99b72d:
+  - ALM-03 (11 files) → **11 files / 83 tests GREEN** (exactly the historical count);
+    files: alm03.w2.learn-decision-kernel, alm03c1.w2.discriminators,
+    alm03c3.w2b.{fact-projection,receiving-gate}, alm03c3.w3.{publication-fence,receiver-controls,
+    telemetry-and-scope,telemetry-dump,telemetry-footer,transitions}, alm03c4.w1.transitions.
+  - ALM-04 (4 files) → **4 files / 30 tests GREEN** (exactly the historical count);
+    files: alm04.c1.p0-repair, alm04.c2.residual-repair, alm04.w0.host-learn-section.red,
+    alm04.w1.learn-corpus-telemetry.
+  - corpus bytes/roster/hash untouched; no source/model/asset edit by this item.
 - The independent D/E/R/V/T joined correspondence and adverse-control comparator is `c8-correspondence-implementation`
   / `c8-correspondence-run` — not claimed here.
