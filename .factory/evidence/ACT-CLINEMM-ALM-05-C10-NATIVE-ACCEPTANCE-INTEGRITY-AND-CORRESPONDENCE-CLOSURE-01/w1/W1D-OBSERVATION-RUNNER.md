@@ -99,16 +99,29 @@ now executed directly (`bun <file>`), and the producer's `observationRowCount`
 plus the per-row `arm:key` inspection are what exposed the missing row — an exit
 0 alone was NOT accepted as production.
 
-## 7. Honest gap (why this item is not attested)
+## 7. E arm — no child command by design (inspected, not assumed)
 
-- The producer roster now covers the **R** arm (7 real witnesses, 17 rows) and
-  the **T** arm (1 conservation row) = 18 of 36 cells observed. The **E** arm
-  (`E:Q05`, exact 11 Elm refusal tags vs the TS closed vocabulary plus the real
-  closed runtime projection) still has **no producer at all** — it is the
-  `c10-e-q05` W2 item and emits no observation today, so `E:Q05` (and the six
-  remaining R capture-insufficient cells) stay `capture_insufficient` under the
-  frozen manifest.
+`tools/formal-verification/verification/alm05.correspondence.collectors.ts`
+lines 276-312 (`collectAlm05ECorrespondence`) builds the single `E:Q05` row
+**in-process** from the real `elmSource` + `tsPolicySource` read by the joined
+run: it extracts the Elm tags, extracts the TS tags, set-compares them, emits
+`facts { vocabularyEqual, elmTagCount }` and reasons
+`vocabulary_missing_in_ts:<tag>` / `vocabulary_missing_in_elm:<tag>`.
+So the E arm is NOT an emitted observation and there is no E witness command to
+add to the producer roster. The roster therefore covers every arm that is
+child-produced: **R** (7 real witnesses, 17 rows) + **T** (1 conservation row).
+
+`E:Q05` remains `capture_insufficient` under the frozen manifest because the W2a
+obligation additionally requires the real closed runtime projection comparison
+and an explicit relation kind — that is the separate `c10-e-q05` item, not W1d.
+
+## 8. Limitations recorded honestly
+
 - The `unsupported cell` and `global rejection` controls are exercised by the
   incumbent provenance/validator suites and the W0 probe rather than by the new
   producer suite.
+- `bun --preload <p> run <script>` silently exited 0 while listing package
+  scripts; the T row was missing and only the row-count/`arm:key` inspection
+  exposed it. The script child now runs directly (`bun <file>`).
 - No production, model, oracle, corpus or Elm byte was changed.
+
