@@ -1,0 +1,59 @@
+(node:22300) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:22340) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.completion-hold-dead-end05.host-lifecycle.test.ts > ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host lifecycle > W3.1 — the completion-hold dead end commits the TRUTHFUL host phase
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.completion-hold-dead-end05.host-lifecycle.test.ts > ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host lifecycle > W3.2 — the CONTROL-PLANE BOUND exhaustion commits the SAME truthful phase
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.completion-hold-dead-end05.host-lifecycle.test.ts > ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host lifecycle > W3.3 — NO unauthorized automatic resume is dispatched
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.completion-hold-dead-end05.host-lifecycle.test.ts > ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host lifecycle > W3.4 — a GENUINE completion still commits `completed`
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.completion-hold-dead-end05.host-lifecycle.test.ts > ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host lifecycle > W3.5 — an ALL-BLOCKED ledger does not discard required result consumption
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.completion-hold-dead-end05.host-lifecycle.test.ts > ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host lifecycle > W3.5 — an ALL-BLOCKED ledger does not discard required result consumption
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.completion-hold-dead-end05.host-lifecycle.test.ts > ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host lifecycle > W3.5 — an ALL-BLOCKED ledger does not discard required result consumption
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/task-work-ledger.completion-hold-dead-end05.host-lifecycle.test.ts (5 tests | 1 failed) 202ms
+     ✓ W3.1 — the completion-hold dead end commits the TRUTHFUL host phase 57ms
+     ✓ W3.2 — the CONTROL-PLANE BOUND exhaustion commits the SAME truthful phase 74ms
+     ✓ W3.3 — NO unauthorized automatic resume is dispatched 14ms
+     ✓ W3.4 — a GENUINE completion still commits `completed` 24ms
+     × W3.5 — an ALL-BLOCKED ledger does not discard required result consumption 32ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.completion-hold-dead-end05.host-lifecycle.test.ts > ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host lifecycle > W3.5 — an ALL-BLOCKED ledger does not discard required result consumption
+AssertionError: the all-blocked ledger discarded the required result consumption; enqueued: []; phase writes: [{"phase":"resumable","writerId":"session-event-turn-complete-interrupted-resumable"}]: expected 0 to be greater than 0
+ ❯ src/sdk/__tests__/task-work-ledger.completion-hold-dead-end05.host-lifecycle.test.ts:958:5
+    956|    enqueued.length,
+    957|    `the all-blocked ledger discarded the required result consumption; …
+    958|   ).toBeGreaterThan(0)
+       |     ^
+    959|   // The continuation carries the EXACT held terminal identities, so t…
+    960|   // model can consume the required facts.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  10:57:43
+   Duration  4.90s (transform 3.24s, setup 3.31s, import 1.30s, tests 202ms, environment 0ms)
+
+EXIT=1

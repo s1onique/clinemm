@@ -1,0 +1,48 @@
+(node:26032) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:26075) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.completion-hold-dead-end05.host-lifecycle.test.ts > ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host lifecycle > W3.6 — OPD-03 E01 RED: an APPLIED completion dead end is a TERMINAL non-success, never an actionable pause
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/task-work-ledger.completion-hold-dead-end05.host-lifecycle.test.ts (6 tests | 1 failed | 5 skipped) 71ms
+     ↓ W3.1 — the completion-hold dead end commits the TRUTHFUL host phase
+     ↓ W3.2 — the CONTROL-PLANE BOUND exhaustion commits the SAME truthful phase
+     ↓ W3.3 — NO unauthorized automatic resume is dispatched
+     ↓ W3.4 — a GENUINE completion still commits `completed`
+     ↓ W3.5 — an ALL-BLOCKED ledger does not discard required result consumption
+     × W3.6 — OPD-03 E01 RED: an APPLIED completion dead end is a TERMINAL non-success, never an actionable pause 70ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/task-work-ledger.completion-hold-dead-end05.host-lifecycle.test.ts > ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host lifecycle > W3.6 — OPD-03 E01 RED: an APPLIED completion dead end is a TERMINAL non-success, never an actionable pause
+AssertionError: an applied completion dead end must never publish the actionable pause; writes: [{"phase":"resumable","writerId":"session-event-turn-complete-interrupted-resumable"}]: expected [ { phase: 'resumable', …(1) } ] to have a length of +0 but got 1
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/sdk/__tests__/task-work-ledger.completion-hold-dead-end05.host-lifecycle.test.ts:997:5
+    995|    writes.filter((w) => w.phase === "resumable"),
+    996|    `an applied completion dead end must never publish the actionable p…
+    997|   ).toHaveLength(0)
+       |     ^
+    998|   expect(
+    999|    h.tracker.currentPhase,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+   Start at  10:58:26
+   Duration  6.04s (transform 4.12s, setup 4.68s, import 1.18s, tests 71ms, environment 0ms)
+
