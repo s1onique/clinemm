@@ -65,9 +65,3 @@ module Ctx01C7IdentifiedDelivery {
     if b then "true" else "false"
   }
 }
-method Main() {
-  var rows := Ctx01C7IdentifiedDelivery.EmitRows();
-  for i := 0 to |rows| {
-    print rows[i];
-  }
-}
