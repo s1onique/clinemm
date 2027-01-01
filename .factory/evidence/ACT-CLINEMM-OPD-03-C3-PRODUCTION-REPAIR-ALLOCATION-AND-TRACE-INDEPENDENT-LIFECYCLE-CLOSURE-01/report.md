@@ -1010,4 +1010,53 @@ inherited repair (W2a/W2b/W2c) was already committed by prior sessions, and this
 session's job was evidence, where two of MY OWN over-assertions were caught by
 real failures rather than papered over.
 
+---
+
+## S5.14 E23 — FOREIGN/stale owner receipt is not this owner's obligation
+
+Added to the incumbent host-lifecycle witness
+`apps/vscode/src/sdk/__tests__/task-work-ledger.completion-hold-dead-end05.host-lifecycle.test.ts`
+(commit `f3cbade87e348228ea7ea6a7afbda419bcc27a2e`, tree
+`98767c72999482a6d4d02dbd8eb0bb11d45775eb`) — inside the existing describe, so
+it reuses the REAL `SdkSessionEventCoordinator`, the REAL runtime, adapter,
+translator and tracker, and the REAL Path C producer
+(`BackgroundNotifyCoordinator`).
+
+Observed: `bun x vitest run --config vitest.config.ts …completion-hold-dead-end05.host-lifecycle…`
+→ **Test Files 1 passed (1) / Tests 13 passed (13)** (12 before this witness).
+
+| Step | Observed |
+| --- | --- |
+| A receipt is recorded for a **FOREIGN** owner `(FOREIGN_SESSION, FOREIGN_TASK, FOREIGN_JOB)` | `recorded` |
+| The REAL owner-scoped observation for OUR owner | `unconsumedTerminalCountForOwner(OUR) === 0`; the foreign job id is **not** in our owned list |
+| The FOREIGN owner's own obligation | **still** `> 0` (retained, not retired) |
+| Real runtime applied completion dead end delivered through the coordinator | **no** `finalizing` phase write for our owner (a foreign receipt must not fabricate a finalization), `terminal_non_success` committed, **no** `resumable`, no `completed`, final phase `terminal_non_success` |
+| After our owner terminates | the FOREIGN receipt is **CONSERVED** — count still `> 0` and the job id still in the foreign owned list (never consumed or abandoned as a side effect) |
+
+This covers the FOREIGN/STALE-job subcase of E23 (and the
+no-obligation → lawful immediate terminal, with no permanent spinner, I09).
+Still NOT executed within E23: the "independently admitted pending drain
+alongside no eligible continuation" arm — `hasRunningBackgroundJobForOwner` is
+pinned `false` in the shared harness, and this session did not extend the
+harness to vary it, so that arm is recorded NOT_EXECUTED rather than
+approximated.
+
+## S5.15 Row status after this session
+
+| Row | Status |
+| --- | --- |
+| E20 (all six integrity faults at their real producers) | **EXECUTED GREEN** 11/11 |
+| E26 (closed reachable pause admission census) | **EXECUTED GREEN** 9/9 |
+| E11 / M24 (rendered terminal surfaces) | **EXECUTED GREEN** 4/4 |
+| E25 (rendered activity status) | **EXECUTED GREEN** 4/4 |
+| E23 (foreign/stale owner receipt) | **EXECUTED GREEN** (part of 13/13) |
+| E21 (transient-success arm of the bounded reconcile) | NOT_EXECUTED — no genuine transient availability change established at the real seam |
+| E23 (pending-drain arm) | NOT_EXECUTED — harness pins `hasRunningBackgroundJobForOwner` false |
+| W3 / W4 | NOT_EXECUTED (declared as `OPD03-C3-FORMAL` / `OPD03-C3-NATIVE`) |
+
+Final commit of this session: `f3cbade87e348228ea7ea6a7afbda419bcc27a2e`
+(tree `98767c72999482a6d4d02dbd8eb0bb11d45775eb`), working tree clean,
+PUSH=NONE.
+
+
 
