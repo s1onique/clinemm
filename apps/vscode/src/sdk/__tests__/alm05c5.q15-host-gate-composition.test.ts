@@ -9,14 +9,17 @@
  * never start.
  */
 
+import { resolve as resolveNodePath } from "node:path"
 import { AgentRuntime } from "@cline/agents"
 import type { CoreSessionEvent } from "@cline/core"
 import type { AgentEvent, AgentModel, AgentModelEvent, AgentModelRequest, AgentTool } from "@cline/shared"
 import { describe, expect, it, vi } from "vitest"
 import { MessageTranslatorState, translateSessionEvent } from "../message-translator"
 
-const RUNTIME_EVENT_ADAPTER_SOURCE =
-	"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/core/src/runtime/orchestration/runtime-event-adapter.ts"
+const RUNTIME_EVENT_ADAPTER_SOURCE = resolveNodePath(
+	__dirname,
+	"../../../../../sdk/packages/core/src/runtime/orchestration/runtime-event-adapter.ts",
+)
 
 interface RuntimeEventAdapterLike {
 	translate(event: unknown): unknown[]

@@ -8,14 +8,17 @@
  * import used by opd01c9c1c11), not a stub. The row asserted here is the exact
  * serialization the real command component renders.
  */
+import { resolve as resolveNodePath } from "node:path"
 import type { CoreSessionEvent } from "@cline/core"
 import type { AgentEvent } from "@cline/shared"
 import { describe, expect, it } from "vitest"
 import translatedRefusedCommandRow from "../../../webview-ui/src/components/chat/__tests__/alm05c5.translated-refused-command-row.json"
 import { MessageTranslatorState, translateSessionEvent } from "../message-translator"
 
-const RUNTIME_EVENT_ADAPTER_SOURCE =
-	"/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/sdk/packages/core/src/runtime/orchestration/runtime-event-adapter.ts"
+const RUNTIME_EVENT_ADAPTER_SOURCE = resolveNodePath(
+	__dirname,
+	"../../../../../sdk/packages/core/src/runtime/orchestration/runtime-event-adapter.ts",
+)
 
 interface RuntimeEventAdapterLike {
 	translate(event: unknown): unknown[]
