@@ -235,6 +235,13 @@ interface Harness {
 	 * the ledger's obligations.
 	 */
 	readonly setHeldTerminalFacts: (jobIds: readonly string[]) => void
+	/**
+	 * ACT-CLINEMM-OPD-03-C3 — I06/E02: the messages the host ACTUALLY appended
+	 * through the production channel (`messages.appendAndEmit`). Used by the
+	 * terminal-envelope witnesses to observe the deterministic plain-language
+	 * completion envelope and its REPORT-ONCE cardinality.
+	 */
+	readonly appendedMessages: () => readonly { ts: number; type: string; say?: string; text?: string }[]
 }
 
 /**
@@ -263,6 +270,7 @@ function makeHarness(activeSessionId: string = SESSION_ID, options: HarnessOptio
 	const phaseWrites: { phase: string; writerId: string | undefined }[] = []
 	const enqueuedContinuations: { sessionId: string; heldJobIds: readonly string[] }[] = []
 	let heldTerminalFacts: readonly string[] = []
+	const appendedMessages: { ts: number; type: string; say?: string; text?: string }[] = []
 	const taskId = options.taskId ?? TASK_ID
 
 	const coordinator = new SdkSessionEventCoordinator({
@@ -277,7 +285,11 @@ function makeHarness(activeSessionId: string = SESSION_ID, options: HarnessOptio
 			}),
 			setRunning: vi.fn(),
 		},
-		messages: { appendAndEmit: vi.fn() },
+		messages: {
+			appendAndEmit: (msgs: readonly { ts: number; type: string; say?: string; text?: string }[]) => {
+				appendedMessages.push(...msgs)
+			},
+		},
 		taskHistory: { updateTaskUsage: vi.fn() },
 		getTask: () => ({ taskId }) as never,
 		postStateToWebview: vi.fn().mockResolvedValue(undefined),
@@ -352,6 +364,7 @@ function makeHarness(activeSessionId: string = SESSION_ID, options: HarnessOptio
 		setHeldTerminalFacts: (jobIds: readonly string[]) => {
 			heldTerminalFacts = [...jobIds]
 		},
+		appendedMessages: () => [...appendedMessages],
 	}
 }
 
@@ -1448,5 +1461,68 @@ describe("ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host
 		expect(writes.filter((w) => w.phase === "completed")).toHaveLength(0)
 		expect(writes.filter((w) => w.phase === "awaiting_followup")).toHaveLength(0)
 		expect(h.tracker.currentPhase).toBe("terminal_non_success")
+	})
+
+	/**
+	 * ACT-CLINEMM-OPD-03-C3 — E02: the DETERMINISTIC terminal completion envelope.
+	 *
+	 * Same applied completion dead end as E01, but the model committed NO final
+	 * completion report (only partial prose). I06 requires an AUTHORITATIVE,
+	 * CONCISE, PLAIN-LANGUAGE statement that the task finished WITHOUT
+	 * completing — composed deterministically by the HOST, never by re-entering
+	 * the model to write one — and published EXACTLY ONCE (a duplicate/late
+	 * terminal event cannot append a second completion box).
+	 *
+	 * The envelope must NOT leak the internal cause token, the run identity or
+	 * any raw exception into the primary copy (I11), and must NOT be a success
+	 * card.
+	 *
+	 * EVIDENCE CLASS: SYNTHETIC_REAL_PRODUCTION_SEAM.
+	 */
+	it("OPD-03 C3 E02 — with NO final model report the host publishes the deterministic non-success envelope exactly once", async () => {
+		process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "1"
+
+		const outcome = await driveRealRuntime("SESSION-OPD03-C3-E02", true)
+		expect(outcome.status).toBe("aborted")
+		expect(outcome.reason ?? "").toContain("twl_completion_hold_dead_end")
+
+		const h = makeHarness("SESSION-OPD03-C3-E02")
+		const delivered = await deliverRuntimeEvents(h, outcome.runtimeEvents, h.activeSessionId)
+		expect(delivered.terminalReason).toBe("aborted")
+
+		// NO final model completion report was committed this turn — the
+		// fallback envelope is therefore the authoritative completion
+		// presentation.
+		expect(h.translatorState.wasTerminalResponseCommittedThisTurn(), "this witness requires the NO-final-report case").toBe(
+			false,
+		)
+
+		const envelopes = () => h.appendedMessages().filter((m) => m.say === "info" && (m.text ?? "").includes("Finished —"))
+
+		expect(
+			envelopes().length,
+			`the deterministic envelope was not published; appended: ${JSON.stringify(h.appendedMessages())}`,
+		).toBe(1)
+
+		const envelopeText = envelopes()[0]!.text ?? ""
+		// PLAIN LANGUAGE, non-success: it says the task did NOT complete and
+		// that Resume is unavailable — never a success claim.
+		expect(envelopeText).toContain("did not complete")
+		expect(envelopeText).toContain("Finished —")
+		// I11: no internal cause token, no enum, no run identity in the primary copy.
+		expect(envelopeText).not.toContain("completion_hold_dead_end")
+		expect(envelopeText).not.toContain("terminal_non_success")
+		expect(envelopeText).not.toContain("internal_execution_error")
+		if (outcome.runId !== null) {
+			expect(envelopeText).not.toContain(outcome.runId)
+		}
+
+		// REPORT-ONCE: a duplicate/late terminal delivery must NOT append a
+		// second completion box (I06/I08).
+		await deliverRuntimeEvents(h, outcome.runtimeEvents, h.activeSessionId)
+		expect(envelopes().length, "a repeated terminal event must not publish a second envelope").toBe(1)
+
+		// NO false success phase anywhere.
+		expect(h.phaseWrites().filter((w) => w.phase === "completed")).toHaveLength(0)
 	})
 })

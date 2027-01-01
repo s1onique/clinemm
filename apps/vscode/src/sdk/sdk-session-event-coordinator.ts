@@ -1504,6 +1504,63 @@ export class SdkSessionEventCoordinator {
 	 * NO NEW GRANT: this predicate can only WITHHOLD a completion commit; it
 	 * never authorizes one and never suppresses an incumbent hold.
 	 */
+	/**
+	 * ACT-CLINEMM-OPD-03-C3 — I06: the DETERMINISTIC terminal completion ENVELOPE.
+	 *
+	 * An applied completion dead end (or an exhausted owner-bound reconciliation)
+	 * must present an AUTHORITATIVE, CONCISE, PLAIN-LANGUAGE statement that the
+	 * task finished WITHOUT completing — never a success card, never a raw
+	 * diagnosis, never a promise of Resume.
+	 *
+	 * The envelope:
+	 *   - is DETERMINISTIC: no model re-entry is requested to compose it (I06);
+	 *   - is published AT MOST ONCE per accepted occurrence — a repeated or late
+	 *     terminal event cannot produce a second completion box (I06/I08);
+	 *   - carries no internal enum, cause token, run identity or raw exception
+	 *     (I11: those stay diagnostic-only and the primary copy is plain
+	 *     language);
+	 *   - never asserts success, never commits completion, never triggers a
+	 *     success notification and grants no work authority.
+	 */
+	private readonly terminalEnvelopePublishedFor = new Set<string>()
+
+	/** The bounded REPORT-ONCE identity set (most recent occurrences retained). */
+	private static readonly TERMINAL_ENVELOPE_CAP = 100
+
+	private publishTerminalCompletionEnvelope(
+		outcome: {
+			readonly disposition: "blocked" | "internal_execution_error"
+			readonly occurrence?: string
+		},
+		event: CoreSessionEvent,
+	): void {
+		// REPORT-ONCE: keyed by the accepted occurrence identity, never by a
+		// recency window. A duplicate/late terminal event is a no-op here.
+		const key = outcome.occurrence ?? `unbound:${outcome.disposition}`
+		if (this.terminalEnvelopePublishedFor.has(key)) return
+		if (this.terminalEnvelopePublishedFor.size >= SdkSessionEventCoordinator.TERMINAL_ENVELOPE_CAP) {
+			const oldest = this.terminalEnvelopePublishedFor.values().next().value
+			if (oldest !== undefined) this.terminalEnvelopePublishedFor.delete(oldest)
+		}
+		this.terminalEnvelopePublishedFor.add(key)
+		const text =
+			outcome.disposition === "internal_execution_error"
+				? "Finished — this task stopped with an internal execution error. Anything already produced is preserved above. Resume is not available for this task; start a new task to continue."
+				: "Finished — this task did not complete. The work is blocked and cannot continue automatically. Anything already produced is preserved above. Resume is not available for this task; start a new task to continue."
+		this.options.messages.appendAndEmit(
+			[
+				{
+					ts: Date.now(),
+					type: "say",
+					say: "info",
+					text,
+					partial: false,
+				},
+			],
+			event,
+		)
+	}
+
 	private acceptedControlledNonSuccessTerminalOutcome(): boolean {
 		return (
 			decideCompletionCommitEligibility({
@@ -1644,6 +1701,16 @@ export class SdkSessionEventCoordinator {
 						cause,
 						...(interruptedOccurrence !== undefined ? { occurrence: interruptedOccurrence } : {}),
 					},
+				)
+				// I06: the deterministic, plain-language completion envelope,
+				// published at most once for this accepted occurrence. It never
+				// asserts success and never re-enters the model to compose it.
+				this.publishTerminalCompletionEnvelope(
+					{
+						disposition: isExhaustedFault ? "internal_execution_error" : "blocked",
+						...(interruptedOccurrence !== undefined ? { occurrence: interruptedOccurrence } : {}),
+					},
+					event,
 				)
 				this.bcbHoldResumablePublished = false
 				return
@@ -9028,6 +9095,18 @@ export class SdkSessionEventCoordinator {
 														? { occurrence: interruptedOccurrence }
 														: {}),
 												},
+											)
+											// I06: the deterministic, plain-language completion
+											// envelope, published at most once for this accepted
+											// occurrence.
+											this.publishTerminalCompletionEnvelope(
+												{
+													disposition: isExhaustedFault ? "internal_execution_error" : "blocked",
+													...(interruptedOccurrence !== undefined
+														? { occurrence: interruptedOccurrence }
+														: {}),
+												},
+												event,
 											)
 											this.bcbHoldResumablePublished = false
 										}
