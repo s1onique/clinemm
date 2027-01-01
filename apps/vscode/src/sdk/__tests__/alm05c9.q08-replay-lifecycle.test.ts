@@ -427,6 +427,33 @@ describe("ACT-CLINEMM-ALM-05-C9 (W3) / Q08 terminal-replay LIFECYCLE scope", () 
 		})
 	})
 
+	it("LEGITIMATE CONTROL: the SAME toolCallId delivered into a NEW owner scope commits its own row there", async () => {
+		const emission = await captureHostEmission("call_c9_same_id_rescope")
+		const adapter = await loadAdapter()
+		const ownerA = makeReceivingOwner()
+		const ownerB = makeReceivingOwner()
+
+		await deliverComplete(ownerA, adapter, emission)
+		const rowsInScopeA = ownerA.commandRows().length
+
+		// The SAME terminal event(s), with the SAME real tool-call identity, into a
+		// genuinely different receiving scope. A scope-local settlement map must
+		// not leak across scopes, and must not globally suppress a legitimate
+		// reuse of the same id in a new scope.
+		await deliverComplete(ownerB, adapter, emission)
+		const rowsInScopeB = ownerB.commandRows().length
+
+		expect(rowsInScopeA).toBe(1)
+		expect(rowsInScopeB).toBe(1)
+
+		emitAlm05Observation({
+			arm: "R",
+			key: "Q08",
+			facts: { rowsInScopeA: String(rowsInScopeA), rowsInScopeB: String(rowsInScopeB) },
+			metadata: { witness: "alm05c9.q08-replay-lifecycle.test.ts", scope: "same_id_new_scope" },
+		})
+	})
+
 	it("UPSTREAM CARDINALITY: one producer terminal event, one approval callback, zero executor starts", async () => {
 		const emission = await captureHostEmission("call_c9_cardinality")
 		expect(emission.emitted.filter((e) => e.type === "tool-finished")).toHaveLength(1)
