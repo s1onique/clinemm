@@ -1,4 +1,4 @@
-module Policy exposing (decide)
+module Policy exposing (decide, decideLifecycle)
 
 {-| ACT-CLINEMM-OPD-02 — Pure, TOTAL classification kernel.
 
@@ -229,3 +229,145 @@ completionHoldDeadEnd reason =
 startsWith : String -> String -> Bool
 startsWith prefix value =
     String.startsWith prefix value
+
+
+{-| ACT-CLINEMM-OPD-03-C4 (I01/I05/I10 C4 refinement) — decide the CLOSED
+lifecycle and its EXPLICIT permitted effect from the diagnosis PLUS the
+independently produced host facts.
+
+This is the lifecycle authority. It is NOT a second diagnosis: the diagnosis
+remains separate typed data, and a diagnosis fault never becomes an actionable
+pause or a terminal claim.
+
+Conservation rules encoded here:
+  - only an independently ACTIONABLE cause reaches `LifecycleActionablePause`
+    (I05): an operator interruption, an operator cancellation, or an explicit
+    mode switch. A hold reason, an exhausted budget, a missing result or a
+    diagnosis fault NEVER does;
+  - an owned, retained, consumable result keeps its ordered nonterminal
+    finalization (I09/I12) — no premature terminalization;
+  - an applied, attributed completion dead end with no eligible continuation
+    ends as `TerminalBlocked` (I04), never as an actionable pause;
+  - exhausted recovery authority ends honestly as
+    `TerminalInternalExecutionError` (I12).
+-}
+decideLifecycle : Facts -> LifecycleFacts -> LifecycleDecision
+decideLifecycle facts lifecycleFacts =
+    case decide facts of
+        DiagnosisIntegrityFault _ ->
+            if lifecycleFacts.ownerStillActive then
+                { lifecycle = LifecycleRecovering
+                , effect = EffectNoOp
+                }
+
+            else
+                { lifecycle = LifecycleRecovering
+                , effect = EffectAdmitReconciliation
+                }
+
+        RestoredLegacyInterruptedTask ->
+            { lifecycle = LifecycleRecovering
+            , effect = EffectNoOp
+            }
+
+        Caused cause ->
+            decideCausedLifecycle cause lifecycleFacts
+
+
+decideCausedLifecycle : PauseCause -> LifecycleFacts -> LifecycleDecision
+decideCausedLifecycle cause lifecycleFacts =
+    case cause of
+        OperatorInterruption ->
+            actionablePause OperatorInterruption
+
+        OperatorCancellation ->
+            actionablePause OperatorCancellation
+
+        ModeSwitch ->
+            actionablePause ModeSwitch
+
+        ContainmentHold ->
+            holdOrRecover lifecycleFacts
+
+        CompletionBarrierHold _ ->
+            holdOrRecover lifecycleFacts
+
+        CompletionHoldDeadEnd ->
+            if lifecycleFacts.heldOwnerResultConsumable then
+                { lifecycle = LifecycleFinalizing
+                , effect = EffectHoldFinalization
+                }
+
+            else
+                terminalBlocked "completion_hold_dead_end"
+
+        StagnationRecoveryExhausted ->
+            exhausted lifecycleFacts "execution_stagnation_recovery_exhausted"
+
+        StagnationReconnaissanceExhausted ->
+            exhausted lifecycleFacts "execution_stagnation_reconnaissance_continuation_exhausted"
+
+        StagnationRecoveryUndelivered ->
+            exhausted lifecycleFacts "execution_stagnation_recovery_undelivered"
+
+        BoundedRecoveryExhausted ->
+            exhausted lifecycleFacts "bounded_recovery_exhausted"
+
+        ObservationCapacityExhausted ->
+            exhausted lifecycleFacts "observation_capacity_exhausted"
+
+        TwlControlPlaneBoundExhausted ->
+            exhausted lifecycleFacts "twl_control_plane_bound_exhausted"
+
+        TwlWorkPlaneAdmissionDenied ->
+            exhausted lifecycleFacts "twl_work_plane_admission_denied"
+
+
+{-| An independently actionable operator authority: what the operator can do is
+their own explicit decision, and the prerequisite it resolves is that decision.
+-}
+actionablePause : PauseCause -> LifecycleDecision
+actionablePause cause =
+    { lifecycle = LifecycleActionablePause cause
+    , effect = EffectAdmitActionablePause cause
+    }
+
+
+{-| A recoverable hold is NOT a dead end (I09) and NOT operator-actionable
+(I05: a hold reason alone authorises nothing). A consumable owned result keeps
+its ordered finalization; otherwise the hold stays autonomous.
+-}
+holdOrRecover : LifecycleFacts -> LifecycleDecision
+holdOrRecover lifecycleFacts =
+    if lifecycleFacts.heldOwnerResultConsumable then
+        { lifecycle = LifecycleFinalizing
+        , effect = EffectHoldFinalization
+        }
+
+    else
+        { lifecycle = LifecycleRecovering
+        , effect = EffectNoOp
+        }
+
+
+{-| Exhausted recovery authority is NOT an actionable pause. A consumable owned
+result still finalizes; otherwise the accepted owner ends honestly.
+-}
+exhausted : LifecycleFacts -> String -> LifecycleDecision
+exhausted lifecycleFacts code =
+    if lifecycleFacts.heldOwnerResultConsumable then
+        { lifecycle = LifecycleFinalizing
+        , effect = EffectHoldFinalization
+        }
+
+    else
+        { lifecycle = LifecycleTerminal (TerminalInternalExecutionError code)
+        , effect = EffectPublishTerminal (TerminalInternalExecutionError code)
+        }
+
+
+terminalBlocked : String -> LifecycleDecision
+terminalBlocked code =
+    { lifecycle = LifecycleTerminal (TerminalBlocked code)
+    , effect = EffectPublishTerminal (TerminalBlocked code)
+    }

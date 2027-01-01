@@ -294,3 +294,172 @@ export function classifyPauseAuthority(facts: PauseAuthorityFacts): PauseAuthori
 	}
 	return decodePauseAuthorityOutbound(loaded.capture.value, requestId)
 }
+
+/* ------------------------------------------------------------------------- *
+ * ACT-CLINEMM-OPD-03-C4 — the CLOSED lifecycle decision (I01/I05/I10 C4
+ * refinement).
+ *
+ * The compiled kernel owns BOTH the lifecycle state AND the explicit permitted
+ * effect. TypeScript validates correlation/shape and executes exactly the
+ * permitted effect; it never chooses a competing disposition, and a kernel or
+ * transport failure can only FAIL CLOSED (never admit pause, resume, success
+ * or a terminal claim).
+ * ------------------------------------------------------------------------- */
+
+/**
+ * The closed terminal outcome. NOTE: there is NO success constructor — success
+ * is owned by the incumbent completion authority, never by this decision.
+ */
+export type LifecycleTerminalOutcome = { kind: "blocked"; detail: string } | { kind: "internal_execution_error"; detail: string }
+
+/** The closed lifecycle state. */
+export type LifecycleState =
+	| { kind: "recovering" }
+	| { kind: "finalizing" }
+	| { kind: "actionable_pause"; cause: string }
+	| { kind: "terminal"; outcome: LifecycleTerminalOutcome }
+
+/** The explicit permitted effect of one decision. */
+export type LifecycleEffect =
+	| { kind: "fail_closed" }
+	| { kind: "no_op" }
+	| { kind: "admit_reconciliation" }
+	| { kind: "hold_finalization" }
+	| { kind: "admit_actionable_pause"; cause: string }
+	| { kind: "publish_terminal"; outcome: LifecycleTerminalOutcome }
+
+/** Independently produced host facts the lifecycle decision needs. */
+export interface LifecycleHostFacts {
+	/** An owned, retained terminal result is consumable by an authorized continuation NOW. */
+	heldOwnerResultConsumable: boolean
+	/** The accepted owner is independently known to be still executing. */
+	ownerStillActive: boolean
+}
+
+export interface LifecycleDecision {
+	diagnosis: PauseAuthorityDiagnosis
+	lifecycle: LifecycleState
+	effect: LifecycleEffect
+	/** The kernel did NOT produce a closed decision; only fail-closed confinement is permitted. */
+	failClosed: boolean
+}
+
+export const FAIL_CLOSED_LIFECYCLE_DECISION: LifecycleDecision = {
+	diagnosis: KERNEL_EXECUTION_FAILURE_DIAGNOSIS,
+	lifecycle: { kind: "recovering" },
+	effect: { kind: "fail_closed" },
+	failClosed: true,
+}
+
+function decodeTerminalOutcome(value: unknown): LifecycleTerminalOutcome | null {
+	if (value === null || typeof value !== "object") return null
+	const o = value as Record<string, unknown>
+	if (typeof o.detail !== "string" || o.detail.length === 0) return null
+	if (o.kind === "blocked") return { kind: "blocked", detail: o.detail }
+	if (o.kind === "internal_execution_error") return { kind: "internal_execution_error", detail: o.detail }
+	return null
+}
+
+/**
+ * Decode the CLOSED lifecycle outbound wire. Fail-closed: any shape outside the
+ * closed vocabulary, any mismatched correlation, or any lifecycle/effect
+ * disagreement yields `FAIL_CLOSED_LIFECYCLE_DECISION`.
+ */
+export function decodeLifecycleOutbound(out: unknown, expectedRequestId: string): LifecycleDecision {
+	if (out === null || typeof out !== "object") return FAIL_CLOSED_LIFECYCLE_DECISION
+	const message = out as Record<string, unknown>
+	if (message.kind !== "lifecycle") return FAIL_CLOSED_LIFECYCLE_DECISION
+	if (message.requestId !== expectedRequestId) return FAIL_CLOSED_LIFECYCLE_DECISION
+
+	const diagnosis = decodePauseAuthorityOutbound(
+		{ kind: "diagnosis", requestId: expectedRequestId, diagnosis: message.diagnosis },
+		expectedRequestId,
+	)
+
+	const rawLifecycle = message.lifecycle
+	if (rawLifecycle === null || typeof rawLifecycle !== "object") return FAIL_CLOSED_LIFECYCLE_DECISION
+	const l = rawLifecycle as Record<string, unknown>
+	let lifecycle: LifecycleState | null = null
+	if (l.kind === "recovering") lifecycle = { kind: "recovering" }
+	else if (l.kind === "finalizing") lifecycle = { kind: "finalizing" }
+	else if (l.kind === "actionable_pause") {
+		if (typeof l.cause !== "string" || l.cause.length === 0) return FAIL_CLOSED_LIFECYCLE_DECISION
+		lifecycle = { kind: "actionable_pause", cause: l.cause }
+	} else if (l.kind === "terminal") {
+		const outcome = decodeTerminalOutcome(l.outcome)
+		if (outcome === null) return FAIL_CLOSED_LIFECYCLE_DECISION
+		lifecycle = { kind: "terminal", outcome }
+	}
+	if (lifecycle === null) return FAIL_CLOSED_LIFECYCLE_DECISION
+
+	const rawEffect = message.effect
+	if (rawEffect === null || typeof rawEffect !== "object") return FAIL_CLOSED_LIFECYCLE_DECISION
+	const e = rawEffect as Record<string, unknown>
+	let effect: LifecycleEffect | null = null
+	if (e.kind === "fail_closed") effect = { kind: "fail_closed" }
+	else if (e.kind === "no_op") effect = { kind: "no_op" }
+	else if (e.kind === "admit_reconciliation") effect = { kind: "admit_reconciliation" }
+	else if (e.kind === "hold_finalization") effect = { kind: "hold_finalization" }
+	else if (e.kind === "admit_actionable_pause") {
+		if (typeof e.cause !== "string" || e.cause.length === 0) return FAIL_CLOSED_LIFECYCLE_DECISION
+		effect = { kind: "admit_actionable_pause", cause: e.cause }
+	} else if (e.kind === "publish_terminal") {
+		const outcome = decodeTerminalOutcome(e.outcome)
+		if (outcome === null) return FAIL_CLOSED_LIFECYCLE_DECISION
+		effect = { kind: "publish_terminal", outcome }
+	}
+	if (effect === null) return FAIL_CLOSED_LIFECYCLE_DECISION
+
+	if (!coherentPair(lifecycle, effect)) return FAIL_CLOSED_LIFECYCLE_DECISION
+
+	return { diagnosis, lifecycle, effect, failClosed: effect.kind === "fail_closed" }
+}
+
+function coherentPair(lifecycle: LifecycleState, effect: LifecycleEffect): boolean {
+	switch (effect.kind) {
+		case "fail_closed":
+			return lifecycle.kind === "recovering"
+		case "admit_reconciliation":
+			return lifecycle.kind === "recovering"
+		case "no_op":
+			return lifecycle.kind === "recovering"
+		case "hold_finalization":
+			return lifecycle.kind === "finalizing"
+		case "admit_actionable_pause":
+			return lifecycle.kind === "actionable_pause"
+		case "publish_terminal":
+			return lifecycle.kind === "terminal"
+	}
+}
+
+function toLifecycleEnvelope(requestId: string, facts: PauseAuthorityFacts, hostFacts: LifecycleHostFacts): string {
+	const base = JSON.parse(toEnvelope(requestId, facts)) as Record<string, unknown>
+	return JSON.stringify({
+		kind: "lifecycle",
+		...base,
+		lifecycle: {
+			heldOwnerResultConsumable: hostFacts.heldOwnerResultConsumable,
+			ownerStillActive: hostFacts.ownerStillActive,
+		},
+	})
+}
+
+/**
+ * Invoke the compiled kernel SYNCHRONOUSLY and decode the CLOSED lifecycle
+ * decision. Any infrastructure failure fails closed to
+ * `FAIL_CLOSED_LIFECYCLE_DECISION` — never a pause, resume, success or terminal
+ * grant.
+ */
+export function decideOpd03Lifecycle(facts: PauseAuthorityFacts, hostFacts: LifecycleHostFacts): LifecycleDecision {
+	const loaded = loadKernel()
+	if (loaded === null) return FAIL_CLOSED_LIFECYCLE_DECISION
+	const requestId = nextRequestId()
+	loaded.capture.value = null
+	try {
+		loaded.app.ports.inbound.send(toLifecycleEnvelope(requestId, facts, hostFacts))
+		loaded.pump()
+	} catch {
+		return FAIL_CLOSED_LIFECYCLE_DECISION
+	}
+	return decodeLifecycleOutbound(loaded.capture.value, requestId)
+}

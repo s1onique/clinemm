@@ -53,50 +53,87 @@ init _ =
 
 updateMain : Msg -> Model -> ( Model, Cmd Msg )
 updateMain (Step jsonString) _ =
-    case Codec.envelopeFromString jsonString of
-        Ok envelope ->
-            let
-                diagnosis =
-                    Policy.decide envelope.facts
-            in
-            ( ()
-            , outbound (Codec.envelopeToOutbound envelope.requestId diagnosis)
-            )
+    if requestKindIs "lifecycle" jsonString then
+        -- ACT-CLINEMM-OPD-03-C4 — the CLOSED lifecycle decision (I01/I05/I10
+        -- C4 refinement). The kernel owns the lifecycle AND the permitted
+        -- effect; the diagnosis travels with it as separate typed data.
+        case Codec.lifecycleEnvelopeFromString jsonString of
+            Ok envelope ->
+                ( ()
+                , outbound
+                    (Codec.lifecycleToOutbound envelope.requestId
+                        (Policy.decide envelope.facts)
+                        (Policy.decideLifecycle envelope.facts envelope.lifecycleFacts)
+                    )
+                )
 
-        Err err ->
-            -- Decode errors stay EXPLICIT. The TS adapter maps this to the
-            -- `KernelExecutionFailure` integrity fault — never a guessed cause.
-            let
-                requestId : Maybe String
-                requestId =
-                    case Decode.decodeString Decode.value jsonString of
-                        Ok raw ->
-                            case Decode.decodeValue (Decode.field "requestId" Decode.string) raw of
-                                Ok rid ->
-                                    Just rid
+            Err err ->
+                ( (), decodeErrorOutbound jsonString err )
 
-                                Err _ ->
-                                    Nothing
+    else
+        case Codec.envelopeFromString jsonString of
+            Ok envelope ->
+                let
+                    diagnosis =
+                        Policy.decide envelope.facts
+                in
+                ( ()
+                , outbound (Codec.envelopeToOutbound envelope.requestId diagnosis)
+                )
+
+            Err err ->
+                ( (), decodeErrorOutbound jsonString err )
+
+
+requestKindIs : String -> String -> Bool
+requestKindIs expected jsonString =
+    case Decode.decodeString Decode.value jsonString of
+        Ok raw ->
+            case Decode.decodeValue (Decode.field "kind" Decode.string) raw of
+                Ok kind ->
+                    kind == expected
+
+                Err _ ->
+                    False
+
+        Err _ ->
+            False
+
+
+{-| Decode errors stay EXPLICIT. The TS adapter maps this to the
+`KernelExecutionFailure` integrity fault — never a guessed cause.
+-}
+decodeErrorOutbound : String -> Decode.Error -> Cmd Msg
+decodeErrorOutbound jsonString err =
+    let
+        requestId : Maybe String
+        requestId =
+            case Decode.decodeString Decode.value jsonString of
+                Ok raw ->
+                    case Decode.decodeValue (Decode.field "requestId" Decode.string) raw of
+                        Ok rid ->
+                            Just rid
 
                         Err _ ->
                             Nothing
-            in
-            ( ()
-            , outbound
-                (Encode.object
-                    [ ( "kind", Encode.string "decode_error" )
-                    , ( "error", Encode.string (Decode.errorToString err) )
-                    , ( "requestId"
-                      , case requestId of
-                            Just rid ->
-                                Encode.string rid
 
-                            Nothing ->
-                                Encode.null
-                      )
-                    ]
-                )
-            )
+                Err _ ->
+                    Nothing
+    in
+    outbound
+        (Encode.object
+            [ ( "kind", Encode.string "decode_error" )
+            , ( "error", Encode.string (Decode.errorToString err) )
+            , ( "requestId"
+              , case requestId of
+                    Just rid ->
+                        Encode.string rid
+
+                    Nothing ->
+                        Encode.null
+              )
+            ]
+        )
 
 
 subscriptions : Model -> Sub Msg

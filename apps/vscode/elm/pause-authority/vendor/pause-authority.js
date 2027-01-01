@@ -3045,8 +3045,147 @@ var $author$project$Policy$decide = function (facts) {
 			return $author$project$Domain$DiagnosisIntegrityFault($author$project$Domain$UnrecognizedProducerToken);
 	}
 };
+var $author$project$Domain$EffectAdmitReconciliation = {$: 'EffectAdmitReconciliation'};
+var $author$project$Domain$EffectNoOp = {$: 'EffectNoOp'};
+var $author$project$Domain$LifecycleRecovering = {$: 'LifecycleRecovering'};
+var $author$project$Domain$EffectHoldFinalization = {$: 'EffectHoldFinalization'};
+var $author$project$Domain$LifecycleFinalizing = {$: 'LifecycleFinalizing'};
+var $author$project$Domain$EffectAdmitActionablePause = function (a) {
+	return {$: 'EffectAdmitActionablePause', a: a};
+};
+var $author$project$Domain$LifecycleActionablePause = function (a) {
+	return {$: 'LifecycleActionablePause', a: a};
+};
+var $author$project$Policy$actionablePause = function (cause) {
+	return {
+		effect: $author$project$Domain$EffectAdmitActionablePause(cause),
+		lifecycle: $author$project$Domain$LifecycleActionablePause(cause)
+	};
+};
+var $author$project$Domain$EffectPublishTerminal = function (a) {
+	return {$: 'EffectPublishTerminal', a: a};
+};
+var $author$project$Domain$LifecycleTerminal = function (a) {
+	return {$: 'LifecycleTerminal', a: a};
+};
+var $author$project$Domain$TerminalInternalExecutionError = function (a) {
+	return {$: 'TerminalInternalExecutionError', a: a};
+};
+var $author$project$Policy$exhausted = F2(
+	function (lifecycleFacts, code) {
+		return lifecycleFacts.heldOwnerResultConsumable ? {effect: $author$project$Domain$EffectHoldFinalization, lifecycle: $author$project$Domain$LifecycleFinalizing} : {
+			effect: $author$project$Domain$EffectPublishTerminal(
+				$author$project$Domain$TerminalInternalExecutionError(code)),
+			lifecycle: $author$project$Domain$LifecycleTerminal(
+				$author$project$Domain$TerminalInternalExecutionError(code))
+		};
+	});
+var $author$project$Policy$holdOrRecover = function (lifecycleFacts) {
+	return lifecycleFacts.heldOwnerResultConsumable ? {effect: $author$project$Domain$EffectHoldFinalization, lifecycle: $author$project$Domain$LifecycleFinalizing} : {effect: $author$project$Domain$EffectNoOp, lifecycle: $author$project$Domain$LifecycleRecovering};
+};
+var $author$project$Domain$TerminalBlocked = function (a) {
+	return {$: 'TerminalBlocked', a: a};
+};
+var $author$project$Policy$terminalBlocked = function (code) {
+	return {
+		effect: $author$project$Domain$EffectPublishTerminal(
+			$author$project$Domain$TerminalBlocked(code)),
+		lifecycle: $author$project$Domain$LifecycleTerminal(
+			$author$project$Domain$TerminalBlocked(code))
+	};
+};
+var $author$project$Policy$decideCausedLifecycle = F2(
+	function (cause, lifecycleFacts) {
+		switch (cause.$) {
+			case 'OperatorInterruption':
+				return $author$project$Policy$actionablePause($author$project$Domain$OperatorInterruption);
+			case 'OperatorCancellation':
+				return $author$project$Policy$actionablePause($author$project$Domain$OperatorCancellation);
+			case 'ModeSwitch':
+				return $author$project$Policy$actionablePause($author$project$Domain$ModeSwitch);
+			case 'ContainmentHold':
+				return $author$project$Policy$holdOrRecover(lifecycleFacts);
+			case 'CompletionBarrierHold':
+				return $author$project$Policy$holdOrRecover(lifecycleFacts);
+			case 'CompletionHoldDeadEnd':
+				return lifecycleFacts.heldOwnerResultConsumable ? {effect: $author$project$Domain$EffectHoldFinalization, lifecycle: $author$project$Domain$LifecycleFinalizing} : $author$project$Policy$terminalBlocked('completion_hold_dead_end');
+			case 'StagnationRecoveryExhausted':
+				return A2($author$project$Policy$exhausted, lifecycleFacts, 'execution_stagnation_recovery_exhausted');
+			case 'StagnationReconnaissanceExhausted':
+				return A2($author$project$Policy$exhausted, lifecycleFacts, 'execution_stagnation_reconnaissance_continuation_exhausted');
+			case 'StagnationRecoveryUndelivered':
+				return A2($author$project$Policy$exhausted, lifecycleFacts, 'execution_stagnation_recovery_undelivered');
+			case 'BoundedRecoveryExhausted':
+				return A2($author$project$Policy$exhausted, lifecycleFacts, 'bounded_recovery_exhausted');
+			case 'ObservationCapacityExhausted':
+				return A2($author$project$Policy$exhausted, lifecycleFacts, 'observation_capacity_exhausted');
+			case 'TwlControlPlaneBoundExhausted':
+				return A2($author$project$Policy$exhausted, lifecycleFacts, 'twl_control_plane_bound_exhausted');
+			default:
+				return A2($author$project$Policy$exhausted, lifecycleFacts, 'twl_work_plane_admission_denied');
+		}
+	});
+var $author$project$Policy$decideLifecycle = F2(
+	function (facts, lifecycleFacts) {
+		var _v0 = $author$project$Policy$decide(facts);
+		switch (_v0.$) {
+			case 'DiagnosisIntegrityFault':
+				return lifecycleFacts.ownerStillActive ? {effect: $author$project$Domain$EffectNoOp, lifecycle: $author$project$Domain$LifecycleRecovering} : {effect: $author$project$Domain$EffectAdmitReconciliation, lifecycle: $author$project$Domain$LifecycleRecovering};
+			case 'RestoredLegacyInterruptedTask':
+				return {effect: $author$project$Domain$EffectNoOp, lifecycle: $author$project$Domain$LifecycleRecovering};
+			default:
+				var cause = _v0.a;
+				return A2($author$project$Policy$decideCausedLifecycle, cause, lifecycleFacts);
+		}
+	});
 var $elm$json$Json$Decode$decodeString = _Json_runOnString;
 var $elm$json$Json$Decode$decodeValue = _Json_run;
+var $elm$json$Json$Decode$field = _Json_decodeField;
+var $elm$json$Json$Encode$null = _Json_encodeNull;
+var $elm$json$Json$Decode$value = _Json_decodeValue;
+var $author$project$Main$decodeErrorOutbound = F2(
+	function (jsonString, err) {
+		var requestId = function () {
+			var _v1 = A2($elm$json$Json$Decode$decodeString, $elm$json$Json$Decode$value, jsonString);
+			if (_v1.$ === 'Ok') {
+				var raw = _v1.a;
+				var _v2 = A2(
+					$elm$json$Json$Decode$decodeValue,
+					A2($elm$json$Json$Decode$field, 'requestId', $elm$json$Json$Decode$string),
+					raw);
+				if (_v2.$ === 'Ok') {
+					var rid = _v2.a;
+					return $elm$core$Maybe$Just(rid);
+				} else {
+					return $elm$core$Maybe$Nothing;
+				}
+			} else {
+				return $elm$core$Maybe$Nothing;
+			}
+		}();
+		return $author$project$Main$outbound(
+			$elm$json$Json$Encode$object(
+				_List_fromArray(
+					[
+						_Utils_Tuple2(
+						'kind',
+						$elm$json$Json$Encode$string('decode_error')),
+						_Utils_Tuple2(
+						'error',
+						$elm$json$Json$Encode$string(
+							$elm$json$Json$Decode$errorToString(err))),
+						_Utils_Tuple2(
+						'requestId',
+						function () {
+							if (requestId.$ === 'Just') {
+								var rid = requestId.a;
+								return $elm$json$Json$Encode$string(rid);
+							} else {
+								return $elm$json$Json$Encode$null;
+							}
+						}())
+					])));
+	});
 var $author$project$Codec$PauseEnvelope = F2(
 	function (requestId, facts) {
 		return {facts: facts, requestId: requestId};
@@ -3066,7 +3205,6 @@ var $author$project$Domain$AppliedEvidence = F5(
 	function (terminalStatus, terminalOutcome, abortOrigin, stopAuthority, stopReason) {
 		return {abortOrigin: abortOrigin, stopAuthority: stopAuthority, stopReason: stopReason, terminalOutcome: terminalOutcome, terminalStatus: terminalStatus};
 	});
-var $elm$json$Json$Decode$field = _Json_decodeField;
 var $elm$json$Json$Decode$map5 = _Json_map5;
 var $elm$json$Json$Decode$map = _Json_map1;
 var $elm$json$Json$Decode$null = _Json_decodeNull;
@@ -3273,63 +3411,238 @@ var $author$project$Codec$envelopeToOutbound = F2(
 					$author$project$Codec$encodeDiagnosis(diagnosis))
 				]));
 	});
-var $elm$json$Json$Encode$null = _Json_encodeNull;
-var $elm$json$Json$Decode$value = _Json_decodeValue;
+var $author$project$Codec$LifecycleEnvelope = F3(
+	function (requestId, facts, lifecycleFacts) {
+		return {facts: facts, lifecycleFacts: lifecycleFacts, requestId: requestId};
+	});
+var $author$project$Domain$LifecycleFacts = F2(
+	function (heldOwnerResultConsumable, ownerStillActive) {
+		return {heldOwnerResultConsumable: heldOwnerResultConsumable, ownerStillActive: ownerStillActive};
+	});
+var $elm$json$Json$Decode$bool = _Json_decodeBool;
+var $author$project$Codec$lifecycleFactsDecoder = A3(
+	$elm$json$Json$Decode$map2,
+	$author$project$Domain$LifecycleFacts,
+	A2($elm$json$Json$Decode$field, 'heldOwnerResultConsumable', $elm$json$Json$Decode$bool),
+	A2($elm$json$Json$Decode$field, 'ownerStillActive', $elm$json$Json$Decode$bool));
+var $elm$json$Json$Decode$map3 = _Json_map3;
+var $author$project$Codec$lifecycleEnvelopeDecoder = A4(
+	$elm$json$Json$Decode$map3,
+	$author$project$Codec$LifecycleEnvelope,
+	A2($elm$json$Json$Decode$field, 'requestId', $elm$json$Json$Decode$string),
+	A2($elm$json$Json$Decode$field, 'facts', $author$project$Codec$factsDecoder),
+	A2($elm$json$Json$Decode$field, 'lifecycle', $author$project$Codec$lifecycleFactsDecoder));
+var $author$project$Codec$lifecycleEnvelopeFromString = function (jsonString) {
+	return A2($elm$json$Json$Decode$decodeString, $author$project$Codec$lifecycleEnvelopeDecoder, jsonString);
+};
+var $author$project$Codec$encodeTerminalOutcome = function (outcome) {
+	if (outcome.$ === 'TerminalBlocked') {
+		var detail = outcome.a;
+		return $elm$json$Json$Encode$object(
+			_List_fromArray(
+				[
+					_Utils_Tuple2(
+					'kind',
+					$elm$json$Json$Encode$string('blocked')),
+					_Utils_Tuple2(
+					'detail',
+					$elm$json$Json$Encode$string(detail))
+				]));
+	} else {
+		var detail = outcome.a;
+		return $elm$json$Json$Encode$object(
+			_List_fromArray(
+				[
+					_Utils_Tuple2(
+					'kind',
+					$elm$json$Json$Encode$string('internal_execution_error')),
+					_Utils_Tuple2(
+					'detail',
+					$elm$json$Json$Encode$string(detail))
+				]));
+	}
+};
+var $author$project$Codec$encodeEffect = function (effect) {
+	switch (effect.$) {
+		case 'EffectFailClosed':
+			return $elm$json$Json$Encode$object(
+				_List_fromArray(
+					[
+						_Utils_Tuple2(
+						'kind',
+						$elm$json$Json$Encode$string('fail_closed'))
+					]));
+		case 'EffectNoOp':
+			return $elm$json$Json$Encode$object(
+				_List_fromArray(
+					[
+						_Utils_Tuple2(
+						'kind',
+						$elm$json$Json$Encode$string('no_op'))
+					]));
+		case 'EffectAdmitReconciliation':
+			return $elm$json$Json$Encode$object(
+				_List_fromArray(
+					[
+						_Utils_Tuple2(
+						'kind',
+						$elm$json$Json$Encode$string('admit_reconciliation'))
+					]));
+		case 'EffectHoldFinalization':
+			return $elm$json$Json$Encode$object(
+				_List_fromArray(
+					[
+						_Utils_Tuple2(
+						'kind',
+						$elm$json$Json$Encode$string('hold_finalization'))
+					]));
+		case 'EffectAdmitActionablePause':
+			var cause = effect.a;
+			return $elm$json$Json$Encode$object(
+				_List_fromArray(
+					[
+						_Utils_Tuple2(
+						'kind',
+						$elm$json$Json$Encode$string('admit_actionable_pause')),
+						_Utils_Tuple2(
+						'cause',
+						$author$project$Codec$encodeCause(cause))
+					]));
+		default:
+			var outcome = effect.a;
+			return $elm$json$Json$Encode$object(
+				_List_fromArray(
+					[
+						_Utils_Tuple2(
+						'kind',
+						$elm$json$Json$Encode$string('publish_terminal')),
+						_Utils_Tuple2(
+						'outcome',
+						$author$project$Codec$encodeTerminalOutcome(outcome))
+					]));
+	}
+};
+var $author$project$Codec$encodeLifecycle = function (lifecycle) {
+	switch (lifecycle.$) {
+		case 'LifecycleRecovering':
+			return $elm$json$Json$Encode$object(
+				_List_fromArray(
+					[
+						_Utils_Tuple2(
+						'kind',
+						$elm$json$Json$Encode$string('recovering'))
+					]));
+		case 'LifecycleFinalizing':
+			return $elm$json$Json$Encode$object(
+				_List_fromArray(
+					[
+						_Utils_Tuple2(
+						'kind',
+						$elm$json$Json$Encode$string('finalizing'))
+					]));
+		case 'LifecycleActionablePause':
+			var cause = lifecycle.a;
+			return $elm$json$Json$Encode$object(
+				_List_fromArray(
+					[
+						_Utils_Tuple2(
+						'kind',
+						$elm$json$Json$Encode$string('actionable_pause')),
+						_Utils_Tuple2(
+						'cause',
+						$author$project$Codec$encodeCause(cause))
+					]));
+		default:
+			var outcome = lifecycle.a;
+			return $elm$json$Json$Encode$object(
+				_List_fromArray(
+					[
+						_Utils_Tuple2(
+						'kind',
+						$elm$json$Json$Encode$string('terminal')),
+						_Utils_Tuple2(
+						'outcome',
+						$author$project$Codec$encodeTerminalOutcome(outcome))
+					]));
+	}
+};
+var $author$project$Codec$lifecycleToOutbound = F3(
+	function (requestId, diagnosis, decision) {
+		return $elm$json$Json$Encode$object(
+			_List_fromArray(
+				[
+					_Utils_Tuple2(
+					'kind',
+					$elm$json$Json$Encode$string('lifecycle')),
+					_Utils_Tuple2(
+					'requestId',
+					$elm$json$Json$Encode$string(requestId)),
+					_Utils_Tuple2(
+					'diagnosis',
+					$author$project$Codec$encodeDiagnosis(diagnosis)),
+					_Utils_Tuple2(
+					'lifecycle',
+					$author$project$Codec$encodeLifecycle(decision.lifecycle)),
+					_Utils_Tuple2(
+					'effect',
+					$author$project$Codec$encodeEffect(decision.effect))
+				]));
+	});
+var $author$project$Main$requestKindIs = F2(
+	function (expected, jsonString) {
+		var _v0 = A2($elm$json$Json$Decode$decodeString, $elm$json$Json$Decode$value, jsonString);
+		if (_v0.$ === 'Ok') {
+			var raw = _v0.a;
+			var _v1 = A2(
+				$elm$json$Json$Decode$decodeValue,
+				A2($elm$json$Json$Decode$field, 'kind', $elm$json$Json$Decode$string),
+				raw);
+			if (_v1.$ === 'Ok') {
+				var kind = _v1.a;
+				return _Utils_eq(kind, expected);
+			} else {
+				return false;
+			}
+		} else {
+			return false;
+		}
+	});
 var $author$project$Main$updateMain = F2(
 	function (_v0, _v1) {
 		var jsonString = _v0.a;
-		var _v2 = $author$project$Codec$envelopeFromString(jsonString);
-		if (_v2.$ === 'Ok') {
-			var envelope = _v2.a;
-			var diagnosis = $author$project$Policy$decide(envelope.facts);
-			return _Utils_Tuple2(
-				_Utils_Tuple0,
-				$author$project$Main$outbound(
-					A2($author$project$Codec$envelopeToOutbound, envelope.requestId, diagnosis)));
+		if (A2($author$project$Main$requestKindIs, 'lifecycle', jsonString)) {
+			var _v2 = $author$project$Codec$lifecycleEnvelopeFromString(jsonString);
+			if (_v2.$ === 'Ok') {
+				var envelope = _v2.a;
+				return _Utils_Tuple2(
+					_Utils_Tuple0,
+					$author$project$Main$outbound(
+						A3(
+							$author$project$Codec$lifecycleToOutbound,
+							envelope.requestId,
+							$author$project$Policy$decide(envelope.facts),
+							A2($author$project$Policy$decideLifecycle, envelope.facts, envelope.lifecycleFacts))));
+			} else {
+				var err = _v2.a;
+				return _Utils_Tuple2(
+					_Utils_Tuple0,
+					A2($author$project$Main$decodeErrorOutbound, jsonString, err));
+			}
 		} else {
-			var err = _v2.a;
-			var requestId = function () {
-				var _v4 = A2($elm$json$Json$Decode$decodeString, $elm$json$Json$Decode$value, jsonString);
-				if (_v4.$ === 'Ok') {
-					var raw = _v4.a;
-					var _v5 = A2(
-						$elm$json$Json$Decode$decodeValue,
-						A2($elm$json$Json$Decode$field, 'requestId', $elm$json$Json$Decode$string),
-						raw);
-					if (_v5.$ === 'Ok') {
-						var rid = _v5.a;
-						return $elm$core$Maybe$Just(rid);
-					} else {
-						return $elm$core$Maybe$Nothing;
-					}
-				} else {
-					return $elm$core$Maybe$Nothing;
-				}
-			}();
-			return _Utils_Tuple2(
-				_Utils_Tuple0,
-				$author$project$Main$outbound(
-					$elm$json$Json$Encode$object(
-						_List_fromArray(
-							[
-								_Utils_Tuple2(
-								'kind',
-								$elm$json$Json$Encode$string('decode_error')),
-								_Utils_Tuple2(
-								'error',
-								$elm$json$Json$Encode$string(
-									$elm$json$Json$Decode$errorToString(err))),
-								_Utils_Tuple2(
-								'requestId',
-								function () {
-									if (requestId.$ === 'Just') {
-										var rid = requestId.a;
-										return $elm$json$Json$Encode$string(rid);
-									} else {
-										return $elm$json$Json$Encode$null;
-									}
-								}())
-							]))));
+			var _v3 = $author$project$Codec$envelopeFromString(jsonString);
+			if (_v3.$ === 'Ok') {
+				var envelope = _v3.a;
+				var diagnosis = $author$project$Policy$decide(envelope.facts);
+				return _Utils_Tuple2(
+					_Utils_Tuple0,
+					$author$project$Main$outbound(
+						A2($author$project$Codec$envelopeToOutbound, envelope.requestId, diagnosis)));
+			} else {
+				var err = _v3.a;
+				return _Utils_Tuple2(
+					_Utils_Tuple0,
+					A2($author$project$Main$decodeErrorOutbound, jsonString, err));
+			}
 		}
 	});
 var $elm$core$Platform$worker = _Platform_worker;

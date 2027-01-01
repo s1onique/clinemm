@@ -6,6 +6,11 @@ module Domain exposing
     , AppliedEvidence
     , Facts
     , EvidenceState(..)
+    , TerminalOutcome(..)
+    , Lifecycle(..)
+    , LifecycleEffect(..)
+    , LifecycleFacts
+    , LifecycleDecision
     )
 
 {-| ACT-CLINEMM-OPD-02 — Pure data layer for the pause-authority Elm kernel.
@@ -130,4 +135,74 @@ type alias Facts =
     , expectedOccurrence : Maybe String
     , holdReason : Maybe String
     , evidence : EvidenceState
+    }
+
+
+{-| ACT-CLINEMM-OPD-03-C4 (I01/I10 C4 refinement) — the CLOSED terminal outcome.
+
+Terminal is NOT synonymous with success: there is NO success constructor here.
+Success remains owned by the incumbent completion authority (TWL attestation,
+verification, qualification freshness, owner-scope and completion-authority
+gates), never by this decision.
+
+`TerminalInternalExecutionError` is the honest non-success outcome of an
+accepted owner whose recovery authority is exhausted or cannot be established.
+`TerminalBlocked` names an applied, attributed completion dead end with no
+eligible continuation.
+-}
+type TerminalOutcome
+    = TerminalBlocked String
+    | TerminalInternalExecutionError String
+
+
+{-| ACT-CLINEMM-OPD-03-C4 — the CLOSED lifecycle the compiled authority owns.
+
+`LifecycleActionablePause` is ONLY constructible from an independently
+actionable cause; a diagnosis fault, an exhausted budget, a missing result or a
+hold reason alone cannot reach it. `LifecycleRecovering` is the bounded
+autonomous state (no operator action offered); `LifecycleFinalizing` is the
+ordered nonterminal state while an authorized continuation consumes an owned
+result.
+-}
+type Lifecycle
+    = LifecycleRecovering
+    | LifecycleFinalizing
+    | LifecycleActionablePause PauseCause
+    | LifecycleTerminal TerminalOutcome
+
+
+{-| ACT-CLINEMM-OPD-03-C4 — the EXPLICIT permitted effect of one decision.
+
+TypeScript validates correlation/shape/current authority, durably commits the
+admitted state and executes EXACTLY the permitted effect (or a fail-closed
+technical envelope). It can reject an effect; it cannot create authority or
+choose a competing lifecycle disposition.
+-}
+type LifecycleEffect
+    = EffectFailClosed
+    | EffectNoOp
+    | EffectAdmitReconciliation
+    | EffectHoldFinalization
+    | EffectAdmitActionablePause PauseCause
+    | EffectPublishTerminal TerminalOutcome
+
+
+{-| The INDEPENDENTLY PRODUCED host facts the lifecycle decision needs.
+
+Neither field is a precomputed disposition: `heldOwnerResultConsumable` is the
+incumbent host fact "an owned terminal result is retained and consumable by an
+authorized continuation now"; `ownerStillActive` is the incumbent liveness fact
+that the accepted owner is still executing. Both come from real host
+authorities, never from diagnostics.
+-}
+type alias LifecycleFacts =
+    { heldOwnerResultConsumable : Bool
+    , ownerStillActive : Bool
+    }
+
+
+{-| The complete closed lifecycle decision: state AND permitted effect. -}
+type alias LifecycleDecision =
+    { lifecycle : Lifecycle
+    , effect : LifecycleEffect
     }

@@ -1,4 +1,11 @@
-module Codec exposing (envelopeFromString, envelopeToOutbound, PauseEnvelope)
+module Codec exposing
+    ( envelopeFromString
+    , envelopeToOutbound
+    , PauseEnvelope
+    , LifecycleEnvelope
+    , lifecycleEnvelopeFromString
+    , lifecycleToOutbound
+    )
 
 {-| ACT-CLINEMM-OPD-02 — Strict wire codec for the pause-authority kernel.
 
@@ -203,3 +210,115 @@ encodeFault fault =
 
         KernelExecutionFailure ->
             "kernel_execution_failure"
+
+
+{-| ACT-CLINEMM-OPD-03-C4 — the lifecycle envelope: the diagnosis facts PLUS the
+INDEPENDENTLY PRODUCED host facts the lifecycle decision needs. Decoding is
+fail-closed exactly like the diagnosis envelope: a missing or wrong-typed host
+fact is a decode ERROR, never a defaulted `False`.
+-}
+type alias LifecycleEnvelope =
+    { requestId : String
+    , facts : Facts
+    , lifecycleFacts : LifecycleFacts
+    }
+
+
+lifecycleEnvelopeFromString : String -> Result Decode.Error LifecycleEnvelope
+lifecycleEnvelopeFromString jsonString =
+    Decode.decodeString lifecycleEnvelopeDecoder jsonString
+
+
+lifecycleEnvelopeDecoder : Decode.Decoder LifecycleEnvelope
+lifecycleEnvelopeDecoder =
+    Decode.map3 LifecycleEnvelope
+        (Decode.field "requestId" Decode.string)
+        (Decode.field "facts" factsDecoder)
+        (Decode.field "lifecycle" lifecycleFactsDecoder)
+
+
+lifecycleFactsDecoder : Decode.Decoder LifecycleFacts
+lifecycleFactsDecoder =
+    Decode.map2 LifecycleFacts
+        (Decode.field "heldOwnerResultConsumable" Decode.bool)
+        (Decode.field "ownerStillActive" Decode.bool)
+
+
+{-| Encode the closed lifecycle decision. `kind` and its payload are the sole
+semantic authority; the TS adapter decodes them fail-closed.
+-}
+lifecycleToOutbound : String -> PauseDiagnosis -> LifecycleDecision -> Value
+lifecycleToOutbound requestId diagnosis decision =
+    Encode.object
+        [ ( "kind", Encode.string "lifecycle" )
+        , ( "requestId", Encode.string requestId )
+        , ( "diagnosis", encodeDiagnosis diagnosis )
+        , ( "lifecycle", encodeLifecycle decision.lifecycle )
+        , ( "effect", encodeEffect decision.effect )
+        ]
+
+
+encodeLifecycle : Lifecycle -> Value
+encodeLifecycle lifecycle =
+    case lifecycle of
+        LifecycleRecovering ->
+            Encode.object [ ( "kind", Encode.string "recovering" ) ]
+
+        LifecycleFinalizing ->
+            Encode.object [ ( "kind", Encode.string "finalizing" ) ]
+
+        LifecycleActionablePause cause ->
+            Encode.object
+                [ ( "kind", Encode.string "actionable_pause" )
+                , ( "cause", encodeCause cause )
+                ]
+
+        LifecycleTerminal outcome ->
+            Encode.object
+                [ ( "kind", Encode.string "terminal" )
+                , ( "outcome", encodeTerminalOutcome outcome )
+                ]
+
+
+encodeTerminalOutcome : TerminalOutcome -> Value
+encodeTerminalOutcome outcome =
+    case outcome of
+        TerminalBlocked detail ->
+            Encode.object
+                [ ( "kind", Encode.string "blocked" )
+                , ( "detail", Encode.string detail )
+                ]
+
+        TerminalInternalExecutionError detail ->
+            Encode.object
+                [ ( "kind", Encode.string "internal_execution_error" )
+                , ( "detail", Encode.string detail )
+                ]
+
+
+encodeEffect : LifecycleEffect -> Value
+encodeEffect effect =
+    case effect of
+        EffectFailClosed ->
+            Encode.object [ ( "kind", Encode.string "fail_closed" ) ]
+
+        EffectNoOp ->
+            Encode.object [ ( "kind", Encode.string "no_op" ) ]
+
+        EffectAdmitReconciliation ->
+            Encode.object [ ( "kind", Encode.string "admit_reconciliation" ) ]
+
+        EffectHoldFinalization ->
+            Encode.object [ ( "kind", Encode.string "hold_finalization" ) ]
+
+        EffectAdmitActionablePause cause ->
+            Encode.object
+                [ ( "kind", Encode.string "admit_actionable_pause" )
+                , ( "cause", encodeCause cause )
+                ]
+
+        EffectPublishTerminal outcome ->
+            Encode.object
+                [ ( "kind", Encode.string "publish_terminal" )
+                , ( "outcome", encodeTerminalOutcome outcome )
+                ]
