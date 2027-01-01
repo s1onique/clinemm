@@ -83,7 +83,7 @@ const CLAIM_WITNESS_CASES: Readonly<Record<string, readonly string[]>> = {
 	],
 	"T-09": [
 		"T-09 (labels): the REAL `stateLabel` maps all eight phases to their exact label/glyph/live triple",
-		"T-09 (vocabulary): every canonical phase has a distinct label and the nine phases are all covered",
+		"T-09 (vocabulary): every canonical phase has a distinct label and the ten phases are all covered",
 		"T-09 (authority): the production entry point reads the CANONICAL projection, not the legacy phase",
 		"T-09 (host authority): the host-owned compaction override wins over the canonical shadow",
 		"T-09 (shadow authority): the canonical shadow wins over the legacy phase when it is authoritative",

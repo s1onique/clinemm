@@ -203,6 +203,16 @@ export function stateLabel(phase: TurnPhase | undefined): StateLabelProjection {
 			return { label: label ?? "Unknown", glyph: "!", live: false }
 		case "resumable":
 			return { label: label ?? "Unknown", glyph: "↻", live: false }
+		case "finalizing":
+			// ACT-CLINEMM-OPD-03-C3 W2b — ORDERED FINALIZATION. The owner's
+			// retained result is being consumed by an ACTUAL admitted
+			// continuation dispatch, so this is ACTIVE work: the clock keeps
+			// ticking (live: true). It is NOT a terminal state (no outcome is
+			// committed yet) and NOT a pause (no operator action is requested
+			// or authorized). Without this case the projection would fall
+			// through to the `default` branch and present "Unknown" while
+			// finalization is genuinely in flight.
+			return { label: label ?? "Unknown", glyph: "⋯", live: true }
 		case "terminal_non_success":
 			// ACT-CLINEMM-OPD-03-C1 — the task ENDED WITHOUT SUCCESS and is NOT
 			// resumable. It is a TERMINAL state (the clock stops, `live: false`)

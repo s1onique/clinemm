@@ -875,10 +875,20 @@ describe("ACT-CLINEMM-LIFECYCLE-EXECUTABLE-TURN-PHASE-CONTRACT01 / T-09", () => 
 		expect(stateLabel("terminal_non_success")).toEqual({ label: "Stopped", glyph: "■", live: false })
 	})
 
-	it("T-09 (vocabulary): every canonical phase has a distinct label and the nine phases are all covered", () => {
+	it("T-09 (vocabulary): every canonical phase has a distinct label and the ten phases are all covered", () => {
+		// ACT-CLINEMM-OPD-03-C3 (W2b) added the tenth canonical phase
+		// `finalizing` (ordered finalization: retained owner result being
+		// consumed by an admitted continuation). It MUST have its own
+		// distinct plain-language label — falling through to the projection's
+		// `default` branch would present "Unknown" during genuine work.
 		const labels = TURN_PHASE_VOCABULARY.map((phase) => stateLabel(phase).label)
-		expect(labels).toHaveLength(9)
-		expect(new Set(labels).size).toBe(9)
+		expect(labels).toHaveLength(10)
+		expect(new Set(labels).size).toBe(10)
+		expect(stateLabel("finalizing")).toEqual({
+			label: "Finalizing results…",
+			glyph: "⋯",
+			live: true,
+		})
 	})
 
 	it("T-09 (authority): the production entry point reads the CANONICAL projection, not the legacy phase", () => {
@@ -1570,10 +1580,11 @@ describe("ACT-CLINEMM-LIFECYCLE-EXECUTABLE-TURN-PHASE-CONTRACT01 / ownership map
 			expect(TURN_PHASE_WRITER_MAP[phase].length).toBeGreaterThan(0)
 			expect(TURN_PHASE_PROJECTION_AUTHORITY[phase].length).toBeGreaterThan(0)
 		}
-		// The vocabulary is exactly the NINE canonical phases (ACT-CLINEMM-OPD-03-C1
-		// added the closed `terminal_non_success` phase).
-		expect(TURN_PHASE_VOCABULARY).toHaveLength(9)
-		expect(new Set(TURN_PHASE_VOCABULARY).size).toBe(9)
+		// The vocabulary is exactly the TEN canonical phases (ACT-CLINEMM-OPD-03-C1
+		// added the closed `terminal_non_success` phase; ACT-CLINEMM-OPD-03-C3 W2b
+		// added the nonterminal `finalizing` phase for ordered finalization).
+		expect(TURN_PHASE_VOCABULARY).toHaveLength(10)
+		expect(new Set(TURN_PHASE_VOCABULARY).size).toBe(10)
 	})
 
 	it("G1: all nine pre-existing T-series claims keep their stable ids and their classification", () => {
