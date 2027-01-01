@@ -1,0 +1,17 @@
+subject model: tools/formal-verification/verification/ctx01c1.context-accounting.dfy sha256=4a22d936ffab152db9b57d995f9107ea1169073193f9fbf3f627ce4bb3b49c55
+subject harness: tools/formal-verification/verification/ctx01c1.correspondence-harness.dfy sha256=db5dcd10c36505a6311077028094ff018d5476b7862a3d7fc498ed0020d5fc9a
+subject production: apps/vscode/src/sdk/context-accounting-report.ts sha256=1b8ad2cb7406d8080e1b99c5f34257b8639ca014fa86e61675da5a097143ec02
+subject frozen-roster: tools/formal-verification/verification/ctx01c1.correspondence.ts sha256=549e3bbaca248dafe60a3b2197c10cd09aa6cd5f257f302faa5615bfa0c6515b
+subject successor-fixture: tools/formal-verification/verification/ctx01c5.correspondence.ts sha256=01825cc6fc64a73256cea8a00ef7d58ab306342e35def5ce57bfcd452b65ca5f
+oracle: /tmp/opd02c5-scratch/ctx01oracle.js
+oracle exit: 0
+oracle rows: 95
+premise R06-overflow: proved=true left[overflow=0 reportedInput=available] right[overflow=1 reportedInput=partial] -- lostEvidence = overflow > 0 (context-accounting-report.ts:501)
+premise R04-contested: proved=true left[consistent reportedInput=available] right[conflicting reportedInput=partial] -- lostEvidence |= record.contested (context-accounting-report.ts:457,501)
+premise C2-D03-unidentified: proved=true left[identified coverage=complete] right[unidentified coverage=partial] -- overall coverage requires unidentifiedDeliveries === 0 (C2 D03, :541)
+correspondence: compared=95 mismatches=0
+SUCCESSOR_MAPPED Q06#0 field[6]=reportedInputPresent: oracle=true -> successor=false (premise R06-overflow)
+SUCCESSOR_MAPPED Q09#1 field[2]=coverage: oracle=complete -> successor=partial (premise C2-D03-unidentified)
+SUCCESSOR_MAPPED Q14B#2 field[6]=reportedInputPresent: oracle=true -> successor=false (premise R04-contested)
+SUCCESSOR_MAPPED Q15C#0 field[6]=reportedInputPresent: oracle=true -> successor=false (premise R06-overflow)
+CORRESPONDENCE OK

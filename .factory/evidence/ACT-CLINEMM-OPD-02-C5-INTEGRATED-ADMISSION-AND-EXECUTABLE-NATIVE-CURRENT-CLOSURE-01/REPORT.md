@@ -172,11 +172,40 @@ These are deliberate, documented, load-bearing production predicates
 (`lostEvidence = overflow > 0 || lostPriorEvidence || contested` at `:501`;
 C2-D03 at `:541`). They are **not** a calculation regression and **not** a new
 production P0. Per ACT §3.3 they are **case-specific C2/R06/R04 premise
-expectations** requiring the versioned successor expectation mapping with the
-existing verified C2 relation and a real discriminator. No row was deleted, no
-historical expected output was overwritten, and no row is claimed as a pass.
+expectations**. No row was deleted, no historical expected output was
+overwritten, and no row is claimed as a pass.
 
-**This mapping is the outstanding W1a work and is NOT delivered.**
+### Residual-4 successor expectation mapping — DELIVERED with real discriminators
+
+The successor now carries a bounded, case-specific expectation map
+(`RESIDUAL_SUCCESSOR_EXPECTATIONS`) with **three real discriminators**
+(`proveResidualPremises()`), each driving the real production accumulator twice
+with ONLY the predicate under test changed:
+
+```
+premise R06-overflow:        proved=true left[overflow=0 reportedInput=available] right[overflow=1 reportedInput=partial] -- lostEvidence = overflow > 0 (:501)
+premise R04-contested:       proved=true left[consistent reportedInput=available] right[conflicting reportedInput=partial] -- lostEvidence |= record.contested (:457,501)
+premise C2-D03-unidentified: proved=true left[identified coverage=complete] right[unidentified coverage=partial] -- overall coverage requires unidentifiedDeliveries === 0 (C2 D03, :541)
+```
+
+An expectation is honoured **only** when the named premise is PROVED and the
+production field equals the declared successor value; any other differing field,
+or any unproved premise, remains a hard mismatch.
+
+**Strict GREEN** (`w1a/w1a-c5-successor-GREEN-95-0-raw.txt`, exit 0):
+
+```
+correspondence: compared=95 mismatches=0
+SUCCESSOR_MAPPED Q06#0  field[6]=reportedInputPresent: oracle=true     -> successor=false   (premise R06-overflow)
+SUCCESSOR_MAPPED Q09#1  field[2]=coverage:             oracle=complete  -> successor=partial (premise C2-D03-unidentified)
+SUCCESSOR_MAPPED Q14B#2 field[6]=reportedInputPresent: oracle=true     -> successor=false   (premise R04-contested)
+SUCCESSOR_MAPPED Q15C#0 field[6]=reportedInputPresent: oracle=true     -> successor=false   (premise R06-overflow)
+CORRESPONDENCE OK
+```
+
+Exactly **4** of the 95 rows carry a mapped field — nothing else is mapped, and
+the `mismatches=4` predecessor state is now `mismatches=0` with every difference
+attributed to a proved, documented production predicate.
 
 ---
 

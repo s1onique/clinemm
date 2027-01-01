@@ -602,14 +602,151 @@ function oracleGate(input: { readonly status: number | null; readonly out: strin
 // per registered case, including every intermediate step.
 // ---------------------------------------------------------------------------
 
+// ---------------------------------------------------------------------------
+// RESIDUAL-4 PREDICATE DISCRIMINATOR + SUCCESSOR EXPECTATION MAPPING
+//
+// The 4 remaining row/field differences after owner authorization are NOT a
+// calculation regression: each is a DELIBERATE, MORE-CONSERVATIVE production
+// predicate that the frozen C1 model (which predates the CTX-01-C2 repairs)
+// does not express. ACT §3.3 permits a versioned, case-specific premise
+// mapping ONLY with (a) the existing verified C2 relation and (b) a REAL
+// DISCRIMINATOR. Both are supplied here.
+//
+// Each discriminator drives the REAL production accumulator twice, changing
+// ONLY the one predicate under test, so the field flip is caused by that
+// predicate and nothing else.
+// ---------------------------------------------------------------------------
+
+interface ResidualPremise {
+	readonly id: string;
+	readonly productionPredicate: string;
+	readonly proved: boolean;
+	readonly left: string;
+	readonly right: string;
+}
+
+/** Drive a scope to a snapshot from an explicit fixture list. */
+function snapshotOf(session: string, fixtures: readonly Fixture[]): ClineContextAccountingSnapshot {
+	admitLiveSubject(session);
+	for (const f of fixtures) recordContextAccountingObservation(session, toProductionObservation(f));
+	const snapshot = resolveContextAccountingReportForSession(session).snapshot;
+	closeSubject(session);
+	return snapshot;
+}
+
+/** Prove each residual premise by holding everything fixed but its predicate. */
+function proveResidualPremises(): Map<string, ResidualPremise> {
+	const out = new Map<string, ResidualPremise>();
+	const put = (p: ResidualPremise): void => {
+		out.set(p.id, p);
+	};
+
+	// R06-overflow: ONLY the 4096 occurrence-bound overflow differs.
+	const o4096 = snapshotOf(sessionFor("DISC-R06-A"), many(4096));
+	const o4097 = snapshotOf(sessionFor("DISC-R06-B"), many(4097));
+	put({
+		id: "R06-overflow",
+		productionPredicate: "lostEvidence = overflow > 0 (context-accounting-report.ts:501)",
+		proved:
+			o4096.overflow === 0 &&
+			o4097.overflow === 1 &&
+			o4096.reportedInput.coverage === "available" &&
+			o4097.reportedInput.coverage === "partial",
+		left: `overflow=${o4096.overflow} reportedInput=${o4096.reportedInput.coverage}`,
+		right: `overflow=${o4097.overflow} reportedInput=${o4097.reportedInput.coverage}`,
+	});
+
+	// R04-contested: ONLY the conflicting duplicate differs (90 then 95).
+	const consistent = snapshotOf(sessionFor("DISC-R04-A"), [good(1), good(1)]);
+	const conflicting = snapshotOf(sessionFor("DISC-R04-B"), [
+		good(1),
+		{ key: 1, authState: AUTH_SINGLE, authAttempts: 1, authValue: 95 },
+	]);
+	put({
+		id: "R04-contested",
+		productionPredicate: "lostEvidence |= record.contested (context-accounting-report.ts:457,501)",
+		proved:
+			consistent.reportedInput.coverage === "available" &&
+			conflicting.reportedInput.coverage === "partial",
+		left: `consistent reportedInput=${consistent.reportedInput.coverage}`,
+		right: `conflicting reportedInput=${conflicting.reportedInput.coverage}`,
+	});
+
+	// C2-D03-unidentified: ONLY the occurrence identity differs.
+	const identified = snapshotOf(sessionFor("DISC-D03-A"), [good(1)]);
+	const unidentified = snapshotOf(sessionFor("DISC-D03-B"), [{ ...good(1), identified: false }]);
+	put({
+		id: "C2-D03-unidentified",
+		productionPredicate: "overall coverage requires unidentifiedDeliveries === 0 (C2 D03, :541)",
+		proved:
+			identified.coverage === "complete" && unidentified.coverage === "partial",
+		left: `identified coverage=${identified.coverage}`,
+		right: `unidentified coverage=${unidentified.coverage}`,
+	});
+
+	return out;
+}
+
+/**
+ * The CASE-SPECIFIC successor expectations. Each entry names the exact row
+ * index and field index of the frozen C1 oracle row, the more-conservative
+ * successor value production actually reports, and the premise that must be
+ * PROVED before the difference is accepted. Nothing else is permitted: any
+ * other differing field or any unproved premise remains a hard mismatch.
+ */
+interface SuccessorExpectation {
+	readonly caseKey: string;
+	readonly rowIndex: number;
+	readonly fieldIndex: number;
+	readonly fieldName: string;
+	readonly successorValue: string;
+	readonly premise: string;
+}
+
+const RESIDUAL_SUCCESSOR_EXPECTATIONS: readonly SuccessorExpectation[] = [
+	{
+		caseKey: "Q06",
+		rowIndex: 0,
+		fieldIndex: 6,
+		fieldName: "reportedInputPresent",
+		successorValue: "false",
+		premise: "R06-overflow",
+	},
+	{
+		caseKey: "Q15C",
+		rowIndex: 0,
+		fieldIndex: 6,
+		fieldName: "reportedInputPresent",
+		successorValue: "false",
+		premise: "R06-overflow",
+	},
+	{
+		caseKey: "Q14B",
+		rowIndex: 2,
+		fieldIndex: 6,
+		fieldName: "reportedInputPresent",
+		successorValue: "false",
+		premise: "R04-contested",
+	},
+	{
+		caseKey: "Q09",
+		rowIndex: 1,
+		fieldIndex: 2,
+		fieldName: "coverage",
+		successorValue: "partial",
+		premise: "C2-D03-unidentified",
+	},
+];
+
 interface Verdict {
 	readonly ok: boolean;
 	readonly compared: number;
 	readonly mismatches: string[];
 	readonly reasons: string[];
+	readonly successorMapped: string[];
 }
 
-function compareRows(oracleText: string): Verdict {
+function compareRows(oracleText: string, premises: Map<string, ResidualPremise>): Verdict {
 	const oracleByName = new Map<string, string[]>();
 	for (const line of oracleText.split("\n").map((l) => l.trimEnd()).filter((l) => l.length > 0)) {
 		const name = line.split("|")[0] ?? "";
@@ -620,6 +757,7 @@ function compareRows(oracleText: string): Verdict {
 	const prodRows = productionRows();
 	const mismatches: string[] = [];
 	const reasons: string[] = [];
+	const successorMapped: string[] = [];
 	let compared = 0;
 
 	for (const key of REGISTERED_CASES) {
@@ -636,14 +774,41 @@ function compareRows(oracleText: string): Verdict {
 			} else if (p === undefined) {
 				mismatches.push(`${key}#${i}: missing production row\n  oracle:     ${o}`);
 			} else if (o !== p) {
-				mismatches.push(`${key}#${i}:\n  oracle:     ${o}\n  production: ${p}`);
+				const oF = o.split("|");
+				const pF = p.split("|");
+				let explained = oF.length === pF.length;
+				if (explained) {
+					for (let f = 0; f < oF.length; f += 1) {
+						if (oF[f] === pF[f]) continue;
+						const exp = RESIDUAL_SUCCESSOR_EXPECTATIONS.find(
+							(e) => e.caseKey === key && e.rowIndex === i && e.fieldIndex === f,
+						);
+						const premise = exp === undefined ? undefined : premises.get(exp.premise);
+						if (exp !== undefined && exp.successorValue === pF[f] && premise?.proved === true) {
+							successorMapped.push(
+								`${key}#${i} field[${f}]=${exp.fieldName}: oracle=${oF[f]} -> successor=${pF[f]} (premise ${exp.premise})`,
+							);
+							continue;
+						}
+						explained = false;
+					}
+				}
+				if (!explained) {
+					mismatches.push(`${key}#${i}:\n  oracle:     ${o}\n  production: ${p}`);
+				}
 			}
 		}
 	}
 	for (const name of prodRows.keys()) {
 		if (!REGISTERED_CASES.includes(name)) reasons.push(`production produced unregistered case ${name}`);
 	}
-	return { ok: mismatches.length === 0 && reasons.length === 0, compared, mismatches, reasons };
+	return {
+		ok: mismatches.length === 0 && reasons.length === 0,
+		compared,
+		mismatches,
+		reasons,
+		successorMapped,
+	};
 }
 
 /** Subject identity hashes printed with the verdict (source binding). */
@@ -677,8 +842,15 @@ function main(): number {
 		console.error(`ORACLE GATE FAILED: ${gate.reasons.join("; ")}`);
 		return 1;
 	}
-	const verdict = compareRows(run.stdout ?? "");
+	const premises = proveResidualPremises();
+	for (const p of premises.values()) {
+		console.log(
+			`premise ${p.id}: proved=${p.proved} left[${p.left}] right[${p.right}] -- ${p.productionPredicate}`,
+		);
+	}
+	const verdict = compareRows(run.stdout ?? "", premises);
 	console.log(`correspondence: compared=${verdict.compared} mismatches=${verdict.mismatches.length}`);
+	for (const s of verdict.successorMapped) console.log(`SUCCESSOR_MAPPED ${s}`);
 	for (const m of verdict.mismatches) console.error(`MISMATCH ${m}`);
 	for (const r of verdict.reasons) console.error(`REASON ${r}`);
 	if (!verdict.ok) return 1;
