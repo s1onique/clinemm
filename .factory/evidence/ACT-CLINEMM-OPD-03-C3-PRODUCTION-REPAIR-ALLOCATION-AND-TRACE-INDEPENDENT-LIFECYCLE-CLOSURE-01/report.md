@@ -1412,4 +1412,86 @@ decoder `decodePauseAuthorityOutbound`.
 No dedicated C3-named witness yet for: **E06, E07, E08, E09, E10, E13, E14,
 E15, E16 (family), E18, E21**. Some behaviours are exercised inside the passing
 suites (a genuine completion in W3.4, drain in E23, faults in E20, recovery
+
+## S5 addendum, part 11 — rows E06/E16, E07, E08, E15, E18 executed
+
+All on the repaired subject; every row an actual vitest run with observed output.
+Production repair commit `258c3fd1dac9443e0cd6af6d48a9b1f29d58c097`.
+
+### E06/E16 — other close-lifecycle authorities conserved
+`apps/vscode/src/sdk/__tests__/opd03-c3-e06e16.conservation-of-other-authorities.test.ts`
+— **5/5**. Real compiled kernel via `classifyPauseAuthority`; the writer
+vocabulary read from the actual compiled `Policy.decide` (not invented).
+
+- every other closed writer keeps its OWN cause and is never collapsed into
+  `completion_hold_dead_end`: `controller-cancel-task`,
+  `task-control-cancel-no-active-session`,
+  `mode-coordinator-mode-switch-resumable`,
+  `session-event-turn-complete-containment-failed-resumable`,
+  `session-event-bcb-hold-resumable` (causes distinct, asserted);
+- every BCB hold reason retained and not a dead end:
+  `suppress_originating_completion`, `unresolved_containment_failure`,
+  `owner_still_running`, `held_obligation`, `outstanding_autonomous_work`;
+- the two operator-cancellation writers keep an independent operator authority
+  (caused, not a fault, not the dead end);
+- an unknown writer still fails closed: `unrecognized_producer_token`;
+- the interrupted writer is the only one whose cause the applied evidence
+  decides.
+
+### E08 — ordinary fully authorized success (host-lifecycle suite, +1)
+Real runtime `"complete"` shape: status `completed`; the obligation discharged
+through the production `attest_completion` (`attestOutcomes` contains
+`committed`); `completed` published **exactly once**; zero
+`terminal_non_success`; zero `resumable`. I02 success conservation.
+
+### E15 — duplicate/late terminal delivery is idempotent, +1
+The same terminal events delivered a second time: still exactly ONE
+`terminal_non_success`; nothing resurrected (`resumable` 0, `completed` 0,
+continuations 0). I08.
+
+### E18 — terminal effects and residual truth, +1
+Exactly one `terminal_non_success`; no success-bearing or work-granting effect
+(`completed`/`awaiting_followup`/`resumable` 0, continuations 0); the ledger is
+not rewritten (`attestOutcomes` no `committed`, no `root=attested`,
+no `root=verified`); the residual partial report survives.
+
+### E07 — pending owned drain withheld, released drain terminal committed, +1
+`hasRunningBackgroundJobForOwner: () => drainRunning` (the real production
+query); the release lever is `reevaluateDeferredCompletionBarrier()`.
+
+```
+[E07] after release writes: [] final phase: idle
+[E07] after re-delivery writes: [{"phase":"terminal_non_success","writerId":"session-event-turn-complete-terminal-non-success","terminalOutcome":{"kind":"terminal_non_success","disposition":"blocked","cause":"completion_hold_dead_end","occurrence":"run_5CeU7zEd"}}] final phase: terminal_non_success
+```
+
+Phase 1 (drain in flight ⇒ `terminal_non_success` 0) is the I09 withholding.
+Phase 2 was at first NOT observed: the barrier re-evaluation committed nothing.
+The cause was then read from the real seam
+(`sdk-session-event-coordinator.ts:4413`): on the interrupted-run path the
+completion-commit **marker is absent**, so the method takes the marker-missing
+branch, calls `settleRequiredResultConsumption()` and returns — it never re-runs
+the terminal decision. The real admitted trigger is the **re-delivery** of the
+terminal event after the drain released, which commits exactly one truthful
+completion dead end bound to the accepted occurrence. **No production change
+was needed**; the earlier "residual defect" possibility is refuted.
+
+### Cumulative executed rows on the repaired subject (63)
+
+| Suite | Result |
+| --- | --- |
+| host-lifecycle (W3.1–W3.5, E01, E02, E03, E07, E08, E15, E18, E19, E22/E24, E23×2, W2b, diagnostics-OFF RED) | 19/19 |
+| `opd03-c3-e20.integrity-fault-admission` | 11/11 |
+| `opd03-c3-e26.pause-admission-census` | 9/9 |
+| webview `opd03-c3-e11.terminal-surface` | 4/4 |
+| webview `opd03-c3-e25.activity-status` | 4/4 |
+| `opd03-c3-w2c.host-resume-guard` | 5/5 |
+| `opd03-c3-e04e05e17.occurrence-and-failclosed` | 6/6 |
+| `opd03-c3-e06e16.conservation-of-other-authorities` | 5/5 |
+
+### Roster gap remaining (measured)
+
+No dedicated C3-named witness yet for **E09, E13, E14, E21**; **E10** is
+covered only at the kernel seam (the two operator-cancellation writers) and its
+full coordinator-level owner/action behaviour is still owed.
+
 budget in E22/E24), but they are not separately asserted roster rows.
