@@ -47,12 +47,13 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { getSdkAbortCauseSnapshots } from "@cline/core"
 import type { AgentModel, AgentModelEvent, AgentModelRequest, AgentRuntimeEvent, AgentTool } from "@cline/shared"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { subscribeCanonicalRuntimeEventsToShadow } from "../canonical-event-subscription"
 import { MessageIdMinter } from "../message-id-minter"
 import { MessageTranslatorState, translateSessionEvent } from "../message-translator"
-import { modelBehaviorTraceSink, setModelBehaviorTraceEnabled } from "../model-behavior-trace-runtime"
+import { _resetModelBehaviorTrace, modelBehaviorTraceSink, setModelBehaviorTraceEnabled } from "../model-behavior-trace-runtime"
 import { SdkSessionEventCoordinator } from "../sdk-session-event-coordinator"
 import { composeTaskWorkLedgerBeforeModel } from "../task-work-ledger/before-model-composition"
 import { composeTaskWorkLedgerBeforeTool } from "../task-work-ledger/before-tool-admission"
@@ -1076,6 +1077,83 @@ describe("ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host
 		// verify the root, clear blockers, or advertise success.
 		expect(outcome.ledgerState).not.toContain("root=attested")
 		expect(outcome.ledgerState).not.toContain("root=verified")
+		expect(outcome.ledgerState).not.toContain("verified")
+		expect(outcome.attestOutcomes).not.toContain("committed")
+	})
+
+	/**
+	 * ACT-CLINEMM-OPD-03-C3 — P0-A RESIDUAL RED, DIAGNOSTICS **OFF**.
+	 *
+	 * THE DEFECT
+	 * ----------
+	 * The C1 cutover of the applied completion dead end to the terminal
+	 * non-success is only reachable while DIAGNOSTIC TRACING retains the
+	 * applied-stop snapshot of this occurrence. The lawful production default
+	 * is an explicit operator OFF override, and with tracing OFF the
+	 * production recorder retains NOTHING: the coordinator's only source of
+	 * applied-stop evidence is empty, the compiled Elm kernel answers with its
+	 * own `NoMatchingAppliedTerminal` integrity fault, and the lifecycle falls
+	 * straight back to the `resumable` writer — the actionable pause that
+	 * offers the operator a Resume Task affordance for a TERMINAL dead end.
+	 *
+	 * This witness therefore drives the SAME real production seam as E01, with
+	 * the SAME operational facts, with diagnostics explicitly OFF. It asserts
+	 * the SAME truthful outcome E01 asserts with diagnostics ON, so the two
+	 * arms together prove that DIAGNOSTICS CANNOT AUTHORIZE A LIFECYCLE
+	 * TRANSITION (I10/I11).
+	 *
+	 * EVIDENCE CLASS: SYNTHETIC_REAL_PRODUCTION_SEAM.
+	 */
+	it("OPD-03 C3 RED — diagnostics OFF: an applied completion dead end must still commit the terminal non-success", async () => {
+		process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "1"
+
+		// THE LAWFUL OPERATOR OVERRIDE — diagnostics OFF. This is the genuine
+		// production OFF configuration: the recorder retains NOTHING, so no
+		// diagnostic snapshot of this occurrence can exist to be consulted.
+		setModelBehaviorTraceEnabled(false)
+		// A FRESH identity, and the retention is cleared so no prior
+		// occurrence's retained snapshot can be mistaken for this one.
+		_resetModelBehaviorTrace()
+
+		const OFF_SESSION = "SESSION-OPD03-C3-TRACE-OFF"
+		const outcome = await driveRealRuntime(OFF_SESSION, true)
+
+		// THE OPERATIONAL FACTS ARE IDENTICAL TO THE E01 ON ARM: an applied
+		// completion dead end with the partial report preserved.
+		expect(outcome.status).toBe("aborted")
+		expect(outcome.reason ?? "").toContain("twl_completion_hold_dead_end")
+		expect(outcome.assistantTexts.join("\n")).toContain("THE-PARTIAL-REPORT")
+		expect(outcome.runId).not.toBeNull()
+
+		// NO diagnostic snapshot of this occurrence was retained: the decision
+		// under test cannot have read one, so any decision it makes is
+		// trace-INDEPENDENT by construction.
+		const retained = getSdkAbortCauseSnapshots().filter((s) => s.identity.sessionId === OFF_SESSION)
+		expect(retained.length, `diagnostics OFF must retain no snapshot, yet ${retained.length} were retained`).toBe(0)
+
+		const h = makeHarness(OFF_SESSION)
+		const delivered = await deliverRuntimeEvents(h, outcome.runtimeEvents, h.activeSessionId)
+		expect(delivered.delivered).toBeGreaterThan(0)
+		expect(delivered.terminalReason).toBe("aborted")
+		// THE ACCEPTED EXECUTION OCCURRENCE IS STILL BOUND — the occurrence
+		// identity comes from the accepted transition, NOT from diagnostics.
+		expect(h.translatorState.turnInterruptedOccurrence()).toBe(outcome.runId)
+
+		const writes = h.phaseWrites()
+
+		// THE REQUIRED TRUTHFUL OUTCOME — identical to the ON arm.
+		expect(
+			writes.filter((w) => w.phase === "resumable"),
+			`QUESTION: does an applied completion dead end still publish the actionable pause with diagnostics OFF? writes: ${JSON.stringify(writes)}; retained snapshots: ${retained.length}`,
+		).toHaveLength(0)
+		expect(writes.filter((w) => w.phase === "completed")).toHaveLength(0)
+		expect(writes.filter((w) => w.phase === "awaiting_followup")).toHaveLength(0)
+		expect(writes.filter((w) => w.phase === "error")).toHaveLength(0)
+		expect(h.tracker.currentPhase).toBe("terminal_non_success")
+		expect(h.tracker.get().terminalOutcome?.disposition).toBe("blocked")
+
+		// NO false success and NO fabricated work authority.
+		expect(outcome.ledgerState).not.toContain("root=attested")
 		expect(outcome.ledgerState).not.toContain("verified")
 		expect(outcome.attestOutcomes).not.toContain("committed")
 	})

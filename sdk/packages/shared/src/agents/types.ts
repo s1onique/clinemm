@@ -380,6 +380,19 @@ export interface AgentDoneEvent extends AgentEventMetadata {
 	 * it cannot bind any occurrence — it degrades to `unavailable`.
 	 */
 	runId?: string;
+	/**
+	 * ACT-CLINEMM-OPD-03-C3 — THE APPLIED-STOP OPERATIONAL FACT carried on the
+	 * operational terminal event.
+	 *
+	 * It is the runtime's OWN committed application fact (built at the
+	 * boundary that commits the terminal disposition), so the host can decide
+	 * the lifecycle WITHOUT consulting diagnostic retention: the decision is
+	 * identical whether diagnostic tracing is OFF or ON (I10).
+	 *
+	 * ABSENT when no controlled stop was applied. A consumer that does not
+	 * receive it must fail closed rather than infer an application.
+	 */
+	appliedStop?: import("../agent").AgentAppliedStopRecord;
 }
 
 export interface AgentErrorEvent extends AgentEventMetadata {

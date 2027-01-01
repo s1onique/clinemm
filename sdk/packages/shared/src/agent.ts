@@ -2074,4 +2074,64 @@ export interface AgentRunResult {
 	messages: readonly AgentMessage[];
 	usage: AgentUsage;
 	error?: Error;
+	/**
+	 * ACT-CLINEMM-OPD-03-C3 — THE APPLIED-STOP OPERATIONAL FACT.
+	 *
+	 * THE REAL COMMITTED APPLICATION BOUNDARY, ON THE OPERATIONAL CARRIER.
+	 *
+	 * The runtime decides a controlled stop at its request boundary
+	 * (`applyStopControl`), and the run's terminal disposition is committed
+	 * LATER, at the terminal commit boundary of the run loop. This record is
+	 * built there — at the boundary that actually commits the disposition —
+	 * from the REQUEST identity the authority recorded and the status that was
+	 * committed. It is therefore an APPLICATION fact, never a request.
+	 *
+	 * WHY IT IS ON THE RESULT
+	 * -----------------------
+	 * The result is the operational carrier every consumer already receives
+	 * (`run-finished` -> `done`). Carrying the fact HERE means the host can
+	 * decide the lifecycle from the runtime's OWN committed facts WITHOUT
+	 * consulting any diagnostic retention: the decision is identical whether
+	 * diagnostic tracing is OFF or ON (I10).
+	 *
+	 * ABSENT when no controlled stop was applied (a normal completion, a
+	 * provider failure, an operator cancellation that no stop authority
+	 * requested). Absence is honest: it is never a fabricated `applied`.
+	 */
+	appliedStop?: AgentAppliedStopRecord;
+}
+
+/**
+ * ACT-CLINEMM-OPD-03-C3 — the closed, typed APPLIED-STOP operational fact.
+ *
+ * Every field is either a closed-vocabulary token recorded by the authority
+ * that actually decided the stop, or absent. There is no free-form reason and
+ * no derived/guessed value: a consumer that cannot establish the application
+ * from these facts must fail closed rather than infer one.
+ */
+export interface AgentAppliedStopRecord {
+	/** Schema version of this operational fact. */
+	schemaVersion: 1;
+	/**
+	 * The execution-run identity the application is bound to. It is the SAME
+	 * identity the terminal event carries, so an accepted transition binds to
+	 * THIS occurrence and never to a session or a recency window.
+	 */
+	runId: string;
+	/** The terminal status the runtime ACTUALLY committed. */
+	terminalStatus: "completed" | "aborted" | "failed";
+	/**
+	 * Whether the requested stop was APPLIED by the committed disposition.
+	 * `not_applied` is a truthful outcome: the run ended for another reason.
+	 */
+	applicationOutcome: "applied" | "not_applied";
+	/**
+	 * The abort origin recorded at the REQUEST boundary (e.g.
+	 * `runtime_controlled_stop`). Captured there, not reconstructed here.
+	 */
+	abortOrigin?: string;
+	/** The closed stop authority that requested the stop. */
+	stopAuthority?: string;
+	/** The closed stop reason the authority recorded. */
+	stopReason?: string;
 }

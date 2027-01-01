@@ -2337,8 +2337,24 @@ export class AgentRuntime {
 				 * borrowed one.
 				 */
 				readonly stopAuthority: AgentRuntimeStopAuthority | undefined;
+				/**
+				 * ACT-CLINEMM-OPD-03-C3 — the ABORT ORIGIN recorded at the
+				 * REQUEST boundary for this stop. It is carried here so the
+				 * applied-stop operational fact (built at the commit
+				 * boundary) reports the origin the authority recorded, never
+				 * a reconstructed one.
+				 */
+				readonly abortOrigin: AgentRuntimeAbortOrigin | undefined;
 		  }
 		| undefined;
+	/**
+	 * ACT-CLINEMM-OPD-03-C3 — the abort origin recorded at the REQUEST
+	 * boundary when the run was aborted OUTSIDE a controlled stop (the public
+	 * abort API / operator cancellation). Consumed at the commit boundary to
+	 * build the applied-stop operational fact, so an operator interruption is
+	 * classified from RUNTIME FACTS and not from diagnostic retention.
+	 */
+	private pendingAbortOrigin: AgentRuntimeAbortOrigin | undefined;
 	/**
 	 * ACT-CLINEMM-AUTONOMOUS-EXECUTION-RECOVERY-01 (R1).
 	 *
@@ -3189,6 +3205,10 @@ export class AgentRuntime {
 		// tracker, and any other direct abort path) keeps it, so every
 		// supported stop producer reports its own attribution instead of
 		// reporting none.
+		// ACT-CLINEMM-OPD-03-C3 — the REQUEST-boundary origin is captured here
+		// so the applied-stop operational fact built at the commit boundary
+		// reports the origin the caller declared, never a reconstruction.
+		this.pendingAbortOrigin = origin ?? "unknown";
 		const isOperatorCancellation = origin === "explicit_abort_request";
 		// ACT-CLINEMM-RUNTIME-CONTROLLED-STOP-CAUSAL-CLOSURE-01-CORRECTION-01
 		// (W1): a RUNTIME-controlled stop that declares NO authority still
@@ -7810,6 +7830,12 @@ export class AgentRuntime {
 			// It joins to the requested stop through the recorded terminal
 			// evaluation identity, so the exported evidence carries the
 			// chain REQUESTED -> APPLIED rather than an assumed outcome.
+			// ACT-CLINEMM-OPD-03-C3 — THE PENDING APPLICATION IDENTITY is
+			// captured BEFORE the diagnostic observation consumes it. This is
+			// the SAME request identity the authority recorded at the request
+			// boundary; it is read here, at the boundary that commits the
+			// disposition, so the record built below is an APPLICATION fact.
+			const pendingAppliedStop = this.pendingExecutionStagnationTerminalApplication;
 			this.observeExecutionStagnationTerminalApplication(status);
 			this.state.lastError = normalized.message;
 			this.state.lastErrorClass = errorClass;
@@ -7855,6 +7881,33 @@ export class AgentRuntime {
 							? normalized
 							: undefined,
 			};
+			// ACT-CLINEMM-OPD-03-C3 — THE APPLIED-STOP OPERATIONAL FACT.
+			//
+			// Built HERE, at the boundary that ACTUALLY committed the run's
+			// terminal disposition, from the REQUEST identity the authority
+			// recorded and the status that was committed. It is therefore an
+			// APPLICATION fact — never a request — and it travels on the
+			// operational result, so the host can decide the lifecycle WITHOUT
+			// consulting any diagnostic retention (I10).
+			const appliedStopOrigin =
+				pendingAppliedStop?.abortOrigin ?? this.pendingAbortOrigin;
+			this.pendingAbortOrigin = undefined;
+			if (appliedStopOrigin !== undefined) {
+				result.appliedStop = {
+					schemaVersion: 1,
+					runId: result.runId,
+					terminalStatus: status,
+					applicationOutcome:
+						status === "aborted" ? "applied" : "not_applied",
+					abortOrigin: appliedStopOrigin,
+					...(pendingAppliedStop?.stopAuthority !== undefined
+						? { stopAuthority: pendingAppliedStop.stopAuthority }
+						: {}),
+					...(pendingAppliedStop?.stopReason !== undefined
+						? { stopReason: pendingAppliedStop.stopReason }
+						: {}),
+				};
+			}
 			this.config.logger?.log?.("Agent loop caught error", {
 				severity: status === "failed" ? "error" : "warn",
 				agentId: this.state.agentId,
@@ -10520,6 +10573,7 @@ export class AgentRuntime {
 				terminalEvaluationSeq: evaluation.seq,
 				stopReason: "bounded_recovery_exhausted",
 				stopAuthority: "bounded_recovery_latch",
+				abortOrigin: "runtime_controlled_stop",
 			};
 			this.observeRunAbortRequested(
 				"runtime_controlled_stop",
@@ -10555,6 +10609,7 @@ export class AgentRuntime {
 				terminalEvaluationSeq: evaluation.seq,
 				stopReason: "observation_capacity_exhausted",
 				stopAuthority: "observation_capacity",
+				abortOrigin: "runtime_controlled_stop",
 			};
 			this.observeRunAbortRequested(
 				"runtime_controlled_stop",
@@ -15517,6 +15572,7 @@ export class AgentRuntime {
 				terminalEvaluationSeq: evaluation.seq,
 				stopReason,
 				stopAuthority: authority,
+				abortOrigin: "runtime_controlled_stop",
 			};
 		} else if (authority === "completion_gate") {
 			// ACT-CLINEMM-TWL-TAC-01-C4 (R03) — THE COMPLETION-GATE STOP IS
@@ -15542,6 +15598,7 @@ export class AgentRuntime {
 				terminalEvaluationSeq: undefined,
 				stopReason,
 				stopAuthority: authority,
+				abortOrigin: "runtime_controlled_stop",
 			};
 		}
 		// ACT-CLINEMM-RUNTIME-CONTROLLED-STOP-CAUSAL-CLOSURE-01 (W1):

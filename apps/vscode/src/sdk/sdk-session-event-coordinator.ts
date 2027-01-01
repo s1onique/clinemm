@@ -1573,7 +1573,20 @@ export class SdkSessionEventCoordinator {
 	private classifyAcceptedAppliedStop(expectedOccurrence: string | undefined): { readonly cause: string } | undefined {
 		try {
 			const sessionId = this.options.sessions.getActiveSession?.()?.sessionId
-			const resolution = resolvePauseCauseForWriter(RUNTIME_INTERRUPTION_WRITER, sessionId, expectedOccurrence)
+			// ACT-CLINEMM-OPD-03-C3 — the runtime's OWN committed applied-stop
+			// fact for THIS terminal event, when the event carried one. It
+			// crosses the operational path independently of diagnostic
+			// tracing, so the kernel reaches the SAME decision with
+			// diagnostics OFF or ON (I10). The Elm kernel remains the SOLE
+			// classification authority: this only supplies the fact.
+			const operationalAppliedStop = this.options.messageTranslatorState.turnAppliedStopRecord?.()
+			const resolution = resolvePauseCauseForWriter(
+				RUNTIME_INTERRUPTION_WRITER,
+				sessionId,
+				expectedOccurrence,
+				undefined,
+				operationalAppliedStop,
+			)
 			if (resolution === undefined) return undefined
 			// An integrity fault keeps `cause: "unavailable"` — it establishes no
 			// stop cause and authorizes nothing (I11).

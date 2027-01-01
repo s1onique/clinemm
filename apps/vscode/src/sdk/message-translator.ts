@@ -217,6 +217,56 @@ function readSessionEventId(event: CoreSessionEvent): string | undefined {
 	return trimmed
 }
 
+/**
+ * ACT-CLINEMM-OPD-03-C3 — STRICT STRUCTURAL DECODE of the runtime's committed
+ * applied-stop operational fact carried on the terminal event.
+ *
+ * The decoder is deliberately strict and CLOSED:
+ *   - the schema version must be the known `1`;
+ *   - `runId` must be a non-empty string;
+ *   - `terminalStatus` must be one of the closed status vocabulary;
+ *   - `applicationOutcome` must be `applied` or `not_applied`;
+ *   - the optional tokens are admitted only when they are non-empty strings.
+ *
+ * A malformed record is DISCARDED (returns `undefined`) rather than coerced:
+ * a consumer that cannot establish the applied stop from the runtime's own
+ * facts must fail closed, never infer one.
+ */
+function readAppliedStopRecord(value: unknown): import("@cline/shared").AgentAppliedStopRecord | undefined {
+	if (value === null || typeof value !== "object" || Array.isArray(value)) {
+		return undefined
+	}
+	const record = value as Record<string, unknown>
+	if (record.schemaVersion !== 1) {
+		return undefined
+	}
+	const runId = record.runId
+	const terminalStatus = record.terminalStatus
+	const applicationOutcome = record.applicationOutcome
+	if (typeof runId !== "string" || runId.length === 0) {
+		return undefined
+	}
+	if (terminalStatus !== "completed" && terminalStatus !== "aborted" && terminalStatus !== "failed") {
+		return undefined
+	}
+	if (applicationOutcome !== "applied" && applicationOutcome !== "not_applied") {
+		return undefined
+	}
+	const optionalToken = (raw: unknown): string | undefined => (typeof raw === "string" && raw.length > 0 ? raw : undefined)
+	const abortOrigin = optionalToken(record.abortOrigin)
+	const stopAuthority = optionalToken(record.stopAuthority)
+	const stopReason = optionalToken(record.stopReason)
+	return {
+		schemaVersion: 1,
+		runId,
+		terminalStatus,
+		applicationOutcome,
+		...(abortOrigin !== undefined ? { abortOrigin } : {}),
+		...(stopAuthority !== undefined ? { stopAuthority } : {}),
+		...(stopReason !== undefined ? { stopReason } : {}),
+	}
+}
+
 // ---------------------------------------------------------------------------
 // State tracking for partial messages
 // ---------------------------------------------------------------------------
@@ -663,6 +713,16 @@ export class MessageTranslatorState {
 	 * synthesized here.
 	 */
 	private turnInterruptionOccurrence: string | undefined
+	/**
+	 * ACT-CLINEMM-OPD-03-C3 — THE APPLIED-STOP OPERATIONAL FACT the runtime
+	 * committed for THIS terminal event.
+	 *
+	 * Captured from the terminal `done` event the runtime produced (its own
+	 * committed application fact), NOT from diagnostic retention. It is what
+	 * lets the coordinator decide the lifecycle from runtime facts alone, so
+	 * the decision is identical with diagnostic tracing OFF or ON (I10).
+	 */
+	private turnAppliedStop: import("@cline/shared").AgentAppliedStopRecord | undefined
 
 	/**
 	 * Record whether this turn was interrupted by the runtime
@@ -672,11 +732,29 @@ export class MessageTranslatorState {
 	 * `occurrence` is the terminal event's own execution-run identity. It is
 	 * recorded ONLY together with the interruption classification: a
 	 * non-interrupted termination or an absent identity clears it.
+	 *
+	 * `appliedStop` is the runtime's own committed applied-stop fact carried
+	 * on the SAME terminal event. It is recorded only together with the
+	 * interruption classification, and cleared with it.
 	 */
-	setTurnInterrupted(interrupted: boolean, occurrence?: string): void {
+	setTurnInterrupted(
+		interrupted: boolean,
+		occurrence?: string,
+		appliedStop?: import("@cline/shared").AgentAppliedStopRecord,
+	): void {
 		this.turnInterrupted = interrupted
 		this.turnInterruptionOccurrence =
 			interrupted && typeof occurrence === "string" && occurrence.length > 0 ? occurrence : undefined
+		this.turnAppliedStop = interrupted ? appliedStop : undefined
+	}
+
+	/**
+	 * ACT-CLINEMM-OPD-03-C3 — the runtime's OWN committed applied-stop fact for
+	 * this termination, when the terminal event carried one. Absent otherwise;
+	 * a consumer must fail closed rather than infer an application.
+	 */
+	turnAppliedStopRecord(): import("@cline/shared").AgentAppliedStopRecord | undefined {
+		return this.turnAppliedStop
 	}
 
 	/**
@@ -2967,9 +3045,15 @@ function translateAgentEvent(
 			// coordinator binds it to the accepted transition; a `done` event
 			// that carries no identity supplies none (never a guess).
 			const interruptionRunId = (event as { runId?: unknown }).runId
+			// ACT-CLINEMM-OPD-03-C3 — the runtime's OWN committed applied-stop
+			// fact travels on the SAME terminal event. It is captured here
+			// (validated structurally, never inferred) so the coordinator can
+			// decide the lifecycle from runtime facts with diagnostics OFF.
+			const interruptionAppliedStop = readAppliedStopRecord((event as { appliedStop?: unknown }).appliedStop)
 			state.setTurnInterrupted(
 				event.reason === "aborted",
 				typeof interruptionRunId === "string" ? interruptionRunId : undefined,
+				interruptionAppliedStop,
 			)
 
 			// A turn can terminate with done(reason:"error") without a separate

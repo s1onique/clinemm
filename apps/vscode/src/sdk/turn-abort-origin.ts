@@ -294,13 +294,20 @@ export function resolvePauseCauseForWriter(
 	sessionId: string | undefined,
 	expectedOccurrence?: string,
 	holdReason?: string,
+	operationalAppliedStop?: import("@cline/shared").AgentAppliedStopRecord,
 ): PauseCauseResolution | undefined {
 	// ACT-CLINEMM-OPD-02 — the compiled Elm pause authority is the SOLE
 	// classification authority. This function does only the strict adapter
 	// duties (acquire identity-bound facts, invoke the kernel, map the closed
 	// diagnosis). Every causal decision lives in
 	// apps/vscode/elm/pause-authority/src/Policy.elm.
-	const facts = buildPauseAuthorityFacts(writerId, sessionId, expectedOccurrence, holdReason)
+	//
+	// ACT-CLINEMM-OPD-03-C3 — the facts acquisition now takes the runtime's
+	// OWN committed applied-stop operational fact when the accepted
+	// transition supplies one. That fact crosses the operational path
+	// independently of diagnostic tracing, so the kernel reaches the SAME
+	// decision with diagnostics OFF or ON (I10).
+	const facts = buildPauseAuthorityFacts(writerId, sessionId, expectedOccurrence, holdReason, operationalAppliedStop)
 	const diagnosis = classifyPauseAuthority(facts)
 	return resolutionFromDiagnosis(writerId, sessionId, expectedOccurrence, diagnosis)
 }
@@ -316,6 +323,7 @@ export function buildPauseAuthorityFacts(
 	sessionId: string | undefined,
 	expectedOccurrence: string | undefined,
 	holdReason?: string,
+	operationalAppliedStop?: import("@cline/shared").AgentAppliedStopRecord,
 ): PauseAuthorityFacts {
 	const base = {
 		writerId,
@@ -329,6 +337,34 @@ export function buildPauseAuthorityFacts(
 	}
 	if (sessionId === undefined || expectedOccurrence === undefined || expectedOccurrence.length === 0) {
 		return { ...base, evidence: { state: "identity_missing" } }
+	}
+	// ACT-CLINEMM-OPD-03-C3 — THE OPERATIONAL APPLIED-STOP FACT FIRST.
+	//
+	// The runtime commits its applied-stop fact at the boundary that ACTUALLY
+	// applies the stop, and it crosses the operational path independently of
+	// diagnostic tracing. It is therefore the PRIMARY evidence source: the
+	// kernel reaches the same decision with diagnostics OFF or ON (I10).
+	//
+	// The fact is admitted ONLY when it is bound to the SAME accepted
+	// occurrence. A fact for a different occurrence establishes nothing —
+	// `none` — and is never substituted for this one.
+	if (operationalAppliedStop !== undefined) {
+		if (operationalAppliedStop.runId !== expectedOccurrence) {
+			return { ...base, evidence: { state: "none" } }
+		}
+		return {
+			...base,
+			evidence: {
+				state: "unique",
+				terminalStatus: operationalAppliedStop.terminalStatus,
+				terminalOutcome: operationalAppliedStop.applicationOutcome,
+				...(operationalAppliedStop.abortOrigin !== undefined ? { abortOrigin: operationalAppliedStop.abortOrigin } : {}),
+				...(operationalAppliedStop.stopAuthority !== undefined
+					? { stopAuthority: operationalAppliedStop.stopAuthority }
+					: {}),
+				...(operationalAppliedStop.stopReason !== undefined ? { stopReason: operationalAppliedStop.stopReason } : {}),
+			},
+		}
 	}
 	try {
 		const lookup = lookupSnapshotsForOccurrence(sessionId, expectedOccurrence)

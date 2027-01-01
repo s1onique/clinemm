@@ -534,6 +534,13 @@ export class RuntimeEventAdapter {
 		 * specific execution occurrence. Absent when the producer has none.
 		 */
 		runId?: string;
+		/**
+		 * ACT-CLINEMM-OPD-03-C3 — THE APPLIED-STOP OPERATIONAL FACT the runtime
+		 * committed at its terminal boundary. Carried through to the terminal
+		 * `done` event so the host decides the lifecycle from RUNTIME FACTS and
+		 * never from diagnostic retention (I10).
+		 */
+		appliedStop?: import("@cline/shared").AgentAppliedStopRecord;
 	}): AgentEvent[] {
 		const usage: LegacyAgentUsage = {
 			inputTokens: result.usage.inputTokens,
@@ -557,6 +564,9 @@ export class RuntimeEventAdapter {
 				usage,
 				...(typeof result.runId === "string" && result.runId.length > 0
 					? { runId: result.runId }
+					: {}),
+				...(result.appliedStop !== undefined
+					? { appliedStop: result.appliedStop }
 					: {}),
 			},
 		];
