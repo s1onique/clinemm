@@ -86,6 +86,15 @@ export const UNEXERCISED_SUBKEY_ARMS: readonly string[] = [
 	"E24:storage-write-failure",
 	"E24:expiry-clock-rollback",
 	"E26:elm-admission-before-effect",
+	// NOT discharged by the elimination lane. The E11 rendered-surface witness
+	// (opd03-c3-e11.terminal-surface.test.tsx, vitest, 4 pass) asserts the
+	// header ("Stopped", never Complete/Working/Paused), the absence of a
+	// Resume affordance and the absence of a diagnostic leak — but its render
+	// harness supplies only TaskHeaderTelemetry + ActionButtons over a
+	// `resume_task` fixture, so NO retained report row is in the rendered tree.
+	// The report is proven RETAINED at the coordinator level (E01, E02) and
+	// NOT proven RENDERED. Closing this needs a rendered-report harness.
+	"E11:rendered-report",
 ]
 
 /** The executed controls that discharge the three arms above. */
