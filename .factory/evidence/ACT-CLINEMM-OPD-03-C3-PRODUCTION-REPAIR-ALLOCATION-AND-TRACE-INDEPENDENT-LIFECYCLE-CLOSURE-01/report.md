@@ -1494,4 +1494,37 @@ No dedicated C3-named witness yet for **E09, E13, E14, E21**; **E10** is
 covered only at the kernel seam (the two operator-cancellation writers) and its
 full coordinator-level owner/action behaviour is still owed.
 
+
+## S5 addendum, part 12 — E13/E14 strict restore witnesses
+
+Commit `3ef92802a957a68583f279fb4e9ca2be244d911f` (tree
+`638a9f0926ee614b5f4fa4c5a8eced4e02cbcc4d`), tree clean.
+
+New suite
+`apps/vscode/src/sdk/__tests__/opd03-c3-e13e14.terminal-disposition-restore.test.ts`
+— **5 tests, 5 passed**. Real codec:
+`src/sdk/terminal-disposition-restore.ts` (`restoreTerminalDisposition`,
+`restoredDispositionForbidsResume`, `toPersistedTerminalDisposition`) — the
+module the host resume / history-reopen path consumes at
+`sdk-task-start-coordinator.ts:765`. No mocked codec.
+
+| Row | Delivered |
+| --- | --- |
+| **E13** | a well-formed persisted record restores the SAME typed non-success (disposition `blocked`, cause `completion_hold_dead_end`, occurrence); `restoredDispositionForbidsResume` true (I07); the persisted→restored→persisted round trip is **lossless** |
+| **E13** | BOTH closed dispositions restore (`blocked`, `internal_execution_error`), each forbidding same-occurrence resume |
+| **E14** | an ABSENT record (`undefined`/`null`) restores to `undefined` and does NOT forbid resume — success, a genuinely actionable pause and legacy records keep incumbent semantics |
+| **E14** | a PRESENT-but-insufficient/malformed record restores conservatively to `unknown_non_success` for 12 distinct malformed inputs: never dropped to `undefined`, still forbids resume, fabricates NO cause field, never success |
+| **E14** | an `unknown_non_success` record re-persists to `undefined`, so a fabricated durable cause is structurally impossible |
+
+### Cumulative executed rows on the repaired subject (68)
+
+host-lifecycle 19 · E20 11 · E26 9 · E11 4 · E25 4 · E12 5 · E04/E05/E17 6 ·
+E06/E16 5 · E13/E14 5.
+
+### Roster gap remaining (measured)
+
+**E09** and **E21** have no dedicated C3-named witness; **E10** is covered only
+at the kernel seam (the two operator-cancellation writers) — its full
+coordinator-level owner/action behaviour is still owed.
+
 budget in E22/E24), but they are not separately asserted roster rows.
