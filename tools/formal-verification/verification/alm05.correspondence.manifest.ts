@@ -489,6 +489,103 @@ export const ALM05_CORRESPONDENCE_KEYS: readonly Alm05CorrespondenceKeySpec[] = 
 ]
 
 /**
+ * C9/R2 — HOW a cell's comparable facts RELATE to the frozen obligation.
+ *
+ * A cell is one (arm, key) pair. Counting cells is NOT counting semantic
+ * equivalences: the C8 joined run reported `comparableCount = 36` and that
+ * number was read as "36 D/E comparisons". It is not — 13 of the cells are the
+ * oracle's own rows, 21 are receiving observations and 1 is a conservation
+ * tally, and several of them do NOT establish the discriminating relation their
+ * obligation demands. This classification makes the difference explicit and
+ * machine-checked.
+ *
+ *   semantic_equality         the observed normalized fields are compared
+ *                             EXACTLY against the frozen obligation
+ *   structural_applicability  the formal abstraction has no exact runtime
+ *                             transport; the cell records structural
+ *                             applicability with a real executed boundary
+ *   capture_insufficient      the witness that exists does NOT establish the
+ *                             required discriminating relation. Such a cell is
+ *                             NEVER a PASS and is never counted as comparable.
+ */
+export type Alm05RelationKind = "semantic_equality" | "structural_applicability" | "capture_insufficient"
+
+/** Arms that are DECLARED not applicable for a key (no row may be supplied). */
+export const ALM05_ALL_ARMS = ["D", "E", "R", "T"] as const
+
+/**
+ * The frozen per-cell relation declaration. Every one of the 36 required cells
+ * appears exactly once; an undeclared cell is a manifest integrity defect and
+ * the validator refuses it rather than defaulting.
+ *
+ * The `capture_insufficient` entries are not a weakening: they are the honest
+ * record of the C8 review's own findings, which C9 adopts as open obligations.
+ * Each one remains a required key in the 22-key roster (no denominator shrink);
+ * what changes is that the cell can no longer be counted as a validated
+ * semantic equality while its discriminating witness is missing.
+ */
+export const ALM05_CELL_RELATIONS: Readonly<Record<string, Alm05RelationKind>> = {
+	// ---- D arm: the verified oracle's own row, verbatim (13) ----------------
+	"D:Q01": "semantic_equality",
+	"D:Q02": "semantic_equality",
+	"D:Q03": "semantic_equality",
+	"D:Q03b": "semantic_equality",
+	"D:Q04": "semantic_equality",
+	"D:Q05": "semantic_equality",
+	"D:Q05b": "semantic_equality",
+	"D:Q05c": "semantic_equality",
+	"D:Q06": "semantic_equality",
+	"D:Q06b": "semantic_equality",
+	"D:Q06c": "semantic_equality",
+	"D:Q14": "semantic_equality",
+	"D:Q16": "semantic_equality",
+	// ---- E arm (1) ---------------------------------------------------------
+	// C9/R2 correction: the E arm currently carries ONLY the independently
+	// extracted Elm-vs-TS vocabulary relation. The obligation additionally
+	// requires invoking the ACTUAL closed runtime pure helper/projection on the
+	// exact corresponding input and comparing the mapped fields with D
+	// independently. That projection relation does not exist yet, so the cell is
+	// capture-insufficient rather than a satisfied E equality.
+	"E:Q05": "capture_insufficient",
+	// ---- R arm: real receiving observations (21) ---------------------------
+	"R:Q01": "semantic_equality",
+	"R:Q02": "semantic_equality",
+	"R:Q03": "semantic_equality",
+	"R:Q03b": "semantic_equality",
+	"R:Q04": "semantic_equality",
+	"R:Q05": "semantic_equality",
+	"R:Q05b": "semantic_equality",
+	"R:Q05c": "semantic_equality",
+	"R:Q06": "semantic_equality",
+	// C9/R2 correction: Q06b and Q06c currently emit the SAME absent-dispatch
+	// observation on different tool names. Absence-as-opaque is a useful fact,
+	// but it is not evidence of distinct partial vs started dispatch states.
+	"R:Q06b": "capture_insufficient",
+	"R:Q06c": "capture_insufficient",
+	"R:Q07": "semantic_equality",
+	"R:Q08": "semantic_equality",
+	// C9/R2 correction: identical command text plus distinct call IDs does not
+	// close ambiguous / replayed identity.
+	"R:Q09": "capture_insufficient",
+	"R:Q10": "semantic_equality",
+	"R:Q11": "semantic_equality",
+	// C9/R2 correction: checking a formatted string that CONTAINS a blocker
+	// directive does not demonstrate owner delivery, an unsuccessful objective
+	// outcome or independent-work eligibility.
+	"R:Q12": "capture_insufficient",
+	"R:Q13": "semantic_equality",
+	// C9/R2 correction: an unknown reason denied without a typed carrier is NOT
+	// an admitted typed refusal carrying unknown execution knowledge.
+	"R:Q14": "capture_insufficient",
+	// C9/R2 correction: both routes carrying a marker alone does not establish
+	// the renderer/lifecycle relation or the forged-label controls.
+	"R:Q15": "capture_insufficient",
+	"R:Q16": "semantic_equality",
+	// ---- T arm: conservation (1) -------------------------------------------
+	"T:Q17": "semantic_equality",
+}
+
+/**
  * Frozen source/qualification input roster identity (paths; digests bound at
  * run time).
  *

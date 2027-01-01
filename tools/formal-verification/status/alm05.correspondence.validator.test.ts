@@ -89,9 +89,24 @@ describe("ALM-05 C8 W3b — frozen manifest + D/E/R/T collectors + independent v
 
 	it("POSITIVE (SYNTHETIC contract-shaped fixture): the manifest's own expectations validate", () => {
 		const verdict = withRows(syntheticPositiveRows());
-		expect(verdict.reasons).toEqual([]);
-		expect(verdict.accepted).toBe(true);
-		expect(verdict.comparableCount).toBeGreaterThan(13);
+		// C9/R2: a fixture that reproduces every frozen fact EXACTLY still may not
+		// be accepted while a required cell's discriminating witness is missing.
+		// What it must prove is that no OTHER reason fires: no field mismatch, no
+		// swap, no missing/duplicate/foreign row, no stale digest.
+		expect(verdict.reasons.every((reason) => reason.startsWith("capture_insufficient_relation:"))).toBe(true);
+		expect(verdict.accepted).toBe(false);
+		expect(verdict.cellCount).toBe(36);
+		// 36 CELLS, 29 comparable RELATIONS — the numbers are not the same thing.
+		expect(verdict.comparableCount).toBe(29);
+		expect(verdict.relations.captureInsufficient).toEqual([
+			"E:Q05",
+			"R:Q06b",
+			"R:Q06c",
+			"R:Q09",
+			"R:Q12",
+			"R:Q14",
+			"R:Q15",
+		]);
 	});
 
 	it("D collector consumes the ACTUAL committed C7 oracle stdout (13 rows, exit 0)", () => {
@@ -157,8 +172,13 @@ describe("ALM-05 C8 W3b — frozen manifest + D/E/R/T collectors + independent v
 		expect(rtResult.reasons).toEqual([]);
 		const rows: Alm05CollectedRow[] = [...dResult.rows, ...eResult.rows, ...rtResult.rows];
 		const verdict = validateAlm05Correspondence({ rows, sourceDigest: SOURCE_DIGEST });
-		expect(verdict.reasons).toEqual([]);
-		expect(verdict.accepted).toBe(true);
+		// The ACTUAL D + ACTUAL E collectors joined to SYNTHETIC R/T facts must
+		// produce NO comparison defect of any kind; the only remaining refusals are
+		// the declared capture-insufficient cells (C9/R2).
+		expect(verdict.reasons.every((reason) => reason.startsWith("capture_insufficient_relation:"))).toBe(true);
+		expect(verdict.accepted).toBe(false);
+		expect(verdict.cellCount).toBe(36);
+		expect(verdict.comparableCount).toBe(29);
 	});
 });
 

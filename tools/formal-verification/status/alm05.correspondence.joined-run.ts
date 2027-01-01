@@ -140,7 +140,13 @@ function main(): number {
 		artifacts: artifactDigests,
 		inputRoster: sourceDigest.members,
 		rowCounts: { D: dResult.rows.length, E: eResult.rows.length, RT: rtResult.rows.length },
+		// C9/R2: CELLS and RELATIONS are reported separately. `cellCount` is the
+		// frozen denominator (13 D + 1 E + 21 R + 1 T = 36) and is NOT a count of
+		// validated equivalences; `comparableCount` excludes every cell whose
+		// declared relation is capture-insufficient.
+		cellCount: verdict.cellCount,
 		comparableCount: verdict.comparableCount,
+		relations: verdict.relations,
 		mismatchCount: reasons.length,
 		accepted: verdict.accepted && reasons.length === 0,
 		reasons,

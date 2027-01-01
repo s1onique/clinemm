@@ -131,8 +131,10 @@ describe("ALM-05 C9 W1/R1 — D-arm strict protocol discrimination", () => {
 	it("P0-01 on the joined path: foreign D row makes the joined verdict refuse", () => {
 		const stdout = readRepo(C8_ORACLE_STDOUT)
 		const baseline = joinActual(stdout, boundObservations())
-		expect(baseline.accepted).toBe(true)
-		expect(baseline.reasons).toEqual([])
+		// C9/R2: the clean baseline carries NO comparison defect — only the
+		// declared capture-insufficient cells remain (they are never a PASS).
+		expect(baseline.reasons.every((reason) => reason.startsWith("capture_insufficient_relation:"))).toBe(true)
+		expect(baseline.accepted).toBe(false)
 
 		const foreign = joinActual(`${stdout}\nQ99_foreign_subkey\tUNKNOWN\n`, boundObservations())
 		expect(foreign.d.reasons).toContain("oracle_foreign_row:Q99_foreign_subkey")
@@ -231,9 +233,14 @@ describe("ALM-05 C9 W1/R1 — R/T producer provenance is verified, never re-boun
 		const joined = joinActual(readRepo(C8_ORACLE_STDOUT), boundObservations())
 		expect(joined.rt.reasons).toEqual([])
 		expect(joined.rt.rows.length).toBe(22)
-		expect(joined.verdict.reasons).toEqual([])
-		expect(joined.verdict.accepted).toBe(true)
-		expect(joined.verdict.comparableCount).toBe(36)
+		// C9/R2: 36 CELLS are declared, 29 carry an established comparable
+		// relation. A clean join proves no comparison defect; it cannot be
+		// accepted while a required discriminating witness is missing.
+		expect(joined.verdict.reasons.every((reason) => reason.startsWith("capture_insufficient_relation:"))).toBe(true)
+		expect(joined.verdict.accepted).toBe(false)
+		expect(joined.verdict.cellCount).toBe(36)
+		expect(joined.verdict.comparableCount).toBe(29)
+		expect(joined.verdict.relations.captureInsufficient.length).toBe(7)
 	})
 
 	it("P0-02 RED->GREEN: an observation bearing producer digest B is REFUSED, not re-bound to A", () => {
@@ -405,8 +412,9 @@ describe("ALM-05 C9 W1/R1 — emitter provenance binding and artifact ingestion"
 			})
 
 			const joined = joinActual(readRepo(C8_ORACLE_STDOUT), artifact.observations)
-			expect(joined.verdict.reasons).toEqual([])
-			expect(joined.verdict.accepted).toBe(true)
+			expect(joined.verdict.reasons.every((reason) => reason.startsWith("capture_insufficient_relation:"))).toBe(true)
+			expect(joined.verdict.accepted).toBe(false)
+			expect(joined.verdict.comparableCount).toBe(29)
 
 			// the same artifact re-presented under a DIFFERENT run identity is refused
 			const rebound = joinActual(readRepo(C8_ORACLE_STDOUT), artifact.observations, OTHER_RUN_ID)

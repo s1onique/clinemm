@@ -25,10 +25,13 @@
  * manufacture native acceptance — this is correspondence evidence only.
  */
 import {
+	ALM05_ALL_ARMS,
+	ALM05_CELL_RELATIONS,
 	ALM05_CORRESPONDENCE_KEYS,
 	ALM05_D_COLUMNS,
 	ALM05_D_EXPECTED_FIELDS,
 	type Alm05CorrespondenceArm,
+	type Alm05RelationKind,
 } from "../verification/alm05.correspondence.manifest.ts"
 
 /** A collected row handed to the independent validator. */
@@ -43,8 +46,16 @@ export interface Alm05CorrespondenceRow {
 export interface Alm05CorrespondenceVerdict {
 	readonly accepted: boolean
 	readonly reasons: readonly string[]
+	/** required CELLS declared by the frozen manifest (a tally, not equivalences) */
+	readonly cellCount: number
+	/**
+	 * required cells whose comparable relation is ACTUALLY established by a
+	 * witness. This — not `cellCount` — is the comparable-relation number.
+	 */
 	readonly comparableCount: number
 	readonly mismatchCount: number
+	/** C9/R2 honest relation accounting (derived from the manifest alone) */
+	readonly relations: Alm05RelationCoverage
 }
 
 const SOURCE_DIGEST_PATTERN = /^[0-9a-f]{64}$/
@@ -80,6 +91,89 @@ export function buildAlm05ExpectedIndex(): readonly ExpectedCell[] {
 	return cells
 }
 
+/**
+ * C9/R2 — HONEST RELATION ACCOUNTING.
+ *
+ * Counts CELLS and RELATIONS separately. A cell is one required (arm, key)
+ * pair; a validated relation is a cell whose comparable facts are actually
+ * established by its witness. The distinction is the whole point: the C8 run
+ * reported `comparableCount = 36` and that was read as thirty-six D/E semantic
+ * equivalences, when seven of those cells do not establish the discriminating
+ * relation their obligation demands.
+ */
+export interface Alm05RelationCoverage {
+	/** required cells declared by the manifest (the frozen denominator) */
+	readonly totalCells: number
+	/** required cells per arm */
+	readonly cellsByArm: Readonly<Record<Alm05CorrespondenceArm, number>>
+	/** required cells per relation kind */
+	readonly cellsByKind: Readonly<Record<Alm05RelationKind, number>>
+	/**
+	 * cells whose relation is an established exact comparison — the ONLY
+	 * honest "comparable relation" number.
+	 */
+	readonly comparableRelations: number
+	/** cells that are NEVER a pass: the witness does not establish the relation */
+	readonly captureInsufficient: readonly string[]
+	/** (arm,key) pairs with no required arm — declared NOT APPLICABLE */
+	readonly notApplicable: readonly string[]
+	/** required cells carrying no relation declaration at all */
+	readonly undeclared: readonly string[]
+}
+
+/**
+ * Derive the relation coverage from the FROZEN manifest alone (no collected
+ * row is consulted, so a collector can never inflate the comparable count).
+ */
+export function buildAlm05RelationCoverage(): Alm05RelationCoverage {
+	const cellsByArm: Record<string, number> = { D: 0, E: 0, R: 0, T: 0 }
+	const cellsByKind: Record<string, number> = {
+		semantic_equality: 0,
+		structural_applicability: 0,
+		capture_insufficient: 0,
+	}
+	const captureInsufficient: string[] = []
+	const notApplicable: string[] = []
+	const undeclared: string[] = []
+	let comparableRelations = 0
+	let totalCells = 0
+
+	for (const spec of ALM05_CORRESPONDENCE_KEYS) {
+		const requiredArms = new Set<string>(spec.arms.map((a) => a.arm))
+		for (const arm of ALM05_ALL_ARMS) {
+			if (!requiredArms.has(arm)) {
+				notApplicable.push(`${arm}:${spec.key}`)
+			}
+		}
+		for (const expectation of spec.arms) {
+			const cell = `${expectation.arm}:${spec.key}`
+			totalCells += 1
+			cellsByArm[expectation.arm] = (cellsByArm[expectation.arm] ?? 0) + 1
+			const kind = ALM05_CELL_RELATIONS[cell]
+			if (kind === undefined) {
+				undeclared.push(cell)
+				continue
+			}
+			cellsByKind[kind] = (cellsByKind[kind] ?? 0) + 1
+			if (kind === "capture_insufficient") {
+				captureInsufficient.push(cell)
+				continue
+			}
+			comparableRelations += 1
+		}
+	}
+
+	return {
+		totalCells,
+		cellsByArm: cellsByArm as Record<Alm05CorrespondenceArm, number>,
+		cellsByKind: cellsByKind as Record<Alm05RelationKind, number>,
+		comparableRelations,
+		captureInsufficient,
+		notApplicable,
+		undeclared,
+	}
+}
+
 function factsEqual(
 	actual: Readonly<Record<string, string>>,
 	expected: Readonly<Record<string, string>>,
@@ -100,6 +194,11 @@ export function validateAlm05Correspondence(input: {
 	const reasons: string[] = []
 	if (!SOURCE_DIGEST_PATTERN.test(input.sourceDigest)) {
 		reasons.push("invalid_source_digest")
+	}
+
+	const relations = buildAlm05RelationCoverage()
+	for (const cell of relations.undeclared) {
+		reasons.push(`relation_undeclared:${cell}`)
 	}
 
 	const expected = buildAlm05ExpectedIndex()
@@ -124,6 +223,13 @@ export function validateAlm05Correspondence(input: {
 		if (expectedFacts === undefined) {
 			reasons.push(`foreign_row:${cell}`)
 			continue
+		}
+		// C9/R2: a cell whose declared relation is capture-insufficient has NO
+		// established discriminating witness. Its facts may still be compared for
+		// diagnosis, but the cell can never be counted as a validated equality, so
+		// the run cannot be accepted while it remains.
+		if (ALM05_CELL_RELATIONS[cell] === "capture_insufficient") {
+			reasons.push(`capture_insufficient_relation:${cell}`)
 		}
 		if (row.sourceDigest !== input.sourceDigest) {
 			reasons.push(`stale_row:${cell}`)
@@ -172,7 +278,9 @@ export function validateAlm05Correspondence(input: {
 	return {
 		accepted: reasons.length === 0,
 		reasons,
-		comparableCount: expected.length,
+		cellCount: expected.length,
+		comparableCount: relations.comparableRelations,
 		mismatchCount: reasons.length,
+		relations,
 	}
 }
