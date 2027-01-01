@@ -311,6 +311,27 @@ re-baselining the affected incumbent correspondence rows to the I05 semantics.
 That re-baselining is unfinished work, so those two writers keep the incumbent
 TS path and the R2 obligation is only PARTIALLY discharged.
 
+### 7.2 Exact attribution of the two deferred-Q5 regressions
+
+The two additional failing files were identified explicitly:
+
+    src/sdk/__tests__/opd02.w3-conservation-matrix.test.ts          (1 failed / 20)
+    src/sdk/__tests__/pause-terminal-occurrence-propagation.opd01c3.test.ts (1 failed / 2)
+
+`opd02.w3-conservation-matrix` is an OPD-02 predecessor conservation matrix
+that was FULLY PASSING (20/20, per the C3 carry-forward). Breaking a passing
+predecessor conservation matrix is not acceptable without a proper rebaseline,
+so I reverted this attempt too and confirmed both suites pass again:
+
+    Test Files  2 passed (2)
+         Tests  22 passed (22)
+
+Final state of the R2 obligation: the compiled Elm owns the closed lifecycle
+and permitted effect, and ONE of three affected receiving writers consumes it
+(the accepted-non-success writer, GREEN with positive assertions). The
+deferred-Q5 release and straggler writers keep the incumbent TS path.
+
+
 
 
 | E01–E19, E22–E26 on a C4 qualifying subject | NOT EXECUTED (no inherited credit claimed; only the four E21 rows ran) |
