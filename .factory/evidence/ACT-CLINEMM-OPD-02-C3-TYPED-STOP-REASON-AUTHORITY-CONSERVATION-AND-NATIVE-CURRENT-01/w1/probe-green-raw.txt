@@ -1,0 +1,29 @@
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+=== W4-26 reason=twl_control_plane_bound_exhausted:no_item_owns_the_execution_quantum
+  snapshots=1
+  facts.evidence={"state":"unique","terminalStatus":"aborted","terminalOutcome":"applied","abortOrigin":"runtime_controlled_stop","stopAuthority":"runtime_hook","stopReason":"twl_control_plane_bound_exhausted:no_item_owns_the_execution_quantum"}
+  resolution.diagnosis={"kind":"caused","cause":"twl_control_plane_bound_exhausted"}
+  resolution.detail={"stopReasonCode":"twl_control_plane_bound_exhausted:no_item_owns_the_execution_quantum"}
+  sourceOccurrence="occ_opd02c2_1"
+
+=== W4-25 reason=twl_control_plane_bound_exhausted
+  snapshots=1
+  facts.evidence={"state":"unique","terminalStatus":"aborted","terminalOutcome":"applied","abortOrigin":"runtime_controlled_stop","stopAuthority":"runtime_hook","stopReason":"twl_control_plane_bound_exhausted"}
+  resolution.diagnosis={"kind":"caused","cause":"twl_control_plane_bound_exhausted"}
+  resolution.detail={"stopReasonCode":"twl_control_plane_bound_exhausted"}
+  sourceOccurrence="occ_opd02c2_1"
+
+=== W4-24 reason=twl_work_plane_admission_denied:work_plane_admission_denied
+  snapshots=1
+  facts.evidence={"state":"unique","terminalStatus":"aborted","terminalOutcome":"applied","abortOrigin":"runtime_controlled_stop","stopAuthority":"runtime_hook","stopReason":"twl_work_plane_admission_denied:work_plane_admission_denied"}
+  resolution.diagnosis={"kind":"caused","cause":"twl_work_plane_admission_denied"}
+  resolution.detail={"stopReasonCode":"twl_work_plane_admission_denied:work_plane_admission_denied"}
+  sourceOccurrence="occ_opd02c2_1"
+
+=== W4-16 reason=execution_stagnation_reconnaissance_continuation_exhausted
+  snapshots=1
+  facts.evidence={"state":"unique","terminalStatus":"aborted","terminalOutcome":"applied","abortOrigin":"runtime_controlled_stop","stopAuthority":"terminal_authority","stopReason":"execution_stagnation_reconnaissance_continuation_exhausted"}
+  resolution.diagnosis={"kind":"caused","cause":"execution_stagnation_exhausted"}
+  resolution.detail={"stopReasonCode":"execution_stagnation_reconnaissance_continuation_exhausted"}
+  sourceOccurrence="occ_opd02c2_1"
