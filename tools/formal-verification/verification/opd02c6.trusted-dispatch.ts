@@ -23,13 +23,18 @@ import { execFileSync } from "node:child_process"
 import {
 	admitC2,
 	invokeTrustedInvocation,
+	postCompareReverify,
 } from "./opd02c2.compiled-correspondence.ts"
+import type { TrustedInvocationC2 } from "./opd02c2.compiled-correspondence.ts"
 
 const REPO_ROOT = `${import.meta.dir}/../../..`
 const line = (...parts: unknown[]): void => console.log(parts.map((p) => String(p)).join(" "))
 
 interface Refusal {
 	readonly failures: readonly string[]
+	readonly head: string
+	readonly tree: string
+	readonly invocation?: TrustedInvocationC2
 }
 
 /**
@@ -73,8 +78,10 @@ function admitC6(): Refusal {
 	//    The invocation's own receipt is re-checked against the identity just
 	//    observed, so a stale/foreign artifact cannot pass.
 	let rawRows = 0
+	let invocation: TrustedInvocationC2 | undefined
 	try {
 		const inv = invokeTrustedInvocation()
+		invocation = inv
 		line(`dispatch_artifact_sha256=${inv.receipt.artifactSha256}`)
 		line(`dispatch_model_sha256=${inv.receipt.modelSha256}`)
 		if (inv.receipt.subjectHead !== head) {
@@ -89,7 +96,7 @@ function admitC6(): Refusal {
 		failures.push(`INVOCATION_FAILED:${err instanceof Error ? err.message : String(err)}`)
 	}
 	line(`dispatch_raw_rows=${rawRows}`)
-	return { failures }
+	return { failures, head, tree, ...(invocation !== undefined ? { invocation } : {}) }
 }
 
 async function dispatch(): Promise<void> {
@@ -124,6 +131,48 @@ async function dispatch(): Promise<void> {
 	line(
 		`additive_rows=${result.additiveRows} baseline_rows=${result.baselineRows} strict_rows=${result.strictRows}`,
 	)
+	// ── POST-COMPARE REVERIFY (W2): the committed closure, the artifacts and
+	// the raw linkage are re-observed AFTER the comparison. A result produced
+	// across a change is INVALIDATED, not silently accepted.
+	const postFailures: string[] = []
+	try {
+		const headAfter = execFileSync("git", ["rev-parse", "HEAD"], {
+			cwd: REPO_ROOT,
+			encoding: "utf8",
+		}).trim()
+		const treeAfter = execFileSync("git", ["rev-parse", "HEAD^{tree}"], {
+			cwd: REPO_ROOT,
+			encoding: "utf8",
+		}).trim()
+		const porcelainAfter = execFileSync("git", ["status", "--porcelain"], {
+			cwd: REPO_ROOT,
+			encoding: "utf8",
+		}).trim()
+		if (headAfter !== admission.head) {
+			postFailures.push(`POST_SUBJECT_HEAD_CHANGED:${admission.head}!=${headAfter}`)
+		}
+		if (treeAfter !== admission.tree) {
+			postFailures.push(`POST_SUBJECT_TREE_CHANGED:${admission.tree}!=${treeAfter}`)
+		}
+		if (porcelainAfter !== "") postFailures.push("POST_CLOSURE_DIRTY")
+		if (admission.invocation !== undefined) {
+			for (const f of postCompareReverify(admission.invocation)) {
+				postFailures.push(`POST:${f}`)
+			}
+		} else {
+			postFailures.push("POST_REVERIFY_NO_INVOCATION")
+		}
+	} catch (err) {
+		postFailures.push(
+			`POST_REVERIFY_FAILED:${err instanceof Error ? err.message : String(err)}`,
+		)
+	}
+	line(`post_compare_failures=${postFailures.length}`)
+	for (const f of postFailures) {
+		console.error(`FAILURE ${f}`)
+		failures.push(f)
+	}
+
 	for (const f of failures) console.error(`FAILURE ${f}`)
 	const allPass = failures.length === 0
 	line(`FAILURES=${failures.length}`)
