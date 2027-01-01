@@ -244,6 +244,43 @@ qualifying=false compare_dispatches=0 observed_acquisitions=0 families=0
 compared_rows=0 compared_fields=0` plus a NAMED
 `CONTROL_ONLY_ENV_REFUSED:<name>` failure. Physically verified zero consumption.
 
+### 6.7 Parser-level gap controls (out-of-order, malformed, coherent rehash)
+
+`opd02c8.parser-controls.ts` — 7 controls GREEN (job `cmd_myda27atqfn6riv4`).
+Exercises the REAL frozen C2 parser (`parseOracleRowsC2`) and admission
+(`admitC2`) against `opd02c2.compiled-correspondence.ts`:
+
+| Control | Result |
+| --- | --- |
+| `baseline_admission_clean` | failures=0 |
+| `baseline_parse_56` | rows=56 |
+| `A_out_of_order_rows_refused` | ok=false, `ORACLE_IDS_NOT_EXACT_ORDER` |
+| `B_malformed_row_refused` | ok=false, `ORACLE_MALFORMED_ROW_LINE:W4-01-controller-cancel…` |
+| `C_rehashed_raw_is_parse_valid` | ok=true |
+| `C_rehashed_sha_is_coherent_and_distinct` | sha=`a70ac9cd379f70f13fc311885a104727b6102d5fb6d7fe6d000283e3ec92886f` |
+| `C_coherent_rehash_cannot_mint_capability` | failures=4, first=`INVOCATION_CAPABILITY_ABSENT` |
+
+Arm A: swapping two frozen ROW lines is refused with the specific reason
+`ORACLE_IDS_NOT_EXACT_ORDER` (parser :320) — an out-of-order roster is never
+silently re-sorted. Arm B: dropping a tab field from a ROW line is refused with
+`ORACLE_MALFORMED_ROW_LINE` (parser :301). Arm C: a detail value was changed to
+another member of the closed detail vocabulary so the mutated raw is still
+PARSE-VALID, its sha256 recomputed coherently to a distinct value, and a
+caller-supplied invocation view presented with the mutated raw, re-derived rows
+and the matching recomputed `artifactSha256` — the REAL admission STILL refused
+with 4 failures, first `INVOCATION_CAPABILITY_ABSENT`, because the live
+capability is a `WeakSet`-minted process-local token (`LIVE_INVOCATIONS`, :749)
+that a rehash cannot mint and the digests are recomputed from actual bytes.
+
+**Still NOT executed** (the one remaining W1 clause): POST-COLLECTION and
+POST-COMPARE identity drift refused with comparator non-invocation. The C8
+route implements both guards (`opd02c8.trusted-invocation.ts:283-286`
+`POST_COLLECT_`, :439 `POST_COMPARE_`, both via `closureDrift`) and the QD3-C4
+`closureDrift` negative WAS executed on that predicate, but no control has yet
+mutated a bound input MID-FLIGHT to observe the guard firing with zero
+comparison consumption. Reported honestly rather than as an executed mid-flight
+refusal.
+
 ## 7. Disjoint fresh replay of the complete pair
 
 On a clean committed closure (HEAD `9e9d1f5f69c035b77256a39461536d2bdd6899eb`,
