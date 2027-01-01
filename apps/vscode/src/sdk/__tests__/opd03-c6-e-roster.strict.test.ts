@@ -29,8 +29,11 @@ describe("ACT-CLINEMM-OPD-03-C6 / E01-E26 frozen roster", () => {
 		// 26 frozen IDs, in contract order.
 		expect(E_ROSTER.map((r) => r.id)).toEqual([...FROZEN_E_IDS])
 		expect(new Set(E_ROSTER.map((r) => r.id)).size).toBe(26)
-		// The explicit gaps are exactly the rows with no executed witness.
-		expect(gaps).toEqual(["E11", "E25"])
+		// Every frozen ID now binds a witness on this subject. The E11 and E25
+		// rendered-presentation arms are bound to the real webview render
+		// witnesses (opd03-c3-e11.terminal-surface / opd03-c3-e25.activity-status);
+		// an earlier roster revision wrongly recorded them as NO_WITNESS.
+		expect(gaps).toEqual([])
 	})
 
 	it("ADVERSE: a MISSING row is rejected", () => {

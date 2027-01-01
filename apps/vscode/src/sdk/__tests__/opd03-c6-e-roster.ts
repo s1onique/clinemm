@@ -110,8 +110,8 @@ export const E_ROSTER: readonly RosterRow[] = [
 	{
 		id: "E11",
 		subkeys: ["rendered-header", "rendered-report", "rendered-action-panel", "no-resume-cancel-your-turn"],
-		witness: null,
-		status: "NO_WITNESS",
+		witness: "../../../webview-ui/src/components/chat/chat-view/__tests__/opd03-c3-e11.terminal-surface.test.tsx",
+		status: "WITNESS_BOUND",
 	},
 	{
 		id: "E12",
@@ -206,7 +206,12 @@ export const E_ROSTER: readonly RosterRow[] = [
 		witness: "opd03-c4-e24.duplicate-recovery-event.test.ts",
 		status: "WITNESS_BOUND",
 	},
-	{ id: "E25", subkeys: ["host-resume-guard", "rendered-activity-status"], witness: null, status: "NO_WITNESS" },
+	{
+		id: "E25",
+		subkeys: ["host-resume-guard", "rendered-activity-status"],
+		witness: "../../../webview-ui/src/components/chat/chat-view/__tests__/opd03-c3-e25.activity-status.test.tsx",
+		status: "WITNESS_BOUND",
+	},
 	{
 		id: "E26",
 		subkeys: ["pause-admission-census", "elm-admission-before-effect", "unsupported-recovery-eliminated"],
