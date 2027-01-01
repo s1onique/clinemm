@@ -7,13 +7,19 @@
     {
       "id": "E01",
       "family": "current incident-shaped RED-equivalent repaired: REQUIRED/unproven, settled/no owner/no route, host qualification hold, actual applied stop, no further dispatch, preserved report",
-      "modeledKeys": ["hold=true;req=required;exec=true;route=false;obs=none;unk=false"],
-      "connected": ["apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts"]
+      "modeledKeys": [
+        "hold=true;req=required;exec=true;route=false;obs=none;unk=false"
+      ],
+      "connected": [
+        "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts"
+      ]
     },
     {
       "id": "E02",
       "family": "both incumbent completion/dead-end policy settings: the qualification dead end is decided BEFORE the incumbent policy gate (modeled: Decide has no policy input); ordinary blocked-item policy conserved",
-      "modeledKeys": ["hold=true;req=required;exec=true;route=false;obs=none;unk=false"],
+      "modeledKeys": [
+        "hold=true;req=required;exec=true;route=false;obs=none;unk=false"
+      ],
       "connected": [
         "apps/vscode/src/sdk/__tests__/task-work-ledger.completion-hold-dead-end01.test.ts",
         "apps/vscode/src/sdk/__tests__/task-work-ledger.completion-hold-dead-end04.blockers.test.ts"
@@ -22,27 +28,39 @@
     {
       "id": "E03",
       "family": "executor registered but actual invocation denied/unreachable: registration is not a route (exec=true,route=false terminates); registration vs real admission distinguished",
-      "modeledKeys": ["hold=true;req=required;exec=true;route=false;obs=none;unk=false"],
-      "admissionKeys": ["occ=fresh;req=required;exec=true;ws=true;demo=false;local=false"],
-      "connected": ["apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts"]
+      "modeledKeys": [
+        "hold=true;req=required;exec=true;route=false;obs=none;unk=false"
+      ],
+      "admissionKeys": [
+        "occ=fresh;req=required;exec=true;ws=true;demo=false;local=false;retexec=false;retws=false"
+      ],
+      "connected": [
+        "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts"
+      ]
     },
     {
       "id": "E04",
       "family": "fresh required with no admissible producer/contract: truthful refusal (no executor, no route)",
-      "modeledKeys": ["hold=true;req=required;exec=false;route=false;obs=none;unk=false"],
-      "admissionKeys": [
-        "occ=fresh;req=required;exec=false;ws=false;demo=false;local=false",
-        "occ=fresh;req=required;exec=true;ws=false;demo=true;local=true"
+      "modeledKeys": [
+        "hold=true;req=required;exec=false;route=false;obs=none;unk=false"
       ],
-      "connected": ["apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts"]
+      "admissionKeys": [
+        "occ=fresh;req=required;exec=false;ws=false;demo=false;local=false;retexec=false;retws=false",
+        "occ=fresh;req=required;exec=true;ws=false;demo=true;local=true;retexec=false;retws=false"
+      ],
+      "connected": [
+        "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts"
+      ]
     },
     {
       "id": "E05",
       "family": "fresh eligible engineering path: applicable authorized route present, the run continues so evidence can be obtained",
-      "modeledKeys": ["hold=true;req=required;exec=true;route=true;obs=none;unk=false"],
+      "modeledKeys": [
+        "hold=true;req=required;exec=true;route=true;obs=none;unk=false"
+      ],
       "admissionKeys": [
-        "occ=fresh;req=required;exec=true;ws=true;demo=true;local=false",
-        "occ=fresh;req=required;exec=true;ws=true;demo=false;local=true"
+        "occ=fresh;req=required;exec=true;ws=true;demo=true;local=false;retexec=false;retws=false",
+        "occ=fresh;req=required;exec=true;ws=true;demo=false;local=true;retexec=false;retws=false"
       ],
       "connected": [
         "apps/vscode/src/sdk/__tests__/task-work-ledger.local-qualification-connected-recovery01.lqra01.w2.test.ts",
@@ -52,13 +70,19 @@
     {
       "id": "E06",
       "family": "host-owned qualification execution or result consumption genuinely authorized independent of an ordinary owner: no premature stop",
-      "modeledKeys": ["hold=true;req=required;exec=true;route=true;obs=none;unk=false"],
-      "connected": ["apps/vscode/src/sdk/__tests__/task-work-ledger.local-qualification-connected-recovery01.lqra01.w2.test.ts"]
+      "modeledKeys": [
+        "hold=true;req=required;exec=true;route=true;obs=none;unk=false"
+      ],
+      "connected": [
+        "apps/vscode/src/sdk/__tests__/task-work-ledger.local-qualification-connected-recovery01.lqra01.w2.test.ts"
+      ]
     },
     {
       "id": "E07",
       "family": "current real pending qualification with completion held: run holds and the pending result can still be consumed",
-      "modeledKeys": ["hold=true;req=required;exec=true;route=false;obs=pending;unk=false"],
+      "modeledKeys": [
+        "hold=true;req=required;exec=true;route=false;obs=pending;unk=false"
+      ],
       "connected": [
         "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts",
         "apps/vscode/src/sdk/__tests__/task-work-ledger.executable-qualification-same-invocation01.eqi03c1.w2.test.ts"
@@ -80,7 +104,9 @@
         "hold=true;req=required;exec=true;route=false;obs=unavailable;unk=false",
         "hold=true;req=required;exec=true;route=true;obs=fail;unk=false"
       ],
-      "connected": ["apps/vscode/src/sdk/__tests__/task-work-ledger.executable-qualification-recovery-liveness01.eqi03c1.test.ts"]
+      "connected": [
+        "apps/vscode/src/sdk/__tests__/task-work-ledger.executable-qualification-recovery-liveness01.eqi03c1.test.ts"
+      ]
     },
     {
       "id": "E10",
@@ -91,19 +117,29 @@
         "hold=true;req=required;exec=true;route=false;obs=untrusted;unk=false",
         "hold=true;req=required;exec=true;route=false;obs=attested;unk=false"
       ],
-      "connected": ["apps/vscode/src/sdk/__tests__/task-work-ledger.executable-qualification-recovery-liveness01.eqi03c1.test.ts"]
+      "connected": [
+        "apps/vscode/src/sdk/__tests__/task-work-ledger.executable-qualification-recovery-liveness01.eqi03c1.test.ts"
+      ]
     },
     {
       "id": "E11",
       "family": "no qualification requirement: unchanged ordinary completion (incumbent)",
-      "modeledKeys": ["hold=false;req=not_required;exec=true;route=true;obs=none;unk=false"],
-      "admissionKeys": ["occ=fresh;req=not_required;exec=true;ws=true;demo=true;local=false"],
-      "connected": ["apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts"]
+      "modeledKeys": [
+        "hold=false;req=not_required;exec=true;route=true;obs=none;unk=false"
+      ],
+      "admissionKeys": [
+        "occ=fresh;req=not_required;exec=true;ws=true;demo=true;local=false;retexec=false;retws=false"
+      ],
+      "connected": [
+        "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts"
+      ]
     },
     {
       "id": "E12",
       "family": "current valid PASS with no outstanding dependency: exact lawful success, no dead end",
-      "modeledKeys": ["hold=false;req=required;exec=true;route=true;obs=pass;unk=false"],
+      "modeledKeys": [
+        "hold=false;req=required;exec=true;route=true;obs=pass;unk=false"
+      ],
       "connected": [
         "apps/vscode/src/sdk/__tests__/task-work-ledger.executable-qualification-same-invocation01.eqi03c1.w2.test.ts",
         "apps/vscode/src/sdk/__tests__/task-work-ledger.truthful-qualification-termination01.eqi02c1.test.ts"
@@ -113,7 +149,9 @@
       "id": "E13",
       "family": "outstanding eligible item versus all-outstanding-blocked baseline: distinct, no TL01 premature stop and no altered blocked policy (NOT modeled by the decision model)",
       "modeledKeys": [],
-      "connected": ["apps/vscode/src/sdk/__tests__/task-work-ledger.completion-hold-dead-end04.blockers.test.ts"]
+      "connected": [
+        "apps/vscode/src/sdk/__tests__/task-work-ledger.completion-hold-dead-end04.blockers.test.ts"
+      ]
     },
     {
       "id": "E14",
@@ -122,13 +160,19 @@
         "hold=true;req=required;exec=true;route=false;obs=none;unk=true",
         "hold=true;req=required;exec=true;route=true;obs=none;unk=true"
       ],
-      "connected": ["apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts"]
+      "connected": [
+        "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts"
+      ]
     },
     {
       "id": "E15",
       "family": "known restore versus new occurrence, mandate conserved; stale unrevocable prior PASS on an already-terminal ledger uses the incumbent STQ semantics, not TL01",
-      "modeledKeys": ["hold=true;req=required;exec=true;route=false;obs=none;unk=false"],
-      "admissionKeys": ["occ=restore;req=required;exec=true;ws=true;demo=false;local=false"],
+      "modeledKeys": [
+        "hold=true;req=required;exec=true;route=false;obs=none;unk=false"
+      ],
+      "admissionKeys": [
+        "occ=restore;req=required;exec=true;ws=true;demo=false;local=false;retexec=true;retws=true"
+      ],
       "connected": [
         "apps/vscode/src/sdk/__tests__/task-work-ledger.stale-terminal-qualification-dead-end01.stq01.test.ts",
         "apps/vscode/src/sdk/__tests__/task-work-ledger.twl-tac01-c4.durable-restore.c4.test.ts"
@@ -155,8 +199,12 @@
     {
       "id": "E18",
       "family": "optional Learn/skill/telemetry off/unavailable/throw/normal: no authority or hold delta (F07 telemetry independence is proven in the model; the connected path is in the incumbent corpus)",
-      "modeledKeys": ["hold=true;req=required;exec=true;route=false;obs=none;unk=false"],
-      "connected": ["apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts"]
+      "modeledKeys": [
+        "hold=true;req=required;exec=true;route=false;obs=none;unk=false"
+      ],
+      "connected": [
+        "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts"
+      ]
     }
   ]
 }

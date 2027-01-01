@@ -510,13 +510,85 @@ lemma W_StaleNoRoute()
 // The occurrence kind the start seam is serving for this activation.
 datatype Occurrence = Fresh | Restore
 
-// The trusted host composition facts of THIS activation, exactly as the
-// production seam observes them.
+// ACT-CLINEMM-TWL-TL01-C5-R2 (W1) — NEWLY SUPPLIED versus INHERITED EFFECTIVE.
+//
+// The original C2 model carried only the facts THIS activation supplies. The
+// production seam also holds SESSION-KEYED registrations that survive
+// `disposeTaskWorkLedgerBinding`: it releases the demonstration authorization
+// (session-host.ts:4260) and the local contract (4320) but NOT
+// `qualificationExecutors` / `qualificationWorkspaceRoots`, which are deleted
+// NOWHERE. A restored occurrence of the SAME session can therefore read an
+// INHERITED executor and an INHERITED workspace root.
+//
+// Both are modelled as first-class inputs so that "restore" is never assumed to
+// carry authority: `executorRetained` / `workspaceRetained` may be true OR false
+// (a cold restore, or a first occurrence that registered neither, is false).
 datatype RouteFacts = RouteFacts(
-  executorPresent: bool,          // input.qualificationExecutor !== undefined
-  workspaceAuthorized: bool,      // input.workspaceRoots?.[0] !== undefined
-  demonstrationAuthorized: bool,  // capability available AND dedicated experimental profile
-  localContractAuthorized: bool)  // host-authorized local check contract declared
+  executorPresent: bool,          // NEWLY SUPPLIED: input.qualificationExecutor !== undefined
+  workspaceAuthorized: bool,      // NEWLY SUPPLIED: input.workspaceRoots?.[0] !== undefined
+  demonstrationAuthorized: bool,  // REQUESTED: capability available AND dedicated experimental profile
+  localContractAuthorized: bool,  // REQUESTED: host-authorized local check contract declared
+  executorRetained: bool,         // INHERITED EFFECTIVE: retained session executor registration
+  workspaceRetained: bool)        // INHERITED EFFECTIVE: retained session workspace-root registration
+
+// THE EFFECTIVE CURRENT FACTS a restored occurrence actually reads.
+//
+// The workspace root is registered ONLY INSIDE the executor-registration
+// branch (session-host.ts:5704-5708), so a newly supplied workspace root has no
+// effect at all unless a NEW executor is supplied with it. An inherited
+// workspace root survives independently of the current activation.
+function EffectiveExecutor(f: RouteFacts): bool { f.executorPresent || f.executorRetained }
+function EffectiveWorkspace(f: RouteFacts): bool {
+  f.workspaceRetained || (f.workspaceAuthorized && f.executorPresent)
+}
+
+// PRODUCTION COUPLING (session-host.ts:5737-5746): the demonstration
+// authorization is recorded ONLY inside the branch that registers a NEWLY
+// supplied executor AND a NEWLY supplied workspace root, and only for an
+// explicit requirement. An inherited executor/workspace confers NO demonstration
+// credit, and a not-required task obtains none.
+function DemonstrationRecorded(r: Requirement, f: RouteFacts): bool {
+  r == Required && f.demonstrationAuthorized && f.executorPresent && f.workspaceAuthorized
+}
+
+// A retained workspace root WITHOUT a retained executor is structurally
+// unreachable in production: the workspace root is registered only inside the
+// executor-registration branch (session-host.ts:5704-5708).
+function RouteFactsWellFormed(f: RouteFacts): bool {
+  !f.workspaceRetained || f.executorRetained
+}
+
+// THE ADMISSION DOMAIN WELL-FORMEDNESS (C5-R2).
+//
+// Two structural facts of the production seam bound the closed domain, and each
+// is a CONSEQUENCE of the incumbent rules, never a convenience declaration:
+//
+//  1. A FRESH occurrence inherits NOTHING. Retention is established by an
+//     admitted earlier occurrence of the same session, whose durable ledger then
+//     makes the next activation a RESTORED one.
+//  2. A RESTORED occurrence whose qualification is REQUIRED retains EITHER BOTH
+//     the executor and the workspace root OR NEITHER — `retexec == retws`.
+//     Its requirement was SETTLED by the first occurrence
+//     (`qualificationRequirement` is durable and conserved — F07), and a required
+//     FRESH occurrence is admitted only with an establishable route (F01), while
+//     EVERY route requires the executor AND the workspace root
+//     (`freshQualificationRouteEstablishable`, session-host.ts:5121-5127) and
+//     consequently registered both. In the SAME host process
+//     `disposeTaskWorkLedgerBinding` releases neither registration, so both
+//     survive (retexec=true,retws=true). A COLD restore in a RESTARTED host
+//     (session-host.ts module-level registries are empty) retains NEITHER while
+//     the durable ledger still records the requirement —
+//     `retexec=false,retws=false` — and this is OBSERVED production behavior,
+//     not a declaration: the cold-restore control in
+//     task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts records
+//     `coldExecutor=false;coldWorkspace=false;coldAttached=true;coldRouteAfterAttach=false`.
+//     A PARTIAL retention is what is structurally impossible: both registrations
+//     are established together (session-host.ts:5704-5708) and lost together.
+function AdmissionDomainWellFormed(o: Occurrence, r: Requirement, f: RouteFacts): bool {
+  RouteFactsWellFormed(f) &&
+    (o == Fresh ==> (!f.executorRetained && !f.workspaceRetained)) &&
+    ((o == Restore && r == Required) ==> (f.executorRetained == f.workspaceRetained))
+}
 
 // The admission decision the production seam produces.
 datatype Admission = Admitted | RefusedFreshUnroutable
@@ -536,8 +608,8 @@ const FreshUnroutableReason: string := "executable_qualification_required_withou
 // model carries that real coupling instead of treating the demonstration as an
 // independent fact.
 function RouteEstablishable(r: Requirement, f: RouteFacts): bool {
-  f.executorPresent && f.workspaceAuthorized &&
-    ((r == Required && f.demonstrationAuthorized) || f.localContractAuthorized)
+  EffectiveExecutor(f) && EffectiveWorkspace(f) &&
+    (DemonstrationRecorded(r, f) || f.localContractAuthorized)
 }
 
 // The admission decision (A1).
@@ -584,8 +656,11 @@ lemma F01C2_RefusalConservesRequirement(f: RouteFacts)
 
 // --- F03 reachability soundness (no route from capability alone) ----------
 
+// C5-R2: the F03 invariant now reads on the EFFECTIVE facts — a registry
+// (supplied OR inherited) is never a route on its own, and an inherited
+// registration confers NO demonstration credit.
 lemma F03C2_RegistryAloneIsNotARoute(r: Requirement, f: RouteFacts)
-  requires !f.executorPresent || !f.workspaceAuthorized
+  requires !EffectiveExecutor(f) || !EffectiveWorkspace(f)
   ensures !RouteEstablishable(r, f)
 { }
 
@@ -594,17 +669,32 @@ lemma F03C2_NoAuthorizationChannelIsNotARoute(r: Requirement, f: RouteFacts)
   ensures !RouteEstablishable(r, f)
 { }
 
+// A route ALWAYS implies the effective executor AND the effective workspace —
+// whether they were newly supplied or inherited.
+lemma F03C2_RouteImpliesEffectiveExecutorAndWorkspace(r: Requirement, f: RouteFacts)
+  requires RouteEstablishable(r, f)
+  ensures EffectiveExecutor(f) && EffectiveWorkspace(f)
+{ }
+
+// The INHERITED facts alone are never a route: no demonstration credit and no
+// local contract is possible without one of the two authorization channels.
+lemma F03C2_InheritedFactsAreNotARouteWithoutAuthorization(r: Requirement, f: RouteFacts)
+  requires !DemonstrationRecorded(r, f) && !f.localContractAuthorized
+  ensures !RouteEstablishable(r, f)
+{ }
+
 // NOTE (C2): `r == Required` is NOT entailed by the demonstration flag alone —
 // with a host-authorized LOCAL contract present the route is establishable for
 // a not-required task too. The route still requires executor + workspace.
 lemma F03C2_DemonstrationRequiresExecutorAndWorkspace(r: Requirement, f: RouteFacts)
-  requires RouteEstablishable(r, f) && f.demonstrationAuthorized
+  requires RouteEstablishable(r, f) && DemonstrationRecorded(r, f)
+  ensures EffectiveExecutor(f) && EffectiveWorkspace(f)
   ensures f.executorPresent && f.workspaceAuthorized
 { }
 
 lemma F03C2_LocalContractRequiresExecutorAndWorkspace(r: Requirement, f: RouteFacts)
   requires RouteEstablishable(r, f) && f.localContractAuthorized
-  ensures f.executorPresent && f.workspaceAuthorized
+  ensures EffectiveExecutor(f) && EffectiveWorkspace(f)
 { }
 
 // --- F05 fresh refusal terminates admission before dispatch ---------------
@@ -622,24 +712,48 @@ lemma F05C2_LawfulRouteReachesDispatch(f: RouteFacts)
 // --- concrete inhabited worlds (non-vacuous) ------------------------------
 
 lemma W_FreshNoRouteRefused()
-  ensures Admit(Fresh, Required, RouteFacts(false, false, false, false)) == RefusedFreshUnroutable
+  ensures Admit(Fresh, Required, RouteFacts(false, false, false, false, false, false)) == RefusedFreshUnroutable
 { }
 
 lemma W_FreshDemonstrationAdmitted()
-  ensures Admit(Fresh, Required, RouteFacts(true, true, true, false)) == Admitted
-  ensures StageAfter(Fresh, Required, RouteFacts(true, true, true, false)) == Dispatched
+  ensures Admit(Fresh, Required, RouteFacts(true, true, true, false, false, false)) == Admitted
+  ensures StageAfter(Fresh, Required, RouteFacts(true, true, true, false, false, false)) == Dispatched
 { }
 
 lemma W_FreshLocalContractAdmitted()
-  ensures Admit(Fresh, Required, RouteFacts(true, true, false, true)) == Admitted
+  ensures Admit(Fresh, Required, RouteFacts(true, true, false, true, false, false)) == Admitted
 { }
 
 lemma W_FreshRegistryOnlyRefused()
-  ensures Admit(Fresh, Required, RouteFacts(true, true, false, false)) == RefusedFreshUnroutable
+  ensures Admit(Fresh, Required, RouteFacts(true, true, false, false, false, false)) == RefusedFreshUnroutable
 { }
 
 lemma W_RestoreWithoutRouteAdmitted()
-  ensures Admit(Restore, Required, RouteFacts(true, true, false, false)) == Admitted
+  ensures Admit(Restore, Required, RouteFacts(true, true, false, false, false, false)) == Admitted
+{ }
+
+// --- C5-R2: the twelve restore keys, now expressed with EFFECTIVE facts ----
+//
+// The twelve C3 keys are `local=true` with `exec=false` or `ws=false` on a
+// RESTORED occurrence. Their historical realization sits ON TOP OF a lawful
+// first occurrence, so the session registries carry an INHERITED executor and
+// an INHERITED workspace root. With those modelled, the route is establishable
+// through the local contract — and ONLY because the effective facts exist.
+lemma W_RestoreInheritedFactsLocalContractRoutes()
+  ensures RouteEstablishable(Required, RouteFacts(false, false, false, true, true, true))
+  ensures !RouteEstablishable(Required, RouteFacts(false, false, false, true, false, false))
+  ensures !RouteEstablishable(Required, RouteFacts(false, false, false, true, true, false))
+{ }
+
+// Inherited facts alone are NOT a route: they carry no demonstration credit
+// (DemonstrationRecorded requires NEW supply) and no local contract.
+lemma W_RestoreInheritedFactsAloneAreNotARoute(r: Requirement)
+  ensures !RouteEstablishable(r, RouteFacts(false, false, false, false, true, true))
+{ }
+
+// A COLD restore — nothing inherited — is not a route either.
+lemma W_ColdRestoreLocalContractIsNotARoute()
+  ensures !RouteEstablishable(Required, RouteFacts(false, false, false, true, false, false))
 { }
 
 // C2: the production COUPLING, witnessed. A NOT-REQUIRED task obtains no
@@ -647,5 +761,5 @@ lemma W_RestoreWithoutRouteAdmitted()
 // profile alone is NOT a route for it — while an explicit requirement with the
 // same facts IS routed (W_FreshDemonstrationAdmitted).
 lemma W_NoRequirementDemonstrationIsNotARoute()
-  ensures !RouteEstablishable(NotRequired, RouteFacts(true, true, true, false))
+  ensures !RouteEstablishable(NotRequired, RouteFacts(true, true, true, false, false, false))
 { }

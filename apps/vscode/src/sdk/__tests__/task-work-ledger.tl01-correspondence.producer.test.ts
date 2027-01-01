@@ -34,12 +34,12 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 import { CommandJobManager } from "../command-job-manager"
+import { TWL_FRESH_QUALIFICATION_ADMISSION_UNROUTABLE } from "../task-work-ledger/activation-policy"
 import {
 	decideCompletionHoldDeadEnd,
 	observeQualificationRecovery,
 	TWL_QUALIFICATION_HOLD_MARKER,
 } from "../task-work-ledger/completion-hold-dead-end"
-import { TWL_FRESH_QUALIFICATION_ADMISSION_UNROUTABLE } from "../task-work-ledger/activation-policy"
 import { TWL_QUALIFICATION_EXECUTABLE_REQUIRED } from "../task-work-ledger/contracts"
 import { declareAuthorizedLocalCheck } from "../task-work-ledger/local-working-copy-qualification"
 import {
@@ -354,8 +354,8 @@ describe("TL01 correspondence — real production collector", () => {
 	const ADMISSION_HEADER = "TL01C2P_ROWS_BEGIN"
 	const ADMISSION_TOTAL = "TL01C2P_TOTAL="
 	const ADMISSION_FOOTER = "TL01C2P_ROWS_END"
-	const localCheckContract = () => ({
-		check: declareAuthorizedLocalCheck({
+	const localCheckContract = (declare: typeof declareAuthorizedLocalCheck = declareAuthorizedLocalCheck) => ({
+		check: declare({
 			checkId: "tl01c2-admission-correspondence-check",
 			executable: process.execPath,
 			argv: ["-e", "process.exit(0)"],
@@ -368,15 +368,65 @@ describe("TL01 correspondence — real production collector", () => {
 	})
 
 	it("emits one keyed row per ADMISSION tuple, realized through the real attach seam", async () => {
+		// ACT-CLINEMM-TWL-TL01-C5-R2 (W1): a RESTORED occurrence reads the
+		// session-keyed registrations `disposeTaskWorkLedgerBinding` RETAINS
+		// (session-host.ts:4260 releases demonstrations, 4320 local contracts;
+		// qualificationExecutors / qualificationWorkspaceRoots are deleted
+		// nowhere). Each retained configuration is REALIZED here through the real
+		// first-occurrence seam, never assumed:
+		//   - (false,false): a first occurrence that registered nothing;
+		//   - (true,false): a first occurrence with an executor and NO workspace root;
+		//   - (true,true): the historical realization (executor + workspace root).
+		// (false,true) is structurally unreachable — the workspace root is only
+		// registered inside the executor-registration branch (session-host.ts:5704).
+		const RETENTIONS = [
+			{ retexec: false, retws: false },
+			{ retexec: true, retws: false },
+			{ retexec: true, retws: true },
+		] as const
+		const CASES: ReadonlyArray<{
+			readonly occ: "fresh" | "restore"
+			readonly retexec: boolean
+			readonly retws: boolean
+		}> = [
+			// A FRESH occurrence inherits nothing: one realization.
+			{ occ: "fresh", retexec: false, retws: false },
+			...RETENTIONS.map((r) => ({ occ: "restore" as const, ...r })),
+		]
 		const rows: string[] = []
 		let total = 0
-		for (const occ of ["fresh", "restore"] as const) {
+		// A COLD restore: the registrations live in the module-level maps of the
+		// host PROCESS. A restarted host has EMPTY maps while the durable ledger
+		// still records the requirement. This is a SECOND module instance, reached
+		// the only way production reaches it — a fresh process — never by clearing
+		// the live maps.
+		vi.resetModules()
+		const coldHost = await import("../task-work-ledger/session-host")
+		// The host-check CAPABILITY is a WeakSet owned by the module instance, so a
+		// restarted process mints its own check. Mint the cold rows' contract with
+		// the restarted module's own declarer, never with the old process's.
+		const coldLocalQualification = await import("../task-work-ledger/local-working-copy-qualification")
+		for (const testCase of CASES) {
+			const occ = testCase.occ
+			const retained = { retexec: testCase.retexec, retws: testCase.retws }
 			for (const req of [REQUIRED, NOT_REQUIRED] as const) {
+				// DOMAIN WELL-FORMEDNESS (AdmissionDomainWellFormed, the same rule
+				// the compiled oracle enumerates): a RESTORED occurrence whose
+				// qualification is REQUIRED retains EITHER BOTH registrations (the
+				// same host process: `disposeTaskWorkLedgerBinding` releases
+				// neither) OR NEITHER (a COLD restore in a restarted host). A
+				// PARTIAL retention is what is unreachable: both registrations are
+				// established together (session-host.ts:5704-5708) and lost
+				// together.
+				if (occ === "restore" && req === REQUIRED && retained.retexec !== retained.retws) continue
+				const cold = occ === "restore" && req === REQUIRED && !retained.retexec && !retained.retws
 				for (const exec of [false, true]) {
 					for (const ws of [false, true]) {
 						for (const demo of [false, true]) {
 							for (const local of [false, true]) {
-								const tail = `${exec ? "e1" : "e0"}-${ws ? "w1" : "w0"}-${demo ? "d1" : "d0"}-${local ? "l1" : "l0"}`
+								const tail =
+									`${exec ? "e1" : "e0"}-${ws ? "w1" : "w0"}-${demo ? "d1" : "d0"}-${local ? "l1" : "l0"}` +
+									`-r${retained.retexec ? 1 : 0}${retained.retws ? 1 : 0}`
 								const sessionId = `tl01c2corr-${occ}-${req}-${tail}`
 								process.env.CLINEMM_TASK_WORK_LEDGER = "1"
 								process.env.CLINEMM_TWL_SEMANTIC_ATTESTATION = "1"
@@ -398,31 +448,58 @@ describe("TL01 correspondence — real production collector", () => {
 									...base,
 									workspaceRoots: ws ? [corpusWorkspace] : [],
 									...(exec ? { qualificationExecutor: manager } : {}),
-									...(local ? { localQualificationContract: localCheckContract() as never } : {}),
+									...(local
+										? {
+												localQualificationContract: localCheckContract(
+													cold
+														? coldLocalQualification.declareAuthorizedLocalCheck
+														: declareAuthorizedLocalCheck,
+												) as never,
+											}
+										: {}),
 								}
 								let binding: Awaited<ReturnType<typeof attachTaskWorkLedgerForStartedSession>> = null
 								if (occ === "fresh") {
 									binding = await attachTaskWorkLedgerForStartedSession(tupleOptions)
 								} else {
-									// AUTHENTIC RESTORE: a LAWFUL first occurrence (executor +
-									// workspace + dedicated experimental profile), then the SAME
-									// session restored with this tuple's facts. The requirement
-									// persists; the route state is the tuple's own, not fabricated.
-									process.env[DEMONSTRATION_SWITCH] = "experimental-demonstration"
+									// AUTHENTIC RESTORE. The FIRST occurrence both SETTLES the
+									// durable qualification requirement and registers the
+									// retained configuration. For the COLD case the first
+									// occurrence is the lawful routed admission (executor +
+									// workspace root + demonstration profile) whose
+									// registrations live in the ORIGINAL host module — which
+									// the RESTARTED host that performs the restore never saw;
+									// the durable ledger is what survives.
+									if (req === REQUIRED) process.env[QUALIFICATION_SWITCH] = "1"
+									else delete process.env[QUALIFICATION_SWITCH]
+									if (cold || (retained.retexec && retained.retws)) {
+										process.env[DEMONSTRATION_SWITCH] = "experimental-demonstration"
+									} else {
+										delete process.env[DEMONSTRATION_SWITCH]
+									}
 									const first = await attachTaskWorkLedgerForStartedSession({
 										...base,
-										workspaceRoots: [corpusWorkspace],
-										qualificationExecutor: manager,
+										workspaceRoots: cold || retained.retws ? [corpusWorkspace] : [],
+										...(cold || retained.retexec ? { qualificationExecutor: manager } : {}),
 									})
-									if (!first) throw new Error("the restore collector requires the lawful first admission")
+									if (!first) throw new Error("the restore collector requires the lawful first occurrence")
 									disposeTaskWorkLedgerBinding(sessionId)
+									if (req === REQUIRED) process.env[QUALIFICATION_SWITCH] = "1"
+									else delete process.env[QUALIFICATION_SWITCH]
 									if (demo) process.env[DEMONSTRATION_SWITCH] = "experimental-demonstration"
 									else delete process.env[DEMONSTRATION_SWITCH]
-									binding = await attachTaskWorkLedgerForStartedSession(tupleOptions)
+									binding = cold
+										? await coldHost.attachTaskWorkLedgerForStartedSession(tupleOptions)
+										: await attachTaskWorkLedgerForStartedSession(tupleOptions)
 								}
-								if (binding) corpusAttached.add(sessionId)
-								const route = hasApplicableAuthorizedQualificationRoute(sessionId)
-								const refusal = observeTaskWorkLedgerAdmissionRefusal(sessionId) ?? ""
+								if (binding && !cold) corpusAttached.add(sessionId)
+								const route = cold
+									? coldHost.hasApplicableAuthorizedQualificationRoute(sessionId)
+									: hasApplicableAuthorizedQualificationRoute(sessionId)
+								const refusal =
+									(cold
+										? coldHost.observeTaskWorkLedgerAdmissionRefusal(sessionId)
+										: observeTaskWorkLedgerAdmissionRefusal(sessionId)) ?? ""
 								const refused = refusal === TWL_FRESH_QUALIFICATION_ADMISSION_UNROUTABLE
 								if (refused && binding !== null) {
 									throw new Error("production recorded an admission refusal but also attached a binding")
@@ -445,6 +522,7 @@ describe("TL01 correspondence — real production collector", () => {
 										: "not_required"
 								rows.push(
 									`${ADMISSION_KEY_PREFIX}|occ=${occ};req=${req};exec=${exec};ws=${ws};demo=${demo};local=${local}` +
+										`;retexec=${retained.retexec};retws=${retained.retws}` +
 										`|route=${route}|admission=${admission}|stage=${stage}|reason=${admissionReason}|requirement_after=${requirement}`,
 								)
 								total += 1
@@ -458,7 +536,10 @@ describe("TL01 correspondence — real production collector", () => {
 		for (const line of lines) console.log(line)
 		const out = process.env.TL01C2P_OUT
 		if (out && out.length > 0) writeFileSync(out, `${lines.join("\n")}\n`)
-		expect(total).toBe(64)
+		// THE CLOSED DOMAIN: fresh 32 + restore/not_required 48 (3 retentions x 16)
+		// + restore/required 32 (the (true,true) same-process retention and the
+		// (false,false) COLD restore retention) = 112.
+		expect(total).toBe(112)
 		expect(total).toBe(rows.length)
-	}, 300_000)
+	}, 600_000)
 })

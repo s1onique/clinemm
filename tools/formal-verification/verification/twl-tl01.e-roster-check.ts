@@ -163,11 +163,14 @@ for (const fam of roster.families) {
 			if (agree) modeledResolved += 1
 		}
 	}
-	// C2 admission subkeys: each must resolve in BOTH admission streams and every
-	// safety-relevant column must agree — except for the DECLARED
-	// production-unreachable divergence (restore, local contract, no executor or
-	// workspace registration), where EXACTLY route differs (oracle false,
-	// producer true). Any other divergence is a family failure.
+	// C2 admission subkeys: each must resolve in BOTH admission streams and EVERY
+	// safety-relevant column must agree EXACTLY.
+	//
+	// ACT-CLINEMM-TWL-TL01-C5-R2 (W1): the former permissive branch — which
+	// excused a route disagreement for a restored key declaring a local contract
+	// with no executor/workspace registration — is REMOVED. Those twelve keys are
+	// now ordinary members of the closed domain (the model carries the INHERITED
+	// effective facts), so any disagreement is a family failure.
 	for (const key of fam.admissionKeys ?? []) {
 		admissionTotal += 1
 		const o = admissionOracle.get(key)
@@ -175,20 +178,14 @@ for (const fam of roster.families) {
 		if (o === undefined) familyFailures.push(`ADMISSION_ORACLE_MISSING:${key}`)
 		if (p === undefined) familyFailures.push(`ADMISSION_PRODUCER_MISSING:${key}`)
 		if (o !== undefined && p !== undefined) {
-			const declared =
-				key.startsWith("occ=restore") &&
-				key.includes("local=true") &&
-				(key.includes("exec=false") || key.includes("ws=false"))
 			let agree = true
 			for (const field of ["route", "admission", "stage", "reason", "requirement_after"] as const) {
-				if (declared && field === "route") {
-					if (!(o.route === "false" && p.route === "true")) agree = false
-				} else if (o[field] !== p[field]) {
+				if (o[field] !== p[field]) {
 					agree = false
+					familyFailures.push(`ADMISSION_DISAGREEMENT:${key}:${field}:oracle=${o[field]}:producer=${p[field]}`)
 				}
 			}
 			if (agree) admissionResolved += 1
-			else familyFailures.push(`ADMISSION_DISAGREEMENT:${key}`)
 		}
 	}
 	for (const f of familyFailures) failures.push(`${fam.id}:${f}`)

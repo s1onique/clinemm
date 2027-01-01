@@ -1388,7 +1388,7 @@ let _module = (function() {
       }
     };
     static AdmissionRowKey(o, r, f) {
-      return _dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.UnicodeFromString("occ="), _module.__default.OccTag(o)), _dafny.Seq.UnicodeFromString(";req=")), _module.__default.ReqTag(r)), _dafny.Seq.UnicodeFromString(";exec=")), _module.__default.BoolTag((f).dtor_executorPresent)), _dafny.Seq.UnicodeFromString(";ws=")), _module.__default.BoolTag((f).dtor_workspaceAuthorized)), _dafny.Seq.UnicodeFromString(";demo=")), _module.__default.BoolTag((f).dtor_demonstrationAuthorized)), _dafny.Seq.UnicodeFromString(";local=")), _module.__default.BoolTag((f).dtor_localContractAuthorized));
+      return _dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.Concat(_dafny.Seq.UnicodeFromString("occ="), _module.__default.OccTag(o)), _dafny.Seq.UnicodeFromString(";req=")), _module.__default.ReqTag(r)), _dafny.Seq.UnicodeFromString(";exec=")), _module.__default.BoolTag((f).dtor_executorPresent)), _dafny.Seq.UnicodeFromString(";ws=")), _module.__default.BoolTag((f).dtor_workspaceAuthorized)), _dafny.Seq.UnicodeFromString(";demo=")), _module.__default.BoolTag((f).dtor_demonstrationAuthorized)), _dafny.Seq.UnicodeFromString(";local=")), _module.__default.BoolTag((f).dtor_localContractAuthorized)), _dafny.Seq.UnicodeFromString(";retexec=")), _module.__default.BoolTag((f).dtor_executorRetained)), _dafny.Seq.UnicodeFromString(";retws=")), _module.__default.BoolTag((f).dtor_workspaceRetained));
     };
     static AdmissionReason(o, r, f) {
       if (_dafny.areEqual(_module.__default.Admit(o, r, f), _module.Admission.create_RefusedFreshUnroutable())) {
@@ -1419,24 +1419,32 @@ let _module = (function() {
               for (let _8_e = _dafny.ZERO; _8_e.isLessThan(_hi4); _8_e = _8_e.plus(_dafny.ONE)) {
                 let _hi5 = new BigNumber((_0_bools).length);
                 for (let _9_g = _dafny.ZERO; _9_g.isLessThan(_hi5); _9_g = _9_g.plus(_dafny.ONE)) {
-                  let _10_f;
-                  _10_f = _module.RouteFacts.create_RouteFacts((_0_bools)[_6_c], (_0_bools)[_7_d], (_0_bools)[_8_e], (_0_bools)[_9_g]);
-                  let _11_adm;
-                  _11_adm = _module.__default.Admit((_1_occs)[_4_a], (_2_reqs)[_5_b], _10_f);
-                  process.stdout.write((_dafny.Seq.UnicodeFromString("TL01C2|")).toVerbatimString(false));
-                  process.stdout.write((_module.__default.AdmissionRowKey((_1_occs)[_4_a], (_2_reqs)[_5_b], _10_f)).toVerbatimString(false));
-                  process.stdout.write((_dafny.Seq.UnicodeFromString("|route=")).toVerbatimString(false));
-                  process.stdout.write((_module.__default.BoolTag(_module.__default.RouteEstablishable((_2_reqs)[_5_b], _10_f))).toVerbatimString(false));
-                  process.stdout.write((_dafny.Seq.UnicodeFromString("|admission=")).toVerbatimString(false));
-                  process.stdout.write((_module.__default.AdmissionTag(_11_adm)).toVerbatimString(false));
-                  process.stdout.write((_dafny.Seq.UnicodeFromString("|stage=")).toVerbatimString(false));
-                  process.stdout.write((_module.__default.StageTag(_module.__default.StageAfter((_1_occs)[_4_a], (_2_reqs)[_5_b], _10_f))).toVerbatimString(false));
-                  process.stdout.write((_dafny.Seq.UnicodeFromString("|reason=")).toVerbatimString(false));
-                  process.stdout.write((_module.__default.AdmissionReason((_1_occs)[_4_a], (_2_reqs)[_5_b], _10_f)).toVerbatimString(false));
-                  process.stdout.write((_dafny.Seq.UnicodeFromString("|requirement_after=")).toVerbatimString(false));
-                  process.stdout.write((_module.__default.ReqTag(_module.__default.RequirementAfter((_2_reqs)[_5_b], _11_adm))).toVerbatimString(false));
-                  process.stdout.write((_dafny.Seq.UnicodeFromString("\n")).toVerbatimString(false));
-                  _3_count = (_3_count).plus(_dafny.ONE);
+                  let _hi6 = new BigNumber((_0_bools).length);
+                  for (let _10_rx = _dafny.ZERO; _10_rx.isLessThan(_hi6); _10_rx = _10_rx.plus(_dafny.ONE)) {
+                    let _hi7 = new BigNumber((_0_bools).length);
+                    for (let _11_rw = _dafny.ZERO; _11_rw.isLessThan(_hi7); _11_rw = _11_rw.plus(_dafny.ONE)) {
+                      let _12_f;
+                      _12_f = _module.RouteFacts.create_RouteFacts((_0_bools)[_6_c], (_0_bools)[_7_d], (_0_bools)[_8_e], (_0_bools)[_9_g], (_0_bools)[_10_rx], (_0_bools)[_11_rw]);
+                      if (_module.__default.AdmissionDomainWellFormed((_1_occs)[_4_a], (_2_reqs)[_5_b], _12_f)) {
+                        let _13_adm;
+                        _13_adm = _module.__default.Admit((_1_occs)[_4_a], (_2_reqs)[_5_b], _12_f);
+                        process.stdout.write((_dafny.Seq.UnicodeFromString("TL01C2|")).toVerbatimString(false));
+                        process.stdout.write((_module.__default.AdmissionRowKey((_1_occs)[_4_a], (_2_reqs)[_5_b], _12_f)).toVerbatimString(false));
+                        process.stdout.write((_dafny.Seq.UnicodeFromString("|route=")).toVerbatimString(false));
+                        process.stdout.write((_module.__default.BoolTag(_module.__default.RouteEstablishable((_2_reqs)[_5_b], _12_f))).toVerbatimString(false));
+                        process.stdout.write((_dafny.Seq.UnicodeFromString("|admission=")).toVerbatimString(false));
+                        process.stdout.write((_module.__default.AdmissionTag(_13_adm)).toVerbatimString(false));
+                        process.stdout.write((_dafny.Seq.UnicodeFromString("|stage=")).toVerbatimString(false));
+                        process.stdout.write((_module.__default.StageTag(_module.__default.StageAfter((_1_occs)[_4_a], (_2_reqs)[_5_b], _12_f))).toVerbatimString(false));
+                        process.stdout.write((_dafny.Seq.UnicodeFromString("|reason=")).toVerbatimString(false));
+                        process.stdout.write((_module.__default.AdmissionReason((_1_occs)[_4_a], (_2_reqs)[_5_b], _12_f)).toVerbatimString(false));
+                        process.stdout.write((_dafny.Seq.UnicodeFromString("|requirement_after=")).toVerbatimString(false));
+                        process.stdout.write((_module.__default.ReqTag(_module.__default.RequirementAfter((_2_reqs)[_5_b], _13_adm))).toVerbatimString(false));
+                        process.stdout.write((_dafny.Seq.UnicodeFromString("\n")).toVerbatimString(false));
+                        _3_count = (_3_count).plus(_dafny.ONE);
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1636,8 +1644,23 @@ let _module = (function() {
     static DecideWithTelemetry(w, t) {
       return _module.__default.Decide(w);
     };
+    static EffectiveExecutor(f) {
+      return ((f).dtor_executorPresent) || ((f).dtor_executorRetained);
+    };
+    static EffectiveWorkspace(f) {
+      return ((f).dtor_workspaceRetained) || (((f).dtor_workspaceAuthorized) && ((f).dtor_executorPresent));
+    };
+    static DemonstrationRecorded(r, f) {
+      return (((_dafny.areEqual(r, _module.Requirement.create_Required())) && ((f).dtor_demonstrationAuthorized)) && ((f).dtor_executorPresent)) && ((f).dtor_workspaceAuthorized);
+    };
+    static RouteFactsWellFormed(f) {
+      return (!((f).dtor_workspaceRetained)) || ((f).dtor_executorRetained);
+    };
+    static AdmissionDomainWellFormed(o, r, f) {
+      return ((_module.__default.RouteFactsWellFormed(f)) && (!(_dafny.areEqual(o, _module.Occurrence.create_Fresh())) || ((!((f).dtor_executorRetained)) && (!((f).dtor_workspaceRetained))))) && (!((_dafny.areEqual(o, _module.Occurrence.create_Restore())) && (_dafny.areEqual(r, _module.Requirement.create_Required()))) || (((f).dtor_executorRetained) === ((f).dtor_workspaceRetained)));
+    };
     static RouteEstablishable(r, f) {
-      return (((f).dtor_executorPresent) && ((f).dtor_workspaceAuthorized)) && (((_dafny.areEqual(r, _module.Requirement.create_Required())) && ((f).dtor_demonstrationAuthorized)) || ((f).dtor_localContractAuthorized));
+      return ((_module.__default.EffectiveExecutor(f)) && (_module.__default.EffectiveWorkspace(f))) && ((_module.__default.DemonstrationRecorded(r, f)) || ((f).dtor_localContractAuthorized));
     };
     static Admit(o, r, f) {
       if (((_dafny.areEqual(o, _module.Occurrence.create_Fresh())) && (_dafny.areEqual(r, _module.Requirement.create_Required()))) && (!(_module.__default.RouteEstablishable(r, f)))) {
@@ -2347,12 +2370,14 @@ let _module = (function() {
     constructor(tag) {
       this.$tag = tag;
     }
-    static create_RouteFacts(executorPresent, workspaceAuthorized, demonstrationAuthorized, localContractAuthorized) {
+    static create_RouteFacts(executorPresent, workspaceAuthorized, demonstrationAuthorized, localContractAuthorized, executorRetained, workspaceRetained) {
       let $dt = new RouteFacts(0);
       $dt.executorPresent = executorPresent;
       $dt.workspaceAuthorized = workspaceAuthorized;
       $dt.demonstrationAuthorized = demonstrationAuthorized;
       $dt.localContractAuthorized = localContractAuthorized;
+      $dt.executorRetained = executorRetained;
+      $dt.workspaceRetained = workspaceRetained;
       return $dt;
     }
     get is_RouteFacts() { return this.$tag === 0; }
@@ -2360,9 +2385,11 @@ let _module = (function() {
     get dtor_workspaceAuthorized() { return this.workspaceAuthorized; }
     get dtor_demonstrationAuthorized() { return this.demonstrationAuthorized; }
     get dtor_localContractAuthorized() { return this.localContractAuthorized; }
+    get dtor_executorRetained() { return this.executorRetained; }
+    get dtor_workspaceRetained() { return this.workspaceRetained; }
     toString() {
       if (this.$tag === 0) {
-        return "RouteFacts.RouteFacts" + "(" + _dafny.toString(this.executorPresent) + ", " + _dafny.toString(this.workspaceAuthorized) + ", " + _dafny.toString(this.demonstrationAuthorized) + ", " + _dafny.toString(this.localContractAuthorized) + ")";
+        return "RouteFacts.RouteFacts" + "(" + _dafny.toString(this.executorPresent) + ", " + _dafny.toString(this.workspaceAuthorized) + ", " + _dafny.toString(this.demonstrationAuthorized) + ", " + _dafny.toString(this.localContractAuthorized) + ", " + _dafny.toString(this.executorRetained) + ", " + _dafny.toString(this.workspaceRetained) + ")";
       } else  {
         return "<unexpected>";
       }
@@ -2371,13 +2398,13 @@ let _module = (function() {
       if (this === other) {
         return true;
       } else if (this.$tag === 0) {
-        return other.$tag === 0 && this.executorPresent === other.executorPresent && this.workspaceAuthorized === other.workspaceAuthorized && this.demonstrationAuthorized === other.demonstrationAuthorized && this.localContractAuthorized === other.localContractAuthorized;
+        return other.$tag === 0 && this.executorPresent === other.executorPresent && this.workspaceAuthorized === other.workspaceAuthorized && this.demonstrationAuthorized === other.demonstrationAuthorized && this.localContractAuthorized === other.localContractAuthorized && this.executorRetained === other.executorRetained && this.workspaceRetained === other.workspaceRetained;
       } else  {
         return false; // unexpected
       }
     }
     static Default() {
-      return _module.RouteFacts.create_RouteFacts(false, false, false, false);
+      return _module.RouteFacts.create_RouteFacts(false, false, false, false, false, false);
     }
     static Rtd() {
       return class {

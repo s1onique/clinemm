@@ -573,50 +573,106 @@ type AdmRow = {
 	readonly fields: Record<string, string>
 }
 
-function admKeyOf(occ: string, req: string, exec: string, ws: string, demo: string, local: string): string {
-	return `occ=${occ};req=${req};exec=${exec};ws=${ws};demo=${demo};local=${local}`
+function admKeyOf(
+	occ: string,
+	req: string,
+	exec: string,
+	ws: string,
+	demo: string,
+	local: string,
+	retexec: string,
+	retws: string,
+): string {
+	return `occ=${occ};req=${req};exec=${exec};ws=${ws};demo=${demo};local=${local};retexec=${retexec};retws=${retws}`
 }
 
 /**
- * DECLARED PRODUCTION-UNREACHABLE ADMISSION PARTITION.
+ * ACT-CLINEMM-TWL-TL01-C5-R2 (W1) — THE CLOSED ADMISSION DOMAIN.
  *
- * A RESTORED occurrence claiming no executor (`exec=false`) or no authorized
- * workspace (`ws=false`) while declaring a host-authorized LOCAL contract is
- * not producible by the real host: the host always registers the incumbent
- * executor for a started session, and the lawful first occurrence of a restored
- * session had an executor and a workspace root — `disposeTaskWorkLedgerBinding`
- * (session-host.ts:4240-4335) releases demonstrations (4260) and local
- * contracts (4320) but NOT qualificationExecutors/qualificationWorkspaceRoots,
- * so the registration survives the same-process re-attach.
- * The model predicts route=false for these keys; the producer records
- * route=true. They are NOT dropped: both streams must contain them, and the
- * divergence must be EXACTLY that one column with exactly those two values.
+ * C3 accepted a DECLARED DIVERGENCE for twelve restored keys (local=true with
+ * exec=false or ws=false): the model predicted route=false, production recorded
+ * route=true. That waiver is GONE. The model now models the INHERITED effective
+ * facts, and this comparator independently re-derives the same closed domain
+ * from the key algebra alone (never from a stream), with NO divergent partition:
+ * every key is compared column-by-column for EXACT equality.
+ *
+ * The domain well-formedness is the SAME rule the compiled oracle enumerates,
+ * and each clause is a consequence of the production seam, not a convenience:
+ *   - `retws => retexec`: the workspace root is registered only inside the
+ *     executor-registration branch (session-host.ts:5704-5708).
+ *   - FRESH inherits nothing: retention is established by an admitted earlier
+ *     occurrence of the same session, whose durable ledger makes the next
+ *     activation a RESTORE.
+ *   - A REQUIRED RESTORE retains BOTH or NEITHER (`retexec == retws`): its
+ *     requirement was settled by the first occurrence, which was admitted only
+ *     through a route that registered both an executor and a workspace root
+ *     (session-host.ts:5121-5127) — `true,true` in the SAME host process
+ *     (`disposeTaskWorkLedgerBinding` releases neither registration). A COLD
+ *     restore in a RESTARTED host retains NEITHER while the durable ledger
+ *     still records the requirement — `false,false`, OBSERVED in
+ *     task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts
+ *     (`coldExecutor=false;coldWorkspace=false;coldAttached=true;
+ *     coldRouteAfterAttach=false`). A PARTIAL retention is what is impossible:
+ *     both registrations are established together and lost together.
+ *
+ * fresh 32 + restore/not_required 48 + restore/required 32 = 112 keys.
  */
-function admDeclaredDivergent(occ: string, exec: string, ws: string, local: string): boolean {
-	return occ === "restore" && local === "true" && (exec === "false" || ws === "false")
+function admWellFormed(
+	occ: string,
+	req: string,
+	retexec: string,
+	retws: string,
+): boolean {
+	if (retws === "true" && retexec !== "true") return false
+	if (occ === "fresh" && (retexec === "true" || retws === "true")) return false
+	if (occ === "restore" && req === "required" && retexec !== retws) return false
+	return true
 }
 
-function buildAdmissionDomain(): { domain: Set<string>; reachable: Set<string>; divergent: Set<string> } {
+/**
+ * THE TWELVE C3 MISMATCH KEYS (historical identity, expressed in the C5-R2 key
+ * shape). `occ=restore;local=true` with `exec=false` or `ws=false`, in the
+ * HISTORICAL realization: the producer's first occurrence was the lawful one
+ * (executor + workspace root + dedicated profile), so both registrations were
+ * retained — `retexec=true;retws=true`. Each of these twelve is now an ordinary
+ * member of the closed domain and MUST reject any column change.
+ */
+const PRIOR_MISMATCH_KEYS: readonly string[] = (() => {
+	const keys: string[] = []
+	for (const req of REQ_VALUES) {
+		for (const exec of BOOL_VALUES) {
+			for (const ws of BOOL_VALUES) {
+				if (!(exec === "false" || ws === "false")) continue
+				for (const demo of BOOL_VALUES) {
+					keys.push(admKeyOf("restore", req, exec, ws, demo, "true", "true", "true"))
+				}
+			}
+		}
+	}
+	return keys
+})()
+
+function buildAdmissionDomain(): { domain: Set<string>; reachable: Set<string> } {
 	const domain = new Set<string>()
-	const reachable = new Set<string>()
-	const divergent = new Set<string>()
 	for (const occ of OCC_VALUES) {
 		for (const req of REQ_VALUES) {
 			for (const exec of BOOL_VALUES) {
 				for (const ws of BOOL_VALUES) {
 					for (const demo of BOOL_VALUES) {
 						for (const local of BOOL_VALUES) {
-							const key = admKeyOf(occ, req, exec, ws, demo, local)
-							domain.add(key)
-							if (admDeclaredDivergent(occ, exec, ws, local)) divergent.add(key)
-							else reachable.add(key)
+							for (const retexec of BOOL_VALUES) {
+								for (const retws of BOOL_VALUES) {
+									if (!admWellFormed(occ, req, retexec, retws)) continue
+									domain.add(admKeyOf(occ, req, exec, ws, demo, local, retexec, retws))
+								}
+							}
 						}
 					}
 				}
 			}
 		}
 	}
-	return { domain, reachable, divergent }
+	return { domain, reachable: new Set(domain) }
 }
 
 interface AdmParsed {
@@ -687,7 +743,6 @@ interface AdmissionResult {
 	readonly ok: boolean
 	readonly domain: number
 	readonly reachable: number
-	readonly declaredDivergent: number
 	readonly comparedRows: number
 	readonly mismatches: Array<{ key: string; field: string; oracle: string; producer: string }>
 	readonly oracleStructural: string[]
@@ -700,7 +755,7 @@ interface AdmissionResult {
 }
 
 function compareAdmission(oracleText: string, producerText: string): AdmissionResult {
-	const { domain, reachable, divergent } = buildAdmissionDomain()
+	const { domain, reachable } = buildAdmissionDomain()
 	const o = parseAdmissionStream(oracleText, ADM_O_PREFIX, ADM_O_BEGIN, ADM_O_END, ADM_O_TOTAL)
 	const p = parseAdmissionStream(producerText, ADM_P_PREFIX, ADM_P_BEGIN, ADM_P_END, ADM_P_TOTAL)
 	const oracleStructural: string[] = []
@@ -749,23 +804,10 @@ function compareAdmission(oracleText: string, producerText: string): AdmissionRe
 		const pr = pMap.get(key)
 		if (!or || !pr) continue
 		comparedRows += 1
-		if (reachable.has(key)) {
-			for (const col of columns) {
-				if (or[col] !== pr[col]) mismatches.push({ key, field: col, oracle: or[col], producer: pr[col] })
-			}
-		} else if (divergent.has(key)) {
-			// The DECLARED divergence is EXACTLY: oracle route=false, producer
-			// route=true (the surviving host-scoped registration). Every other
-			// column must still agree, and no other route pair is accepted.
-			for (const col of columns) {
-				if (col === "route") {
-					if (!(or.route === "false" && pr.route === "true")) {
-						mismatches.push({ key, field: "route(declared-divergence)", oracle: or.route, producer: pr.route })
-					}
-				} else if (or[col] !== pr[col]) {
-					mismatches.push({ key, field: col, oracle: or[col], producer: pr[col] })
-				}
-			}
+		// C5-R2: NO WAIVER. Every key in the closed domain is compared on every
+		// safety-relevant column for EXACT equality.
+		for (const col of columns) {
+			if (or[col] !== pr[col]) mismatches.push({ key, field: col, oracle: or[col], producer: pr[col] })
 		}
 	}
 	const ok =
@@ -781,7 +823,6 @@ function compareAdmission(oracleText: string, producerText: string): AdmissionRe
 		ok,
 		domain: domain.size,
 		reachable: reachable.size,
-		declaredDivergent: divergent.size,
 		comparedRows,
 		mismatches,
 		oracleStructural,
@@ -805,15 +846,14 @@ function runAdmissionControls(
 	oracleText: string,
 	producerText: string,
 ): Array<{ id: string; rejected: boolean; detail: string }> {
-	const { reachable, divergent } = buildAdmissionDomain()
+	const { reachable } = buildAdmissionDomain()
 	const p = parseAdmissionStream(producerText, ADM_P_PREFIX, ADM_P_BEGIN, ADM_P_END, ADM_P_TOTAL)
 	const reachKey = p.rows.map((r) => r.key).find((k) => reachable.has(k))
-	const divKey = p.rows.map((r) => r.key).find((k) => divergent.has(k))
 	const reachFields = reachKey ? p.rows.find((r) => r.key === reachKey)?.fields : undefined
 	const out: Array<{ id: string; rejected: boolean; detail: string }> = []
 	const ctl = (id: string, oracle: string, producer: string, detail: string) =>
 		out.push({ id, rejected: !compareAdmission(oracle, producer).ok, detail })
-	if (!reachKey || !divKey || !reachFields) return out
+	if (!reachKey || !reachFields) return out
 	const reachLine = producerText.split("\n").find((l) => l.startsWith(`${ADM_P_PREFIX}${reachKey}|`)) ?? ""
 	// ADM-C01 duplicate key
 	ctl("ADM-C01-duplicate-key", oracleText, producerText.replace(reachLine, `${reachLine}\n${reachLine}`), `duplicate ${reachKey}`)
@@ -867,8 +907,14 @@ function runAdmissionControls(
 		),
 		`route flip on ${reachKey}`,
 	)
-	// ADM-C07 row-count/total mismatch
-	ctl("ADM-C07-total-mismatch", oracleText, producerText.replace("TL01C2P_TOTAL=64", "TL01C2P_TOTAL=63"), "total changed")
+	// ADM-C07 row-count/total mismatch (the reported total no longer matches the
+	// row count it summarises — derived from the stream, not a hard-coded count)
+	ctl(
+		"ADM-C07-total-mismatch",
+		oracleText,
+		producerText.replace(`${ADM_P_TOTAL}${p.rows.length}`, `${ADM_P_TOTAL}${p.rows.length - 1}`),
+		`total changed from ${p.rows.length} to ${p.rows.length - 1}`,
+	)
 	// ADM-C08 wrong refusal reason (a refused row loses its exact typed reason)
 	const refused = p.rows.find((r) => r.fields.admission === "refused_fresh_unroutable")
 	if (refused) {
@@ -879,15 +925,38 @@ function runAdmissionControls(
 			`reason cleared on ${refused.key}`,
 		)
 	}
-	// ADM-C09 tamper with a DECLARED-DIVERGENT row's non-route column
-	ctl(
-		"ADM-C09-divergent-column-tamper",
-		oracleText,
-		admEditLine(producerText, ADM_P_PREFIX, divKey, (l) =>
-			l.replace("requirement_after=required", "requirement_after=not_required"),
-		),
-		`requirement tamper on ${divKey}`,
-	)
+	// ADM-C09 tamper with a non-route column of a RESTORED row (the C3 waiver is
+	// gone, so any column change must reject)
+	const restoreRow = p.rows.find((r) => r.key.startsWith("occ=restore") && r.fields.requirement_after === "required")
+	if (restoreRow) {
+		ctl(
+			"ADM-C09-restore-column-tamper",
+			oracleText,
+			admEditLine(producerText, ADM_P_PREFIX, restoreRow.key, (l) =>
+				l.replace("requirement_after=required", "requirement_after=not_required"),
+			),
+			`requirement tamper on ${restoreRow.key}`,
+		)
+	}
+	// ADM-C11..C22 — PER-KEY ADVERSE REJECTION OF THE TWELVE PRIOR MISMATCHES.
+	//
+	// The twelve C3 keys were `occ=restore;local=true` with `exec=false` or
+	// `ws=false`. Each is now an ORDINARY member of the closed domain: flipping
+	// its `route` column (either direction) MUST be rejected. A permissive branch
+	// anywhere in the comparator would make one of these controls pass silently
+	// as "rejected=false", which is exactly what this control set forbids.
+	for (const [index, key] of PRIOR_MISMATCH_KEYS.entries()) {
+		const fields = p.rows.find((r) => r.key === key)?.fields
+		if (!fields) continue
+		ctl(
+			`ADM-C${String(11 + index)}-prior-mismatch-route-flip:${key}`,
+			oracleText,
+			admEditLine(producerText, ADM_P_PREFIX, key, (l) =>
+				l.replace(`route=${fields.route}`, `route=${fields.route === "true" ? "false" : "true"}`),
+			),
+			`route flip on prior-mismatch key ${key}`,
+		)
+	}
 	// ADM-C10 oracle-side tamper (a mismatching oracle stream is rejected too)
 	ctl(
 		"ADM-C10-oracle-tamper",
@@ -921,7 +990,9 @@ function main(): void {
 	const admissionProducerText = readFileSync(admissionProducerPath, "utf8")
 	const admission = compareAdmission(oracleText, admissionProducerText)
 	const admissionControls = runAdmissionControls(oracleText, admissionProducerText)
-	const admissionControlsRequired = 10
+	// 10 incumbent admission controls (by fault meaning) + the 12 per-key adverse
+	// rejections of the twelve prior C3 mismatches.
+	const admissionControlsRequired = 22
 	const admissionControlsRejected = admissionControls.filter((c) => c.rejected).length
 	const admissionControlsOk =
 		admissionControls.length === admissionControlsRequired &&
@@ -957,7 +1028,9 @@ function main(): void {
 		admissionSha256: sha256(admissionProducerText),
 		admissionDomain: admission.domain,
 		admissionReachable: admission.reachable,
-		admissionDeclaredDivergent: admission.declaredDivergent,
+		// C5-R2: the twelve previously waived keys are now ordinary domain members.
+		admissionDeclaredDivergent: 0,
+		admissionPriorMismatchKeys: PRIOR_MISMATCH_KEYS.length,
 		admissionComparedRows: admission.comparedRows,
 		admissionMismatches: admission.mismatches,
 		admissionOracleStructural: admission.oracleStructural,

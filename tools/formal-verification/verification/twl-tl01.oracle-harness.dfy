@@ -114,12 +114,24 @@ function AdmissionRowKey(o: Occurrence, r: Requirement, f: RouteFacts): string {
   ";exec=" + BoolTag(f.executorPresent) +
   ";ws=" + BoolTag(f.workspaceAuthorized) +
   ";demo=" + BoolTag(f.demonstrationAuthorized) +
-  ";local=" + BoolTag(f.localContractAuthorized)
+  ";local=" + BoolTag(f.localContractAuthorized) +
+  ";retexec=" + BoolTag(f.executorRetained) +
+  ";retws=" + BoolTag(f.workspaceRetained)
 }
 function AdmissionReason(o: Occurrence, r: Requirement, f: RouteFacts): string {
   if Admit(o, r, f) == RefusedFreshUnroutable then FreshUnroutableReason else ""
 }
 
+// ACT-CLINEMM-TWL-TL01-C5-R2 (W1) — THE DOMAIN NOW CARRIES THE INHERITED FACTS.
+//
+// The historical realization of every one of the 64 C2 keys is preserved as a
+// LINEAGE sub-domain: a FRESH occurrence has no prior registration, and the
+// lawful first occurrence of a RESTORED session registered BOTH an executor and
+// a workspace root, so `retexec=true;retws=true`. The additional pre-declared
+// effective-state cases are the RESTORED occurrence with nothing inherited
+// (cold restore) and with a retained executor but NO retained workspace
+// authorization. `retexec=false;retws=true` is structurally unreachable
+// (RouteFactsWellFormed / session-host.ts:5704-5708).
 method AdmissionRows() {
   var bools: seq<bool> := [false, true];
   var occs: seq<Occurrence> := [Fresh, Restore];
@@ -132,15 +144,21 @@ method AdmissionRows() {
         for d := 0 to |bools| {
           for e := 0 to |bools| {
             for g := 0 to |bools| {
-              var f := RouteFacts(bools[c], bools[d], bools[e], bools[g]);
-              var adm := Admit(occs[a], reqs[b], f);
-              print "TL01C2|", AdmissionRowKey(occs[a], reqs[b], f),
-                "|route=", BoolTag(RouteEstablishable(reqs[b], f)),
-                "|admission=", AdmissionTag(adm),
-                "|stage=", StageTag(StageAfter(occs[a], reqs[b], f)),
-                "|reason=", AdmissionReason(occs[a], reqs[b], f),
-                "|requirement_after=", ReqTag(RequirementAfter(reqs[b], adm)), "\n";
-              count := count + 1;
+              for rx := 0 to |bools| {
+                for rw := 0 to |bools| {
+                  var f := RouteFacts(bools[c], bools[d], bools[e], bools[g], bools[rx], bools[rw]);
+                  if AdmissionDomainWellFormed(occs[a], reqs[b], f) {
+                    var adm := Admit(occs[a], reqs[b], f);
+                    print "TL01C2|", AdmissionRowKey(occs[a], reqs[b], f),
+                      "|route=", BoolTag(RouteEstablishable(reqs[b], f)),
+                      "|admission=", AdmissionTag(adm),
+                      "|stage=", StageTag(StageAfter(occs[a], reqs[b], f)),
+                      "|reason=", AdmissionReason(occs[a], reqs[b], f),
+                      "|requirement_after=", ReqTag(RequirementAfter(reqs[b], adm)), "\n";
+                    count := count + 1;
+                  }
+                }
+              }
             }
           }
         }
