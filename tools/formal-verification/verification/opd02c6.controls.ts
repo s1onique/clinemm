@@ -85,7 +85,8 @@ const ARMS: readonly Arm[] = [
 			"admission_failures=0",
 			"comparator_invocations=1",
 			"observed_dispatches=1",
-			"C6_TOTAL rows_compared=25 bound=25 passed=25 failed=0 pending=0",
+			"C6_TOTAL rows_compared=28 bound=28 passed=28 failed=0 pending=0",
+			"C6_ADDITIVE_ROSTER required=25 emitted=25 missing=0 extra=0",
 			"strict_required=19 observed=19 refused=0 substituted=0",
 			"ALL_PASS=true",
 		],
@@ -243,6 +244,39 @@ const SEMANTIC_ARMS: readonly SemanticArm[] = [
 				"Opd02PauseAuthority.PauseDiagnosis.DiagnosisIntegrityFault(Opd02PauseAuthority.PauseIntegrityFault.UnrecognizedProducerToken)",
 		},
 		expectFailingRows: ["C4-12-mismatch-fault-typed"],
+	},
+	{
+		// E9 at W4-16: the DETAIL collapses to the W4-15 detail while the coarse
+		// diagnosis is left untouched, so the failure must land on the W4-16
+		// detail binding and NOT on a coarse-diagnosis row.
+		id: "C6-CTL-13-e9-detail-collapse-w416",
+		transform: "replace compiled C6T_W416_DETAIL with the W4-15 detail (coarse diagnosis unchanged)",
+		overrides: {
+			C6T_W416_DETAIL: "Opd02PauseAuthority.PauseDetail.DetailStagnationRecovery",
+		},
+		expectFailingRows: ["C4-18-w416-reconnaissance-label"],
+	},
+	{
+		// Elided-readback substitution: the compiled model says the readback is
+		// NOT retained (elided), i.e. a lost raw value is offered as readback.
+		id: "C6-CTL-14-elided-readback-substitution",
+		transform:
+			"set compiled C6T_RETAINED_W426 to false (a lost raw value offered as readback)",
+		overrides: { C6T_RETAINED_W426: "false" },
+		expectFailingRows: ["C4-02-readback-not-elided-w426"],
+	},
+	{
+		// Wrong selected publication: the compiled matched-publication fact is a
+		// data-integrity FAULT rather than a preserved cause, so the
+		// "valid diagnosis is not the generic fallback" relation cannot pass.
+		id: "C6-CTL-15-wrong-selected-publication",
+		transform:
+			"replace compiled C6T_P5_MATCH with a DiagnosisIntegrityFault (matched publication is not a preserved cause)",
+		overrides: {
+			C6T_P5_MATCH:
+				"Opd02PauseAuthority.PauseDiagnosis.DiagnosisIntegrityFault(Opd02PauseAuthority.PauseIntegrityFault.PublicationIdentityMismatch)",
+		},
+		expectFailingRows: ["C4-17-matched-label-not-generic"],
 	},
 ]
 

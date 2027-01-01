@@ -51,6 +51,7 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import {
+	PAUSE_CAUSE_LABELS,
 	PAUSE_INTEGRITY_FAULT_LABELS,
 	PAUSE_RECONNAISSANCE_EXHAUSTED_LABEL,
 	pauseReasonPresentation,
@@ -356,6 +357,42 @@ interface C6Row {
  * A row whose compiled key is absent is reported as PENDING (never a pass), so
  * the denominator can never be inflated.
  */
+/**
+ * THE 25 REQUIRED C4 ADDITIVE IDs (the ACT roster, verbatim).
+ *
+ * RECURRENCE GUARD: a W1 draft of this gate emitted only 22 of these and made
+ * up the row count with three `C6-MODEL-LEN` rows, so `C4-18`, `C4-19` and
+ * `C4-20` were silently ABSENT. The required roster is now asserted for exact
+ * set equality, so a missing or inflated additive row can never pass again.
+ */
+export const REQUIRED_ADDITIVE_IDS_C6: readonly string[] = [
+	"C4-01-retained-readback-exact-w426",
+	"C4-02-readback-not-elided-w426",
+	"C4-03-committed-detail-exact-w426",
+	"C4-04-committed-occurrence-exact-w426",
+	"C4-05-detail-w425-exact",
+	"C4-06-detail-w427-exact",
+	"C4-07-three-distinct-controlplane-details",
+	"C4-08-selected-is-committed",
+	"C4-09-selected-seq-is-commit",
+	"C4-10-selected-detail-exact",
+	"C4-11-selected-occurrence-exact",
+	"C4-12-mismatch-fault-typed",
+	"C4-13-mismatch-no-borrowed-detail",
+	"C4-14-mismatch-no-borrowed-occurrence",
+	"C4-15-mismatch-seq-is-selected",
+	"C4-16-mismatch-label",
+	"C4-17-matched-label-not-generic",
+	"C4-18-w416-reconnaissance-label",
+	"C4-19-w415-label-distinct",
+	"C4-20-w415-detail-distinct",
+	"C4-21-overlong-nonmember-elided",
+	"C4-22-elided-no-detail",
+	"C4-23-boundary-64-survives",
+	"C4-24-boundary-65-elides",
+	"C4-25-forbidden-key-redacted",
+]
+
 export function c6AdditiveGate(exp: CompiledExpectations): readonly C6Row[] {
 	const rows: C6Row[] = []
 	const compiled = (key: string): string | undefined => exp.rows.get(key)
@@ -677,6 +714,59 @@ export function c6AdditiveGate(exp: CompiledExpectations): readonly C6Row[] {
 		"COMMITTED_PROJECTION",
 	)
 
+	// ── C4-18/19/20 — the W4-15 vs W4-16 PRESENTATION distinction.
+	//
+	// The EXPECTED side is a VERSIONED TOTAL mapping from the COMPILED model
+	// detail/diagnosis tags to the operator presentation; the OBSERVED side is
+	// the REAL formatter over the REAL selected publication. The formatter is
+	// therefore never on both sides.
+	const w415 = c6Drive("terminal_authority", "execution_stagnation_recovery_exhausted")
+	const w416 = c6Drive(
+		"terminal_authority",
+		"execution_stagnation_reconnaissance_continuation_exhausted",
+	)
+	const p15 = pauseReasonPresentation(selectSelectedPauseReason(w415.state, { seq: w415.state.seq }))
+	const p16 = pauseReasonPresentation(selectSelectedPauseReason(w416.state, { seq: w416.state.seq }))
+	const LABEL_BY_MODEL_DETAIL: Readonly<Record<string, string>> = {
+		"Opd02PauseAuthority.PauseDetail.DetailStagnationRecovery":
+			PAUSE_CAUSE_LABELS.execution_stagnation_exhausted,
+		"Opd02PauseAuthority.PauseDetail.DetailStagnationReconnaissance":
+			PAUSE_RECONNAISSANCE_EXHAUSTED_LABEL,
+	}
+	const modelW416Detail = compiled("C6T_W416_DETAIL")
+	pushRaw(
+		"C4-18-w416-reconnaissance-label",
+		modelW416Detail === undefined ? undefined : LABEL_BY_MODEL_DETAIL[modelW416Detail],
+		"MODEL_DETAIL_TAG_X_VERSIONED_LABEL_MAP:C6T_W416_DETAIL",
+		p16.label,
+		"PANEL_FORMATTER",
+	)
+	const modelW415Diag = compiled("C6T_W415_DIAGNOSIS")
+	const modelW416Diag = compiled("C6T_W416_DIAGNOSIS")
+	const modelDetailDistinct = compiled("C6T_W415_W416_DETAIL_DISTINCT")
+	pushRaw(
+		"C4-19-w415-label-distinct",
+		modelW415Diag === undefined || modelW416Diag === undefined
+			? undefined
+			: modelW415Diag === modelW416Diag
+				? "same"
+				: "distinct",
+		"MODEL_DIAGNOSIS_TAGS_DISTINCT:C6T_W415_DIAGNOSIS,C6T_W416_DIAGNOSIS",
+		p15.label === p16.label ? "same" : "distinct",
+		"PANEL_FORMATTER",
+	)
+	pushRaw(
+		"C4-20-w415-detail-distinct",
+		modelDetailDistinct === undefined
+			? undefined
+			: modelDetailDistinct === "true"
+				? "distinct"
+				: "same",
+		"MODEL_DETAIL_DISTINCT:C6T_W415_W416_DETAIL_DISTINCT",
+		p15.detail === p16.detail ? "same" : "distinct",
+		"PANEL_FORMATTER",
+	)
+
 	// ── C4-23/24/25 — the UNCHANGED privacy boundary on the REAL recorder.
 	// The EXPECTED side is the representation the COMPILED model value names:
 	// ShortPassthrough keeps the value verbatim, Elided(n) renders
@@ -919,6 +1009,16 @@ function qualificationRouteFailures(): readonly string[] {
 	line(
 		`C6_TOTAL rows_compared=${rows.length} bound=${bound} passed=${passed} failed=${rows.length - passed} pending=${rows.length - bound}`,
 	)
+	// ROSTER EXACTNESS GUARD: the required 25 C4 additive IDs must be present
+	// EXACTLY — no missing additive row may be masked by an extra row.
+	const emittedAdditive = rows.map((r) => r.id).filter((id) => id.startsWith("C4-"))
+	const missingAdditive = REQUIRED_ADDITIVE_IDS_C6.filter((id) => !emittedAdditive.includes(id))
+	const extraAdditive = emittedAdditive.filter((id) => !REQUIRED_ADDITIVE_IDS_C6.includes(id))
+	line(
+		`C6_ADDITIVE_ROSTER required=${REQUIRED_ADDITIVE_IDS_C6.length} emitted=${emittedAdditive.length} missing=${missingAdditive.length} extra=${extraAdditive.length}`,
+	)
+	for (const id of missingAdditive) failures.push(`ADDITIVE_MISSING:${id}`)
+	for (const id of extraAdditive) failures.push(`ADDITIVE_EXTRA:${id}`)
 	for (const row of rows) {
 		if (!row.bound) failures.push(`ROW_PENDING:${row.id}`)
 		else if (row.expected !== row.observed) {
