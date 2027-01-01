@@ -1116,6 +1116,17 @@ interface DeferredContinuation {
 	 */
 	readonly interruptionOccurrence?: string
 	/**
+	 * ACT-CLINEMM-OPD-03-C3 — THE APPLIED-STOP OPERATIONAL FACT of the
+	 * interrupted occurrence, captured at DEPOSIT time for the same reason
+	 * the occurrence is: the translator state is turn-scoped and can be
+	 * cleared before this release fires.
+	 *
+	 * It is the runtime's OWN committed application fact, so the deferred-Q5
+	 * release decides the lifecycle from runtime facts and NOT from
+	 * diagnostic retention (I10) — identical with diagnostics OFF or ON.
+	 */
+	readonly interruptionAppliedStop?: import("@cline/shared").AgentAppliedStopRecord
+	/**
 	 * ACT-CLINEMM-OPD-01-C3-C7 — the accepted-owner GENERATION at deposit-time.
 	 *
 	 * Binds this marker to the owner authority that was current when the
@@ -1570,7 +1581,10 @@ export class SdkSessionEventCoordinator {
 	 * returns the closed diagnosis. A missing occurrence or a foreign session
 	 * yields the kernel's own explicit integrity fault — never a guessed cause.
 	 */
-	private classifyAcceptedAppliedStop(expectedOccurrence: string | undefined): { readonly cause: string } | undefined {
+	private classifyAcceptedAppliedStop(
+		expectedOccurrence: string | undefined,
+		markerAppliedStop?: import("@cline/shared").AgentAppliedStopRecord,
+	): { readonly cause: string } | undefined {
 		try {
 			const sessionId = this.options.sessions.getActiveSession?.()?.sessionId
 			// ACT-CLINEMM-OPD-03-C3 — the runtime's OWN committed applied-stop
@@ -1579,7 +1593,12 @@ export class SdkSessionEventCoordinator {
 			// tracing, so the kernel reaches the SAME decision with
 			// diagnostics OFF or ON (I10). The Elm kernel remains the SOLE
 			// classification authority: this only supplies the fact.
-			const operationalAppliedStop = this.options.messageTranslatorState.turnAppliedStopRecord?.()
+			//
+			// The deferred-Q5 release carries the fact on its MARKER (the
+			// translator state is turn-scoped and may already be cleared), so
+			// the marker-borne fact is admitted when present and the
+			// turn-scoped one otherwise.
+			const operationalAppliedStop = markerAppliedStop ?? this.options.messageTranslatorState.turnAppliedStopRecord?.()
 			const resolution = resolvePauseCauseForWriter(
 				RUNTIME_INTERRUPTION_WRITER,
 				sessionId,
@@ -2778,17 +2797,51 @@ export class SdkSessionEventCoordinator {
 			// would hand the turn to the operator for a run that was
 			// ABANDONED -- the false "Your turn" handoff. Publish the
 			// EXISTING truthful stopped phase instead.
-			Logger.warn(
-				`[SdkController] background job terminal idle releasing deferred Q5 completion for session ${activeSession.sessionId} (epoch=${marker.epoch}): the deferred turn was INTERRUPTED (abandoned, not yielded); publishing resumable (not awaiting_followup)`,
-			)
-			// ACT-CLINEMM-OPD-01-C3: carry the occurrence the marker bound at
-			// deposit — unchanged — into the committed writer identity.
-			this.options.setTurnPhase?.(
-				"resumable",
-				undefined,
-				"session-event-turn-complete-interrupted-resumable",
+			// ACT-CLINEMM-OPD-03-C3 — ONE LIFECYCLE DECISION, SEPARATE
+			// OUTCOMES (receiving route 4 of 4: the deferred-Q5 interrupted
+			// release).
+			//
+			// The SAME compiled Elm authority decides HERE, from the
+			// marker-borne applied-stop operational fact bound at deposit:
+			// an APPLIED completion dead end with no eligible continuation
+			// is a TERMINAL non-success, never the actionable pause
+			// (I03/I04/I05). A diagnosis that is not established (an
+			// integrity fault) authorises nothing (I11) and keeps the
+			// incumbent conservative behaviour.
+			const deferredAppliedDiagnosis = this.classifyAcceptedAppliedStop(
 				marker.interruptionOccurrence,
+				marker.interruptionAppliedStop,
 			)
+			if (deferredAppliedDiagnosis?.cause === "completion_hold_dead_end") {
+				Logger.warn(
+					`[SdkController] background job terminal idle releasing deferred Q5 completion for session ${activeSession.sessionId} (epoch=${marker.epoch}): the deferred turn was an APPLIED completion dead end; publishing terminal non-success (not the actionable pause)`,
+				)
+				this.options.setTurnPhase?.(
+					"terminal_non_success",
+					undefined,
+					"session-event-turn-complete-terminal-non-success",
+					marker.interruptionOccurrence,
+					undefined,
+					{
+						kind: "terminal_non_success",
+						disposition: "blocked",
+						cause: "completion_hold_dead_end",
+						...(marker.interruptionOccurrence !== undefined ? { occurrence: marker.interruptionOccurrence } : {}),
+					},
+				)
+			} else {
+				Logger.warn(
+					`[SdkController] background job terminal idle releasing deferred Q5 completion for session ${activeSession.sessionId} (epoch=${marker.epoch}): the deferred turn was INTERRUPTED (abandoned, not yielded); publishing resumable (not awaiting_followup)`,
+				)
+				// ACT-CLINEMM-OPD-01-C3: carry the occurrence the marker bound at
+				// deposit — unchanged — into the committed writer identity.
+				this.options.setTurnPhase?.(
+					"resumable",
+					undefined,
+					"session-event-turn-complete-interrupted-resumable",
+					marker.interruptionOccurrence,
+				)
+			}
 		} else {
 			this.options.setTurnPhase?.(
 				"awaiting_followup",
@@ -8617,6 +8670,16 @@ export class SdkSessionEventCoordinator {
 										? {
 												interruptionOccurrence:
 													this.options.messageTranslatorState.turnInterruptedOccurrence(),
+											}
+										: {}),
+									// ACT-CLINEMM-OPD-03-C3 — the runtime's OWN
+									// committed applied-stop fact of the
+									// interrupted occurrence, bound HERE at
+									// deposit for the same turn-scoped reason.
+									...(this.options.messageTranslatorState.turnAppliedStopRecord() !== undefined
+										? {
+												interruptionAppliedStop:
+													this.options.messageTranslatorState.turnAppliedStopRecord(),
 											}
 										: {}),
 									// ACT-CLINEMM-OPD-01-C3-C8 — the marker is bound to
