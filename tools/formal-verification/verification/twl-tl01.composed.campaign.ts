@@ -1210,6 +1210,13 @@ const ORACLE_CORRESPONDENCE_ADAPTER: PhaseAdapter = (ctx) => {
 		{
 			cwd: ctx.repoRoot,
 			timeoutMs: 600_000,
+			// The JS backend emits a module that requires `bignumber.js` at
+			// compile time; the pinned nix shell does not carry it, so the
+			// dependency root must be supplied explicitly (the oracle RUN below
+			// already needs the same NODE_PATH).
+			env: {
+				NODE_PATH: join(ctx.repoRoot, "tools/formal-verification/node_modules"),
+			},
 		},
 	);
 	commands.push(recordCommand(buildRun));
