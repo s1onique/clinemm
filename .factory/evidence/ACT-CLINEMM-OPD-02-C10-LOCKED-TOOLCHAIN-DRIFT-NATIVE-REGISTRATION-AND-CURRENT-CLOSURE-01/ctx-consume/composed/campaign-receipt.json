@@ -1,0 +1,418 @@
+{
+  "schema": "CTX01C2_COMPOSED_PROOF_RECEIPT",
+  "schemaVersion": "1.0.0",
+  "act": "ACT-CLINEMM-CTX-01-C2-BOUNDED-LIFETIME-COVERAGE-CAPACITY-AND-NATIVE-CURRENT-01",
+  "campaignDefinitionAct": "ACT-CLINEMM-CTX-01-C2-BOUNDED-LIFETIME-COVERAGE-CAPACITY-AND-NATIVE-CURRENT-01",
+  "executionOwnerAct": "ACT-CLINEMM-CTX-01-C8-EMPTY-DIAGNOSTIC-ARTIFACT-AND-NATIVE-CURRENT-CLOSURE-01",
+  "subject": {
+    "id": "ctx01c2.bounded-context-accounting",
+    "scope": "CTX01_C2_BOUNDED_LIFETIME_COVERAGE_CAPACITY_AND_NATIVE_CURRENT_COMPOSED_QUALIFICATION"
+  },
+  "acceptedCurrentClaimed": false,
+  "productionRuntimeDelta": "NONE",
+  "finalPhaseId": "FINAL_COMPOSED_QUALIFICATION",
+  "invocation": {
+    "runner": "tools/formal-verification/verification/ctx01c2.composed.campaign.ts",
+    "startedAt": "2027-01-01T21:11:40.395Z",
+    "argv": [
+      "--ref",
+      "53c0a32a337538747f7ea7c307aa9d5263abbf73",
+      "--out-dir",
+      ".factory/evidence/ACT-CLINEMM-OPD-02-C10-LOCKED-TOOLCHAIN-DRIFT-NATIVE-REGISTRATION-AND-CURRENT-CLOSURE-01/ctx-consume/composed"
+    ]
+  },
+  "qualifyingSubject": {
+    "requestedRef": "53c0a32a337538747f7ea7c307aa9d5263abbf73",
+    "head": "53c0a32a337538747f7ea7c307aa9d5263abbf73",
+    "tree": "c9daf717d98283c2c55b89a7671148400ceda974",
+    "headAfter": "53c0a32a337538747f7ea7c307aa9d5263abbf73",
+    "treeAfter": "c9daf717d98283c2c55b89a7671148400ceda974",
+    "worktreeCleanBefore": true,
+    "worktreeCleanAfter": true,
+    "unexpectedEntries": []
+  },
+  "sourceInputs": {
+    "before": [
+      {
+        "path": "tools/formal-verification/verification/ctx01c2.bounded-lifecycle.dfy",
+        "sha256": "1a6d84d17b26fcdad63f14367bce39b70ef2cf90734b359226eb12b8a2ab0b0b"
+      },
+      {
+        "path": "tools/formal-verification/verification/ctx01c2.correspondence-harness.dfy",
+        "sha256": "976227b648a1e6a5e76f4abc219203ba248d6a5105b4d3f7f2e3294b417517b0"
+      },
+      {
+        "path": "tools/formal-verification/verification/ctx01c2.correspondence.ts",
+        "sha256": "231b7e5e31aea41378d70012ab6605b90c976bbc1bf71c85f4da37093cfdad8a"
+      },
+      {
+        "path": "tools/formal-verification/verification/ctx01c2.mutation-campaign.ts",
+        "sha256": "5d67e6b67d1e87386ef7e30e2121a041d89d813ebf67d7cb1927233449c135d6"
+      },
+      {
+        "path": "tools/formal-verification/verification/ctx01c5.model-segments.ts",
+        "sha256": "9891020d679c4de426117bc4da56bc5aca28d4deb86c7710e80a1c0e091a39d3"
+      },
+      {
+        "path": "tools/formal-verification/verification/ctx01c6.segment-writer.ts",
+        "sha256": "a0c6e3fcc947d02d50054d9cccdb0e10aeaea88db4a177599fa86daab8051140"
+      },
+      {
+        "path": "tools/formal-verification/verification/ctx01c1.context-accounting.dfy",
+        "sha256": "4a22d936ffab152db9b57d995f9107ea1169073193f9fbf3f627ce4bb3b49c55"
+      },
+      {
+        "path": "tools/formal-verification/verification/ctx01c1.correspondence-harness.dfy",
+        "sha256": "db5dcd10c36505a6311077028094ff018d5476b7862a3d7fc498ed0020d5fc9a"
+      },
+      {
+        "path": "tools/formal-verification/verification/ctx01c1.correspondence.ts",
+        "sha256": "549e3bbaca248dafe60a3b2197c10cd09aa6cd5f257f302faa5615bfa0c6515b"
+      },
+      {
+        "path": "tools/formal-verification/verification/ctx01c1.mutation-campaign.ts",
+        "sha256": "c991c18257701ade1d5599302c52fbde1c6e02576ee7bde681f7c26cde3ca76e"
+      },
+      {
+        "path": "tools/formal-verification/verification/ctx01c1.production-mutants.ts",
+        "sha256": "0a752a3d2af48fcb1bc2559009668dd7ee7f8ed67f3d2753be3102740a12d967"
+      },
+      {
+        "path": "apps/vscode/src/sdk/context-accounting-report.ts",
+        "sha256": "1b8ad2cb7406d8080e1b99c5f34257b8639ca014fa86e61675da5a097143ec02"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdk-session-event-coordinator.ts",
+        "sha256": "d917d43d8f5077d18d2106b15f57ea27f4fda53fa004d6daa9e533103a97cafd"
+      },
+      {
+        "path": "apps/vscode/src/shared/ExtensionMessage.ts",
+        "sha256": "e4477f3beb6dc71f3cab49a1e8b2379850ae51d542a22e8ee08e5ca7fd073c62"
+      },
+      {
+        "path": "sdk/packages/agents/src/agent-runtime.ts",
+        "sha256": "e9bf7c420010992c346c2984f0cb296163bee59f143f3be57c9e2a64c8b6d903"
+      },
+      {
+        "path": "sdk/packages/core/src/runtime/orchestration/runtime-event-adapter.ts",
+        "sha256": "ad527b55ea648ab79a8afba8893913c67258a822e6553e93fb440d0b6fdddaa4"
+      },
+      {
+        "path": "sdk/packages/shared/src/agent.ts",
+        "sha256": "59d93d9bbf7c4cf7da749b25163f54a88204f9f11c33191bca78464e654aeaa9"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/types.ts",
+        "sha256": "a017b4c2c71878022d3ba6af60303b245723dfc1bda1d1b8ed19f698b70d71da"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/context-accounting-report.test.ts",
+        "sha256": "6d6111216b8d510bcc35b64c87668e25b149be50c38719edd1be850d19187489"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/context-accounting-c1-conservation.test.ts",
+        "sha256": "d4246cfe18dcd56434694b6ecf324e4400c62d435b612587660e478cdd87beed"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/context-accounting-c1-bridge.test.ts",
+        "sha256": "1314b92ce03c821662b31c715849353d99134be92bdbf10f2dc6a11b56f31003"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/context-accounting-task-footer.integration.test.ts",
+        "sha256": "66b88fcc366325ff51b0a3ade83eff75495e8e6cd669059da0637c70257e824c"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/context-accounting-c2-lifetime.test.ts",
+        "sha256": "d68a7a4409c6ef56175662001eff2ec71d67f0dcc135a8cc2412e1a83ea8d68e"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/context-accounting-c2-coverage.test.ts",
+        "sha256": "092b549f07c974429e8fc0ada0958ff61290f41b84555bdf9bf49c75a07d58ab"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/context-accounting-c2-capacity.test.ts",
+        "sha256": "01c5417e673774774441c344a196d98c14b7bc08a7cbd8440e5bdf12df0ef53b"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/context-accounting-c2-q03-receiving.test.ts",
+        "sha256": "518ace001e0cb0e79283e090dcd35f5de40e755f202b4d58bcb78682f49586dc"
+      },
+      {
+        "path": "apps/vscode/webview-ui/src/components/chat/contextAccountingFooter.c1.test.tsx",
+        "sha256": "fd4f54b31ba1ba47c1e2936d6f9cc211a0774a52f73d200c7839965d3cd971b8"
+      },
+      {
+        "path": "tools/formal-verification/verification/ctx01c2.composed.campaign.ts",
+        "sha256": "6beedf7d8f37db0648a5884b720b60963946df9e2cdbdb3933534ab94b4a25b9"
+      }
+    ],
+    "after": [
+      {
+        "path": "tools/formal-verification/verification/ctx01c2.bounded-lifecycle.dfy",
+        "sha256": "1a6d84d17b26fcdad63f14367bce39b70ef2cf90734b359226eb12b8a2ab0b0b"
+      },
+      {
+        "path": "tools/formal-verification/verification/ctx01c2.correspondence-harness.dfy",
+        "sha256": "976227b648a1e6a5e76f4abc219203ba248d6a5105b4d3f7f2e3294b417517b0"
+      },
+      {
+        "path": "tools/formal-verification/verification/ctx01c2.correspondence.ts",
+        "sha256": "231b7e5e31aea41378d70012ab6605b90c976bbc1bf71c85f4da37093cfdad8a"
+      },
+      {
+        "path": "tools/formal-verification/verification/ctx01c2.mutation-campaign.ts",
+        "sha256": "5d67e6b67d1e87386ef7e30e2121a041d89d813ebf67d7cb1927233449c135d6"
+      },
+      {
+        "path": "tools/formal-verification/verification/ctx01c5.model-segments.ts",
+        "sha256": "9891020d679c4de426117bc4da56bc5aca28d4deb86c7710e80a1c0e091a39d3"
+      },
+      {
+        "path": "tools/formal-verification/verification/ctx01c6.segment-writer.ts",
+        "sha256": "a0c6e3fcc947d02d50054d9cccdb0e10aeaea88db4a177599fa86daab8051140"
+      },
+      {
+        "path": "tools/formal-verification/verification/ctx01c1.context-accounting.dfy",
+        "sha256": "4a22d936ffab152db9b57d995f9107ea1169073193f9fbf3f627ce4bb3b49c55"
+      },
+      {
+        "path": "tools/formal-verification/verification/ctx01c1.correspondence-harness.dfy",
+        "sha256": "db5dcd10c36505a6311077028094ff018d5476b7862a3d7fc498ed0020d5fc9a"
+      },
+      {
+        "path": "tools/formal-verification/verification/ctx01c1.correspondence.ts",
+        "sha256": "549e3bbaca248dafe60a3b2197c10cd09aa6cd5f257f302faa5615bfa0c6515b"
+      },
+      {
+        "path": "tools/formal-verification/verification/ctx01c1.mutation-campaign.ts",
+        "sha256": "c991c18257701ade1d5599302c52fbde1c6e02576ee7bde681f7c26cde3ca76e"
+      },
+      {
+        "path": "tools/formal-verification/verification/ctx01c1.production-mutants.ts",
+        "sha256": "0a752a3d2af48fcb1bc2559009668dd7ee7f8ed67f3d2753be3102740a12d967"
+      },
+      {
+        "path": "apps/vscode/src/sdk/context-accounting-report.ts",
+        "sha256": "1b8ad2cb7406d8080e1b99c5f34257b8639ca014fa86e61675da5a097143ec02"
+      },
+      {
+        "path": "apps/vscode/src/sdk/sdk-session-event-coordinator.ts",
+        "sha256": "d917d43d8f5077d18d2106b15f57ea27f4fda53fa004d6daa9e533103a97cafd"
+      },
+      {
+        "path": "apps/vscode/src/shared/ExtensionMessage.ts",
+        "sha256": "e4477f3beb6dc71f3cab49a1e8b2379850ae51d542a22e8ee08e5ca7fd073c62"
+      },
+      {
+        "path": "sdk/packages/agents/src/agent-runtime.ts",
+        "sha256": "e9bf7c420010992c346c2984f0cb296163bee59f143f3be57c9e2a64c8b6d903"
+      },
+      {
+        "path": "sdk/packages/core/src/runtime/orchestration/runtime-event-adapter.ts",
+        "sha256": "ad527b55ea648ab79a8afba8893913c67258a822e6553e93fb440d0b6fdddaa4"
+      },
+      {
+        "path": "sdk/packages/shared/src/agent.ts",
+        "sha256": "59d93d9bbf7c4cf7da749b25163f54a88204f9f11c33191bca78464e654aeaa9"
+      },
+      {
+        "path": "sdk/packages/shared/src/agents/types.ts",
+        "sha256": "a017b4c2c71878022d3ba6af60303b245723dfc1bda1d1b8ed19f698b70d71da"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/context-accounting-report.test.ts",
+        "sha256": "6d6111216b8d510bcc35b64c87668e25b149be50c38719edd1be850d19187489"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/context-accounting-c1-conservation.test.ts",
+        "sha256": "d4246cfe18dcd56434694b6ecf324e4400c62d435b612587660e478cdd87beed"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/context-accounting-c1-bridge.test.ts",
+        "sha256": "1314b92ce03c821662b31c715849353d99134be92bdbf10f2dc6a11b56f31003"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/context-accounting-task-footer.integration.test.ts",
+        "sha256": "66b88fcc366325ff51b0a3ade83eff75495e8e6cd669059da0637c70257e824c"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/context-accounting-c2-lifetime.test.ts",
+        "sha256": "d68a7a4409c6ef56175662001eff2ec71d67f0dcc135a8cc2412e1a83ea8d68e"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/context-accounting-c2-coverage.test.ts",
+        "sha256": "092b549f07c974429e8fc0ada0958ff61290f41b84555bdf9bf49c75a07d58ab"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/context-accounting-c2-capacity.test.ts",
+        "sha256": "01c5417e673774774441c344a196d98c14b7bc08a7cbd8440e5bdf12df0ef53b"
+      },
+      {
+        "path": "apps/vscode/src/sdk/__tests__/context-accounting-c2-q03-receiving.test.ts",
+        "sha256": "518ace001e0cb0e79283e090dcd35f5de40e755f202b4d58bcb78682f49586dc"
+      },
+      {
+        "path": "apps/vscode/webview-ui/src/components/chat/contextAccountingFooter.c1.test.tsx",
+        "sha256": "fd4f54b31ba1ba47c1e2936d6f9cc211a0774a52f73d200c7839965d3cd971b8"
+      },
+      {
+        "path": "tools/formal-verification/verification/ctx01c2.composed.campaign.ts",
+        "sha256": "6beedf7d8f37db0648a5884b720b60963946df9e2cdbdb3933534ab94b4a25b9"
+      }
+    ],
+    "drift": [],
+    "failures": [],
+    "closureFingerprintBefore": "f6fccffda84cf651828a73e9a1136e467d6821e78deb007a98254d8ebde3148c",
+    "closureFingerprintAfter": "f6fccffda84cf651828a73e9a1136e467d6821e78deb007a98254d8ebde3148c"
+  },
+  "recordedTools": {
+    "dafny": "4.11.0",
+    "solver_version": "4.16.0",
+    "solver_kind": "z3",
+    "node": "22.22.3"
+  },
+  "recordedPinnedEnv": {
+    "nixpkgs_rev": "8c91a71d13451abc40eb9dae8910f972f979852f",
+    "flake_lock_sha256": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8"
+  },
+  "toolchain": {
+    "probeArtifact": "toolchain-identity.json",
+    "probeArtifactSha256": "13403f94d53b3944a83f0818e724e2c57c6dd0f6edff1a5c2300467c36c5a268",
+    "conservedBeforeAfter": true,
+    "invocationEvidence": {
+      "bun.executable": "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+      "bun.exit": "0",
+      "bun.version": "1.4.4",
+      "dafny.argv": "dafny --version",
+      "dafny.exit": "0",
+      "dafny.output": "4.11.0",
+      "solver.argv": "z3 --version",
+      "solver.exit": "0",
+      "solver.output": "Z3 version 4.16.0 - 64 bit",
+      "node.argv": "node --version",
+      "node.exit": "0",
+      "node.output": "v22.22.3",
+      "dafny.resolvedPath": "/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny",
+      "z3.resolvedPath": "/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3",
+      "node.resolvedPath": "/nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node",
+      "pinned_environment.lockPath": "tools/formal-verification/flake.lock",
+      "pinned_environment.flakeLockSha256": "28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8",
+      "pinned_environment.nixpkgsRev": "8c91a71d13451abc40eb9dae8910f972f979852f",
+      "pinned_environment.selection": "nix develop --offline --no-write-lock-file path:./tools/formal-verification"
+    }
+  },
+  "phases": [
+    {
+      "phaseId": "MODEL_VERIFY_AUDIT",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifacts": [
+        {
+          "path": "dafny-verify-model.log",
+          "sha256": "1fcfeaaac973913c7aa3fa33b280c0369340e0e8b4e9841dda0a18a1707496f5"
+        },
+        {
+          "path": "dafny-verify-harness.log",
+          "sha256": "8f9f557c5147b5d23036261ea3dca998bf241c6d470b74bff3444f51cc134e50"
+        },
+        {
+          "path": "dafny-audit.log",
+          "sha256": "c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed"
+        },
+        {
+          "path": "dafny-verify-c1-model.log",
+          "sha256": "9447c6124738c36d7ef8f071afe8197ab3c62d2434a5a92685b92b6a71acda2d"
+        },
+        {
+          "path": "dafny-verify-c1-harness.log",
+          "sha256": "b835334821d0fb87300f4c9f7c9462ed66053b744b36a94273bf625eda3eb4a0"
+        },
+        {
+          "path": "dafny-audit-c1.log",
+          "sha256": "c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed"
+        },
+        {
+          "path": "summary-model-verify-audit.json",
+          "sha256": "4ccdb1fa6209a572c14a4f986534b20c40cc31aff1a531426253d77ffee6742b"
+        },
+        {
+          "path": "toolchain-identity.json",
+          "sha256": "13403f94d53b3944a83f0818e724e2c57c6dd0f6edff1a5c2300467c36c5a268"
+        }
+      ]
+    },
+    {
+      "phaseId": "ORACLE_GENERATION",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifacts": [
+        {
+          "path": "oracle-build.log",
+          "sha256": "8f9f557c5147b5d23036261ea3dca998bf241c6d470b74bff3444f51cc134e50"
+        },
+        {
+          "path": "oracle-run.log",
+          "sha256": "1902d41da90bbc07a234b1e6b03d9ceff92888e349f2d4056b2c61a2823be239"
+        },
+        {
+          "path": "c1-oracle-build.log",
+          "sha256": "b835334821d0fb87300f4c9f7c9462ed66053b744b36a94273bf625eda3eb4a0"
+        },
+        {
+          "path": "c1-oracle-run.log",
+          "sha256": "8c300727ad99e9d2d305c1228ac37c89505d5f3d628713277e9def976524c7da"
+        },
+        {
+          "path": "oracle-artifacts.json",
+          "sha256": "94a4cf61db00f8be5873d5fcc035370d558824885ecfcbd5a28288981e8f31ca"
+        },
+        {
+          "path": "summary-oracle-generation.json",
+          "sha256": "69cc865fd3bdb0d7af936ce7e444e447c704d16f1901b383021844a074836193"
+        }
+      ]
+    },
+    {
+      "phaseId": "CORRESPONDENCE_WITNESS",
+      "status": "FAIL",
+      "exitCode": 1,
+      "artifacts": [
+        {
+          "path": "correspondence-run.log",
+          "sha256": "2d7f8d4be9927399af5d3a994fbd5f888583a2c08cca79f8a7e1541dae6353d8"
+        },
+        {
+          "path": "c1-correspondence-run.log",
+          "sha256": "ecb1217866d070fbcf449cfa76734cae0c8face6bc7fbf95b8259b5d997517b5"
+        },
+        {
+          "path": "summary-correspondence-witness.json",
+          "sha256": "731b354ac21d02ed175d317ff1ee076bf05839058ca225f271e9dc48f8ca4614"
+        }
+      ]
+    },
+    {
+      "phaseId": "MUTANT_ROSTER",
+      "status": "FAIL",
+      "exitCode": 1,
+      "artifacts": [
+        {
+          "path": "c2-mutants.json",
+          "sha256": "8d298ae0880c4e9abccca97158653a2f147e20349066fd0b4d941709b8227ef9"
+        },
+        {
+          "path": "c1-production-mutants.json",
+          "sha256": "6a744f8fc827c53336cb8038f6df78874b0f9f47530016f9f6b4caa99cb19522"
+        },
+        {
+          "path": "c1-model-mutants.json",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "summary-mutant-roster.json",
+          "sha256": "fe9776bc0371b26cce146e0a89c8b30d02d5ead0e943646f28a6bc642f47d5d4"
+        }
+      ]
+    }
+  ]
+}

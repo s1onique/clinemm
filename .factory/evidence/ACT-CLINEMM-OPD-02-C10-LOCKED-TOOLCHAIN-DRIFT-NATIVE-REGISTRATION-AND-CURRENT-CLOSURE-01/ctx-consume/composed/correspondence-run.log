@@ -1,0 +1,8 @@
+oracle: /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/.factory/evidence/ACT-CLINEMM-OPD-02-C10-LOCKED-TOOLCHAIN-DRIFT-NATIVE-REGISTRATION-AND-CURRENT-CLOSURE-01/ctx-consume/composed/ctx02oracle.js
+oracleSha256: 4e540196dc47c994b91e872b29c18e64d9b9bfa602e41b0b95f37949cde588f7
+registeredCases: 13
+registeredRows: 37
+oracleRows: 37
+productionRows: 37
+exactMatches: 37
+CORRESPONDENCE: PASS
