@@ -1178,3 +1178,98 @@ This is unfinished work inside the authorised scope, not an external
 prerequisite, and it is reported as such: **OPD03-C4-NATIVE is NOT complete and
 NOT attested.**
 
+*(The paragraph above was written before the subject was built; it is superseded
+by Addendum A.13, which records the subject actually built and its observed
+CURRENT status.)*
+
+---
+
+## Addendum A.13 — the scoped OPD-03 C4 native qualification subject is registered and reports literal CURRENT
+
+Date: 2027-01-01. Execution subject: `8eeca1efec52ad1dd5f0660692bac535960b3a6c`
+(the commit that registers the subject and commits its evidence trio).
+
+### A.13.1 What was built
+
+Addendum A.12 recorded that no OPD-03 subject existed and that the incumbent
+`vtk-target.opd01-canonical-adversarial-gate` is permanently UNBOUND
+(`binding: { kind: "none" }`, "never reported CURRENT"). That obstacle is now
+bypassed with the sanctioned scoped-successor route rather than by touching the
+historical OPD-01 target.
+
+One new subject is registered in `tools/formal-verification/status/registrations.ts`
+(`buildOpd03c4NativeRegistrations()`, appended to `buildRegistrations()`):
+
+- **subjectId** `opd03c4.native-formal-executable-subject`, family `OPD-03`,
+  kind `ACT_LOCAL_QUALIFICATION`, declaredScope
+  `OPD03_C4_NATIVE_FORMAL_EXECUTABLE_SUBJECT` (a deliberately NARROW scope).
+- **binding** `sha256-manifest` — the incumbent data-driven class, chosen because
+  its contract makes `requiredPaths` equal `recordedPaths`, so a manifest that
+  records ONLY COMMITTED inputs has `unrecordedRequired = []` and
+  `unobservable = []` and therefore reaches binding completeness
+  `COMPLETE_WHOLE_FILE` (the precondition `deriveSourceFreshness` imposes on any
+  non-INCOMPLETE status). `uncommittedArtifacts` is deliberately EMPTY: the
+  gitignored `vendor/pause-authority.js` is NOT recorded (recording it would make
+  it `unobservable` and force INCOMPLETE); the committed sidecar
+  `vendor/pause-authority.js.sha256` is the artifact binding instead.
+- **acceptance** (`parseManifestReceipt`): report
+  `native/terminal-report.md` carrying
+  `TERMINAL_DISPOSITION=SUBJECT_QUALIFIED OPD03_C4_NATIVE_FORMAL_EXECUTABLE_SUBJECT`;
+  verification log `native/verification.log` carrying the two real verifier result
+  lines (`47 verified, 0 errors` for the model, `4 verified, 0 errors` for the
+  oracle harness), one `verify_exit=0` per expected verification, and the observed
+  `4.11.0` dafny token; both evidence files digest-bound in the manifest's
+  evidence section so the parser re-reads and re-checks them.
+- **toolchain**: `requiredDafnyVersion: "4.11.0"` matches the observed dafny
+  `4.11.0`. `requireSolverIdentity: false` — an EXPLICIT, typed exclusion
+  recorded honestly because no independent `z3` executable is on PATH here, so no
+  solver version is asserted anywhere. `selectedEnvironment: null`, so the
+  pinned-environment, lock-identity and node components are all typed
+  NOT_APPLICABLE.
+
+### A.13.2 Observed verdict (not inferred)
+
+```
+$ bun tools/formal-verification/status/freshness-status.ts --strict \
+      --require opd03c4.native-formal-executable-subject
+STRICT_EXIT=0
+```
+
+and the human projection of the same evaluation:
+
+```
+opd03c4.native-formal-executable-subject | NOT_QUALIFIED | MATCHED/COMPLETE_WHOLE_FILE | REGISTERED | CURRENT | REUSE
+```
+
+i.e. source freshness **MATCHED**, completeness **COMPLETE_WHOLE_FILE**,
+registration **REGISTERED**, applicability **CURRENT**, reuse classification
+**REUSE**.
+
+**Control (proves the exit code is discriminating, not vacuous):**
+
+```
+$ bun tools/formal-verification/status/freshness-status.ts --strict \
+      --require opd03c4.bogus.subject
+BOGUS_STRICT_EXIT=1
+```
+
+The strict path returns 1 both when a required subject is missing from the
+selection and when it is not CURRENT; the bogus control exercises the first arm,
+and the real subject's exit 0 exercises the second (its status is literally
+`CURRENT`, shown above).
+
+### A.13.3 Honest scope limits of this CURRENT
+
+1. The scope label is `OPD03_C4_NATIVE_FORMAL_EXECUTABLE_SUBJECT` — NARROWER than
+   the ACT. It qualifies the composed formal + executable closure. It is NOT a
+   D1 claim and NOT a root attestation.
+2. `historical.disposition` is `NOT_QUALIFIED` (accurate: this subject has no
+   prior qualification history); the CURRENT verdict comes from the live binding,
+   not from history.
+3. Solver identity is explicitly excluded, as stated above.
+4. This is SOURCE qualification. `LIVE_QUALIFICATION` and VSIX packaging remain
+   NOT_EXECUTED / operator-owned.
+5. The model does not model persistent IO, the React presentation or the runtime
+   transport; those remain refinement obligations discharged by executable
+   witnesses.
+
