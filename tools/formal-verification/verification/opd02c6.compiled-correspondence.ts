@@ -577,10 +577,22 @@ export function c6AdditiveGate(exp: CompiledExpectations): readonly C6Row[] {
 		observed: string,
 		observedSource: string,
 	): void => {
+		// THE EXPECTED SIDE MUST NOT BE THE OBSERVATION ECHOED BACK.
+		//
+		// A W1 draft of this helper pushed `String(holds)` as EXPECTED while the
+		// callers pass `String(holds)` as OBSERVED — nine additive rows
+		// (C4-04/08/09/11/13/14/15/17/22) were therefore TAUTOLOGICAL: they could
+		// only ever fail when the compiled fact was ABSENT, never on a wrong
+		// observation. That is the QD2 defect class reproduced inside the new
+		// gate. The expected side is now the VERSIONED ASSERTION the compiled
+		// model fact stands for: a preserved-cause / typed-fault / loss-fault
+		// fact each asserts that its relation HOLDS ("true"). The observed side
+		// stays the real seam measurement, so a relation that does NOT hold in
+		// the real seam is RED.
 		pushRaw(
 			id,
-			compiledFact === "" ? undefined : String(holds),
-			`MODEL_DERIVED_RELATION:${compiledFact}`,
+			compiledFact === "" ? undefined : "true",
+			`MODEL_DERIVED_ASSERTION_HOLDS:${compiledFact}`,
 			observed,
 			observedSource,
 		)
