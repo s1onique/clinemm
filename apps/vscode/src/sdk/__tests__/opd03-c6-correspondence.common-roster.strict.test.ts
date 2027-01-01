@@ -95,6 +95,28 @@ function parseOracleRows(): readonly OracleRow[] {
 	return parseRows(readFileSync(ORACLE_ROWS_PATH, "utf8"))
 }
 
+// ======================================================================
+// C6 SUCCESSOR ROSTER — the cause-axis 102-row compiled roster.
+// ======================================================================
+const SUCCESSOR_ROSTER_PATH = resolveNodePath(
+	__dirname,
+	"../../../../../tools/formal-verification/verification/opd03c6.oracle-rows.txt",
+)
+
+/**
+ * The DOCUMENTED token correspondence between the model's own outcome
+ * vocabulary and the production effect vocabulary. A NAMING table only — it
+ * never asserts a decision, and every entry maps one model token to one
+ * production token.
+ */
+const MODEL_OUTCOME_TO_PRODUCTION: Readonly<Record<string, string>> = {
+	"publish_terminal:failed": "publish_terminal:internal_execution_error",
+	"publish_terminal:blocked": "publish_terminal:blocked",
+	"publish_terminal:partially_delivered": "publish_terminal:partially_delivered",
+}
+
+const SUCCESSOR_ROWS = parseRows(readFileSync(SUCCESSOR_ROSTER_PATH, "utf8"))
+
 /** Closed framed roster check, independent of the observed effects. */
 function rosterIntegrityFailures(rows: readonly OracleRow[]): readonly string[] {
 	const failures: string[] = []
@@ -404,13 +426,19 @@ const HOLD_CAUSES = new Set(["caused:containment_hold", "caused:completion_barri
 const ACTIONABLE_FAULT_TAG = "missing_expected_occurrence"
 
 type Projection =
-	| { readonly kind: "APPLIED" }
+	| { readonly kind: "APPLIED"; readonly cause: "hold" | "exhausted" }
 	| { readonly kind: "ACTIONABLE_OPERATOR" }
 	| { readonly kind: "FAULT"; readonly tag: string }
 	| { readonly kind: "DISJOINT"; readonly why: string }
 
 function project(productionDiagnosis: string): Projection {
-	if (APPLIED_CAUSES.has(productionDiagnosis)) return { kind: "APPLIED" }
+	// The applied family now carries its CAUSE, because the C6 successor model
+	// is cause-sensitive. The C4 roster stays cause-blind (its row is looked up
+	// with the cause-less tag below); the successor row is looked up WITH it.
+	if (productionDiagnosis === "caused:completion_hold_dead_end") return { kind: "APPLIED", cause: "hold" }
+	if (productionDiagnosis === "caused:bounded_recovery_exhausted") {
+		return { kind: "APPLIED", cause: "exhausted" }
+	}
 	if (HOLD_CAUSES.has(productionDiagnosis)) {
 		return { kind: "DISJOINT", why: "autonomous_hold_has_no_model_constructor" }
 	}
@@ -491,8 +519,15 @@ const PREDECESSOR = C4_ROWS.map((row) => {
 		`|operatorPause=${operatorPause ? "yes" : "no"}|delivery=no`
 	const key = tag === null ? null : `diagnosis:${tag}||${factsTag}`
 	const canonical = key === null ? undefined : ROWS.find((r) => `${r.inputTag}||${r.factsTag}` === key)
+	// The C6 SUCCESSOR row for the same inputs, looked up WITH the applied
+	// cause. This is how the one divergence the C4 roster could not express
+	// (the exhausted bounded-recovery latch) is discharged in the SAME verdict
+	// rather than in a separate test.
+	const successorKey = p.kind === "APPLIED" ? `diagnosis:applied:accepted:${p.cause}||${factsTag}` : null
+	const successor =
+		successorKey === null ? undefined : SUCCESSOR_ROWS.find((r) => `${r.inputTag}||${r.factsTag}` === successorKey)
 	const agreementToken = tokenForAgreement(row.expect.effect, p)
-	return { row, projection: p, key, canonical, agreementToken }
+	return { row, projection: p, key, canonical, agreementToken, successorKey, successor }
 })
 
 describe("ACT-CLINEMM-OPD-03-C6 predecessor overlap — the 30 production rows against the 78-row canonical roster", () => {
@@ -522,6 +557,7 @@ describe("ACT-CLINEMM-OPD-03-C6 predecessor overlap — the 30 production rows a
 	it("OVERLAP — where a production row maps to a canonical row AND the effect tokens agree, the overlap is proven", () => {
 		const proven: string[] = []
 		const refined: string[] = []
+		const successorDischarged: string[] = []
 		const unresolved: string[] = []
 		for (const p of PREDECESSOR) {
 			if (p.canonical === undefined) continue
@@ -529,9 +565,20 @@ describe("ACT-CLINEMM-OPD-03-C6 predecessor overlap — the 30 production rows a
 				proven.push(p.row.id)
 			} else if (refines(p.canonical.effect, p.agreementToken)) {
 				refined.push(`${p.row.id}: model=${p.canonical.effect} refinedBy=${p.agreementToken}`)
+			} else if (
+				// THE SUCCESSOR DISCHARGE: the C4 row diverged, but the C6
+				// cause-sensitive successor row for the SAME inputs agrees
+				// with production through the documented naming table.
+				p.successor !== undefined &&
+				MODEL_OUTCOME_TO_PRODUCTION[p.successor.effect] === p.agreementToken
+			) {
+				successorDischarged.push(
+					`${p.row.id}: c4=${p.canonical.effect} successor=${p.successor.effect} -> ${p.agreementToken}`,
+				)
 			} else {
 				unresolved.push(
-					`${p.row.id}: prod=${p.row.expect.effect} (agreementToken=${p.agreementToken}) model=${p.canonical.effect}`,
+					`${p.row.id}: prod=${p.row.expect.effect} (agreementToken=${p.agreementToken}) model=${p.canonical.effect}` +
+						` successor=${p.successor?.effect ?? "(no successor row)"}`,
 				)
 			}
 		}
@@ -541,16 +588,23 @@ describe("ACT-CLINEMM-OPD-03-C6 predecessor overlap — the 30 production rows a
 				JSON.stringify({
 					proven: proven.length,
 					refinedCount: refined.length,
+					successorDischargedCount: successorDischarged.length,
+					successorDischarged,
 					unresolvedCount: unresolved.length,
 					unresolved,
 				}),
 		)
 		// Non-vacuity: a real EXACT overlap exists — not merely a refined one.
 		expect(proven.length).toBeGreaterThan(0)
-		// Total accounting: every mapped row is proven, refined, or unresolved.
-		expect(proven.length + refined.length + unresolved.length).toBe(
+		// Total accounting: every mapped row is proven, refined, successor-
+		// discharged, or unresolved. ONE verdict, no silent drops.
+		expect(proven.length + refined.length + successorDischarged.length + unresolved.length).toBe(
 			PREDECESSOR.filter((p) => p.canonical !== undefined).length,
 		)
+		// THE RESIDUAL IS ZERO: every mapped production row now corresponds,
+		// either exactly, by the documented refinement, or through the C6
+		// cause-sensitive successor.
+		expect(unresolved).toEqual([])
 		// EXECUTING CONTROLS on the refinement relation — it must stay narrow.
 		// It may never admit a success, an actionable pause, a reconciliation
 		// admission, or a no-op as a refinement of a refusal.
