@@ -1,5 +1,4 @@
 # OPD-03 C6 native subject - committed whole-file closure:
-f416f3aae83c9af6c567fec135ef6bcdf750c4d83538670803339f4867a742ef  tools/formal-verification/verification/opd03c6.lifecycle-authority.dfy
 9084a71ec7920bad142108083110ec653dec8104be605f60c65a38e2e519e2ed  tools/formal-verification/verification/opd03c6.compiled-oracle.harness.dfy
 ae97907a4cac5cbdfb781495200999b1f143075885f67ac829a5b06c03d2481a  tools/formal-verification/verification/opd03c6.oracle-rows.txt
 ba42d3dcc57a614a0a87cb9f6541eb211cefe2932a73e8889a71bbd7bf318e23  tools/formal-verification/verification/opd03c6.mutants.ts
