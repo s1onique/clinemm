@@ -917,3 +917,95 @@ as an honest correspondence limitation, not as a discharged obligation.
 
 FORMAL is PARTIAL and is NOT attested. No `CURRENT` claim is made.
 
+## A.10 — FORMAL: complete 24/24 semantic mutant campaign and the model it forced
+
+Sections A.1–A.9 are preserved byte-for-byte. This addendum records the mutant
+campaign that A.9.5 listed as NOT EXECUTED, and it CORRECTS the two stale facts
+in A.9 (obligation count and model hash).
+
+### A.10.1 Model now verifies 40 obligations (A.9's "37" is superseded)
+
+Fresh `dafny verify opd03c4.lifecycle-authority.dfy` → "Dafny program verifier
+finished with 40 verified, 0 errors". `dafny audit` over the include closure →
+"Dafny auditor completed with 0 findings" (no assume/axiom/extern/verify-false).
+
+Model SHA-256 is now
+`bfbede48316dceca8ac22b23aa32cfebcc4f590c95c40a6b643d258ecaa7b736`
+(A.9 quoted `c5c42eaa…`, which was correct at the time of A.9 and is now
+superseded). Harness unchanged at `5f449f90…`.
+
+TWO OBLIGATIONS WERE ADDED BECAUSE THE MUTANT CAMPAIGN EXPOSED THEM — the model
+was strengthened, not the campaign weakened:
+
+- `AppliedDeadEndIsTerminal(h, t)` — requires `!heldOwnerResultConsumable`,
+  ensures the decision IS a terminal effect AND is not an actionable pause and
+  not a success (I04).
+- `PartialDeliveryRequiresDeliveryFact(h)` — ensures
+  `!deliveryEstablished ==> TerminalOutcomeFor(h) == Blocked(0)` and
+  `deliveryEstablished ==> PartiallyDelivered(0)` (I04: partial only on an
+  actual supported delivery fact; the model previously did not constrain it).
+
+### A.10.2 24/24 semantic mutants executed and rejected
+
+Runner: `tools/formal-verification/verification/opd03c4.mutants.ts` (commit
+`ced7a898f`). For each proof mutant it copies the model to an isolated
+`opd03c4.mutant.dfy`, asserts the mutation site occurs EXACTLY ONCE, applies the
+mutation, runs a fresh `dafny verify`, classifies the outcome, and deletes the
+copy — asserting the base model SHA-256 is unchanged before and after.
+
+PROOF layer — 14 executed, 14 rejected, 0 survivors. Each rejection is exit 4
+(Dafny VERIFICATION error) with a postcondition/assertion failure at the line of
+the intended lemma, never a parse/build failure:
+M01 AppliedDeadEndIsTerminal · M02 NonSuccessNeverGrantsSuccessAuthority ·
+M03 RequestedOnlyNeverEstablishesAppliedStop · M04 ForeignOccurrenceRejected ·
+M05 ForeignProvenanceNeverEstablishesAppliedStop · M06 PendingDrainIsNotTerminal ·
+M07 PartialDeliveryRequiresDeliveryFact · M08 AtMostOneAttempt ·
+M09 StragglerCannotOverwrite · M10 LegitimateOperatorPauseConserved ·
+M17 FaultAloneNeverAdmitsActionablePause · M18 MissingOrAmbiguousProvenanceIsAFault ·
+M19 EvictionNeverRenews · M20 UnknownDurableRecordNeverGrants.
+
+EXECUTABLE layer — 10 executed, 10 rejected, each by a SEMANTIC assertion
+failure in the real production witness (never a compile/type error), with the
+production file restored byte-exact after every run (`git hash-object` equal to
+the HEAD blob, working tree clean):
+
+| Mutant | Mutation site | Witness that rejected it |
+| --- | --- | --- |
+| M11 | `publish_terminal` arm → legacy interrupted-resumable writer | E01 (failed) |
+| M12 | `restoreTerminalDisposition` → discards the disposition | E13, 2 subcases |
+| M13 | `buttonConfig` `terminal_non_success` → `resume_task` | E11 webview action panel |
+| M14 | host resume guard `if (restoredTerminal !== undefined)` disabled | host resume-guard, 3 subcases |
+| M15 | `publish_terminal` phase → `completed` (success) | E18 and E22 |
+| M16 | `authoritativeTerminal` → `false` | E15 |
+| M21 | `resolveAcceptedAppliedStop` skips reconciliation, commits resumable | E21, 4/4 subcases |
+| M22 | exhausted diagnostic schedules a second read (loop) | E22 (`ownedReads` 2 > 1) |
+| M23 | `hasReconciliationAttempt` drops `retiredCount > 0` | R3 eviction subcase |
+| M24 | `publicationIdentityMismatch` → `operator_interruption` cause | E20 PublicationIdentityMismatch |
+
+### A.10.3 Method finding worth keeping (four false survivors corrected)
+
+M21, M12, M16 and M13 each initially appeared to SURVIVE. In every case the
+cause was my own mis-targeting, not a witness gap: I had mutated a
+plausible-looking site the witness never traverses (M21 — the Elm-effect switch
+instead of the reconciliation seam; M12 — the tracker instead of the restore
+codec; M16 — the envelope dedup set instead of the `authoritativeTerminal`
+guard), and for M13 I invoked vitest from the wrong project so ZERO tests ran.
+All four were corrected and then rejected. The mutation site must be derived
+from the witness's own imports and asserted observables; the webview witnesses
+(E11, E25) require `cd apps/vscode/webview-ui && vitest run`.
+
+### A.10.4 Clean baseline after the campaign
+
+- `apps/vscode`: `bunx vitest run opd03` → **21 files / 81 tests passed**.
+- `apps/vscode/webview-ui`: `bunx vitest run opd03` → **2 files / 8 tests passed**.
+
+No mutation remains in the tree.
+
+### A.10.5 What is STILL not done
+
+The mutant roster is complete, but FORMAL still owes: model coverage of E22
+fencing/residual, E23 foreign-result vs independent drain, E26 pause-admission
+census and a concrete finite-deadline binding; and **OPD03-C4-NATIVE** remains
+entirely NOT_EXECUTED. FORMAL is PARTIAL and is NOT attested. No `CURRENT`
+claim is made.
+
