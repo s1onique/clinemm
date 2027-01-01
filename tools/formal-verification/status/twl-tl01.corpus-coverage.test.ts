@@ -19,6 +19,8 @@ import {
 	validateFrozenCorpus,
 	type TwlTl01ReceiptValidationOptions,
 } from "./twl-tl01.composed.receipt.ts";
+import { GitSnapshot, SUPPRESSED_OBSERVER, evaluateStatus } from "./freshness-status.ts";
+import { buildSelectivePlan } from "./selective-requalify.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, "../../..");
@@ -278,3 +280,83 @@ test("REJECT an absent or malformed corpus artifact", () => {
 	);
 	expect(malformed).toContain("TWL_TL01_CORPUS_RECEIPT_NOT_OBJECT");
 });
+
+const TL01_SUBJECT = "twl-tl01.terminal-liveness-and-qualification-admission";
+const ENVIRONMENT_OK = {
+	ok: true,
+	selectedEnvironment: "pinned-nix-flake:tools/formal-verification/flake.lock",
+	reasons: [],
+} as const;
+
+/**
+ * The status evaluation reads and hashes the whole committed input closure, so
+ * it is computed ONCE per file and shared by the admission controls.
+ */
+let cachedReport: ReturnType<typeof evaluateStatus> | null = null;
+function statusReport(): ReturnType<typeof evaluateStatus> {
+	if (cachedReport === null) {
+		cachedReport = evaluateStatus(new GitSnapshot(REPO_ROOT, "HEAD"), {
+			observer: SUPPRESSED_OBSERVER,
+		});
+	}
+	return cachedReport;
+}
+
+function tl01Plan(report: ReturnType<typeof evaluateStatus>, selected: string[]) {
+	return buildSelectivePlan(report, {
+		selected,
+		execute: true,
+		limit: 1,
+		environment: ENVIRONMENT_OK as never,
+	});
+}
+
+test(
+	"ADMIT the TL01 first candidate under the scope-local diagnosis, while genuinely unindexed",
+	() => {
+		const admission = tl01Plan(statusReport(), [TL01_SUBJECT]).entries.find(
+			(e) => e.subjectId === TL01_SUBJECT,
+		);
+		expect(admission).toBeDefined();
+		expect(admission?.supported).toBe(true);
+		expect(admission?.selectionAction).toBe("RUN_CANDIDATE");
+		expect(admission?.willExecute).toBe(true);
+	},
+	180_000,
+);
+
+test(
+	"NOT admitted when the subject is not explicitly selected (no blanket admission)",
+	() => {
+		const notSelected = tl01Plan(statusReport(), []).entries.find(
+			(e) => e.subjectId === TL01_SUBJECT,
+		);
+		expect(notSelected?.willExecute).toBe(false);
+		expect(notSelected?.reasons.map((r) => r.code)).toContain(
+			"BLOCKED_NOT_EXPLICITLY_SELECTED",
+		);
+	},
+	180_000,
+);
+
+test(
+	"NOT admitted when an UNMEASURED diagnostic code appears (scope-local set is closed)",
+	() => {
+		const mutated = JSON.parse(JSON.stringify(statusReport()));
+		const subject = mutated.subjects.find(
+			(s: { subjectId: string }) => s.subjectId === TL01_SUBJECT,
+		);
+		subject.applicability.reasons.push({
+			code: "SOME_UNMEASURED_DIAGNOSTIC",
+			detail: "control",
+		});
+		const blocked = tl01Plan(mutated, [TL01_SUBJECT]).entries.find(
+			(e) => e.subjectId === TL01_SUBJECT,
+		);
+		expect(blocked?.willExecute).toBe(false);
+		expect(blocked?.reasons.map((r) => r.code)).toContain(
+			"SELECTION_UNKNOWN_BASELINE_NOT_UNDERSTOOD",
+		);
+	},
+	180_000,
+);

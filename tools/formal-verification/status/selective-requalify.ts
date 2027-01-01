@@ -35,6 +35,10 @@ import {
 	TDI01_C3_COMPOSED_SUBJECT_ID,
 } from "../verification/tdi01c3.composed.roster.ts";
 import {
+	TWL_TL01_COMPOSED_SCOPE,
+	TWL_TL01_COMPOSED_SUBJECT_ID,
+} from "../verification/twl-tl01.composed.campaign.ts";
+import {
 	SDT02_COMPOSED_BINDING_KIND,
 	SDT02_TRANSPORT_EVIDENCE_ROOT,
 	SDT02_TRANSPORT_EVIDENCE_ROOT_ENV,
@@ -1158,6 +1162,46 @@ const TDI01_C3_COMPOSED_FRESH_CANDIDATE_CODES = new Set([
 	"TOOLCHAIN_IDENTITY_INCOMPLETE",
 ]);
 
+/**
+ * ACT-CLINEMM-TWL-TL01-C5-R4 — SCOPE-LOCAL first-candidate admission for the
+ * TWL-TL01 composed-proof subject (the FIFTH native composed family).
+ *
+ * MEASURED, not inferred: on the committed qualifying subject the status
+ * authority reports the TL01 observation UNKNOWN with exactly these applicability
+ * codes — the family's own not-indexed code, its source-roster entry diagnostics
+ * for the three C5-R4 closure additions, the absent predecessor baseline
+ * artifact, the unresolvable frozen corpus roster, the input-mismatch baseline
+ * unavailability, the observed changed inputs and the legacy unrecorded-input
+ * diagnostic. Without this set the first candidate is refused at selection with
+ * SELECTION_UNKNOWN_BASELINE_NOT_UNDERSTOOD (observed on the actual
+ * `--execute --select twl-tl01.terminal-liveness-and-qualification-admission`
+ * run), even though the composed route itself is REGISTERED and the environment
+ * preflight resolved.
+ *
+ * The TL01 subject has ZERO accepted index entries and NO accepted receipt at the
+ * registered native receipt path, so these are the ONLY genuine diagnostics.
+ * Admitted ONLY while no accepted index entry exists (admitsFirstComposedCandidate
+ * already enforces that exact single-reason REFUSED shape), and no other subject,
+ * scope, registration class or binding kind ever receives it. Nothing here
+ * accepts, promotes or softens a receipt.
+ */
+const TWL_TL01_COMPOSED_FRESH_CANDIDATE_ADMISSION = {
+	subjectId: TWL_TL01_COMPOSED_SUBJECT_ID,
+	scope: TWL_TL01_COMPOSED_SCOPE,
+} as const;
+
+const TWL_TL01_COMPOSED_FRESH_CANDIDATE_CODES = new Set([
+	"TWL_TL01_BINDING_ACCEPTANCE_NOT_INDEXED",
+	"TWL_TL01_SOURCE_ROSTER_ENTRY_MISSING",
+	"TWL_TL01_ARTIFACT_MISSING",
+	"TWL_TL01_CORPUS_ROSTER_UNRESOLVABLE",
+	"KNOWN_INPUT_MISMATCH_BASELINE_UNAVAILABLE",
+	"INPUT_CHANGED",
+	"RECEIPT_MISSING",
+	"LEGACY_UNRECORDED_REQUIRED_INPUTS",
+	"TOOLCHAIN_IDENTITY_INCOMPLETE",
+]);
+
 function admitsFirstComposedCandidate(
 	observation: SubjectObservation,
 	reg: Registration | null,
@@ -1803,6 +1847,17 @@ function diagnosisUnderstood(
 				TDI01_C3_COMPOSED_FRESH_CANDIDATE_ADMISSION.scope
 		) {
 			for (const c of TDI01_C3_COMPOSED_FRESH_CANDIDATE_CODES) allowed.add(c);
+		}
+		// ACT-CLINEMM-TWL-TL01-C5-R4 — the TL01 first-candidate diagnostics.
+		// Scope-local: only the one registered TL01 subject, only its declared
+		// composed scope, and only while genuinely unindexed.
+		if (
+			observation.subjectId ===
+				TWL_TL01_COMPOSED_FRESH_CANDIDATE_ADMISSION.subjectId &&
+			observation.applicability.scope ===
+				TWL_TL01_COMPOSED_FRESH_CANDIDATE_ADMISSION.scope
+		) {
+			for (const c of TWL_TL01_COMPOSED_FRESH_CANDIDATE_CODES) allowed.add(c);
 		}
 	}
 	return reasons.every((r) => allowed.has(r.code));
