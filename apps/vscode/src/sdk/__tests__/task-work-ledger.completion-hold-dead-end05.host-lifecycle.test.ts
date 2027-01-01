@@ -1250,6 +1250,49 @@ describe("ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host
 	})
 
 	/**
+	 * ACT-CLINEMM-OPD-03-C3 — E15: duplicate and late terminal delivery is
+	 * IDEMPOTENT, and a straggler cannot resurrect the terminated run (I08).
+	 *
+	 * The SAME runtime terminal events are delivered a SECOND time. A repeated
+	 * terminal delivery must publish no second terminal outcome and must not
+	 * re-create an actionable pause or a success for the terminated occurrence.
+	 *
+	 * EVIDENCE CLASS: SYNTHETIC_REAL_PRODUCTION_SEAM.
+	 */
+	it("OPD-03 C3 E15 — a duplicate terminal delivery publishes no second outcome and resurrects nothing", async () => {
+		process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "1"
+
+		const E15_SESSION = "SESSION-C3-E15-DUPLICATE"
+		const outcome = await driveRealRuntime(E15_SESSION, true)
+		expect(outcome.status).toBe("aborted")
+
+		const h = makeHarness(E15_SESSION)
+		const first = await deliverRuntimeEvents(h, outcome.runtimeEvents, h.activeSessionId)
+		expect(first.terminalReason).toBe("aborted")
+		const afterFirst = h.phaseWrites()
+		const terminalAfterFirst = afterFirst.filter((w) => w.phase === "terminal_non_success")
+		expect(
+			terminalAfterFirst,
+			`the first delivery must publish exactly one terminal outcome; writes: ${JSON.stringify(afterFirst)}`,
+		).toHaveLength(1)
+
+		// DELIVER THE SAME TERMINAL EVENTS AGAIN (a duplicate / late straggler).
+		await deliverRuntimeEvents(h, outcome.runtimeEvents, h.activeSessionId)
+
+		const afterSecond = h.phaseWrites()
+		// No SECOND terminal outcome.
+		expect(
+			afterSecond.filter((w) => w.phase === "terminal_non_success"),
+			`a duplicate terminal delivery must not publish a second outcome; writes: ${JSON.stringify(afterSecond)}`,
+		).toHaveLength(1)
+		// …and the terminated occurrence was NOT resurrected as a pause or a
+		// success by the straggler.
+		expect(afterSecond.filter((w) => w.phase === "resumable")).toHaveLength(0)
+		expect(afterSecond.filter((w) => w.phase === "completed")).toHaveLength(0)
+		expect(h.enqueuedContinuations()).toHaveLength(0)
+	})
+
+	/**
 	 * ACT-CLINEMM-OPD-03-C3 — P0-A RESIDUAL RED, DIAGNOSTICS **OFF**.
 	 *
 	 * THE DEFECT
