@@ -266,8 +266,37 @@ All 11 OPD-03 suites pass: 59 tests (R2 2, R3 4, E21 4, plus the C3 rows).
 
 | Obligation | State |
 | --- | --- |
-| R2 remaining receiving writers (deferred Q5 release, straggler route) | NOT CUT OVER — the accepted-non-success writer is cut over; the other affected writers still carry TS conditionals |
+| R2 remaining receiving writers (deferred Q5 release, straggler route) | **NOT CUT OVER — attempt reverted** (see 7.1) |
 | R2 causal ablation (bypass Elm / reinstate TS branch) | NOT EXECUTED |
+
+### 7.1 Attempted cutover of the two remaining receivers — MEASURED REGRESSION, REVERTED
+
+I cut the deferred-Q5 release and straggler writers over to the same typed Elm
+decision (`01079c94c`). The OPD-03 suites still passed (59/59) but the
+incumbent suites REGRESSED:
+
+```
+opd01 opd02 completion-hold-dead-end05
+  before: 13 failed | 23 passed (36) files / 63 failed | 136 passed | 4 skipped (203)
+  after:  24 failed | 12 passed (36) files / 101 failed | 98 passed | 4 skipped (203)
+```
+
+The regression came from behaviour I added beyond a pure cutover: a
+`hold_finalization` divert (finalizing + continuation dispatch) on the deferred
+route that the incumbent never had, and an early `no_owner` return on the
+straggler route that previously fell through to `resumable`. I reverted the
+commit (`e063691ab`) and re-measured to confirm the exact baseline was restored:
+
+```
+opd01 opd02 completion-hold-dead-end05 → 13 failed | 23 passed (36) / 63 failed | 136 passed | 4 skipped (203)
+opd03 → 11 passed (11) / 59 passed (59)
+```
+
+So the accepted-non-success writer cutover (section 6) stands, and these two
+writers remain on the incumbent TS path. A correct cutover of them must supply
+host facts that PRESERVE their incumbent behaviour (no new divert) rather than
+introduce one; that work is unfinished.
+
 
 | E01–E19, E22–E26 on a C4 qualifying subject | NOT EXECUTED (no inherited credit claimed; only the four E21 rows ran) |
 | E01 OFF/ON re-run on C4 | NOT EXECUTED |
