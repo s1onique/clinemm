@@ -318,11 +318,11 @@ export function collectAlm05ECorrespondence(input: {
 	}
 	const projected = alm05CreatePolicyRefusal(knownReason)
 	if (projected === undefined) reasons.push("runtime_projection_absent")
-	const executedTrue = alm05DecodePolicyRefusal(
-		JSON.stringify({ ...(projected ?? {}), executed: true }),
-	)
-	const roundTrip =
-		projected !== undefined && alm05DecodePolicyRefusal(JSON.stringify(projected)) !== undefined
+	// decodePolicyRefusal takes a CANDIDATE VALUE (an object), not a serialized
+	// string - passing a string would make every decode fail for the wrong
+	// reason and turn both facts below into measurement artifacts.
+	const executedTrue = alm05DecodePolicyRefusal({ ...(projected ?? {}), executed: true })
+	const roundTrip = projected !== undefined && alm05DecodePolicyRefusal(projected) !== undefined
 
 	return {
 		rows: [
