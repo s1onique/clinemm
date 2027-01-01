@@ -18,3 +18,37 @@ d917d43d8f5077d18d2106b15f57ea27f4fda53fa004d6daa9e533103a97cafd  apps/vscode/sr
 # Evidence file hashes (this directory, excluding MANIFEST.txt):
 1109ad7592a530b02cd30c1d87b084bdc7bed441191de39f7453ec50ae200fac  verification.log
 78d44415b96cd637b442c5b06d79e6fa9326e27e0e23b70055f393a4c2d7d420  terminal-report.md
+
+# Per-E-ID disposition roster E01-E26 (frozen order, WITNESS_BOUND; informational, not closure inputs):
+# roster source: apps/vscode/src/sdk/__tests__/opd03-c6-e-roster.ts (a46f6e6f...) validated by opd03-c6-e-row-acceptance.ts
+E01 WITNESS_BOUND opd03-c4-e01.trace-off-on-terminal.test.ts
+E02 WITNESS_BOUND opd03-c4-e02.no-report-terminal-envelope.test.ts
+E03 WITNESS_BOUND opd03-c4-e03-e15.fail-closed-and-races.test.ts
+E04 WITNESS_BOUND opd03-c3-e04e05e17.occurrence-and-failclosed.test.ts
+E05 WITNESS_BOUND opd03-c3-e04e05e17.occurrence-and-failclosed.test.ts
+E06 WITNESS_BOUND opd03-c3-e06e16.conservation-of-other-authorities.test.ts
+E07 WITNESS_BOUND opd03-c4-e07.pending-drain-then-release.test.ts
+E08 WITNESS_BOUND opd03-c4-e08.ordinary-success.test.ts
+E09 WITNESS_BOUND opd03-c3-e09.not-applicable-completion.test.ts
+E10 WITNESS_BOUND opd03-c3-e10.operator-cancel-actionability.test.ts
+E11 WITNESS_BOUND webview-ui opd03-c3-e11.terminal-surface.test.tsx + opd03-c6-e11.rendered-report.test.tsx
+E12 WITNESS_BOUND opd03-c3-w2c.host-resume-guard.test.ts
+E13 WITNESS_BOUND opd03-c3-e13e14.terminal-disposition-restore.test.ts
+E14 WITNESS_BOUND opd03-c3-e13e14.terminal-disposition-restore.test.ts
+E15 WITNESS_BOUND opd03-c4-e03-e15.fail-closed-and-races.test.ts
+E16 WITNESS_BOUND opd03-c3-e06e16.conservation-of-other-authorities.test.ts
+E17 WITNESS_BOUND opd03-c3-e04e05e17.occurrence-and-failclosed.test.ts
+E18 WITNESS_BOUND opd03-c4-e18-e22.effects-and-fencing.test.ts
+E19 WITNESS_BOUND opd03-c4-e19.retained-receipt-path-c.test.ts
+E20 WITNESS_BOUND opd03-c3-e20.integrity-fault-admission.test.ts
+E21 WITNESS_BOUND opd03-c6-e21-deferred-marker-conservation.test.ts + opd03-c6-e21-producer-adapter-translator.test.ts + opd03-c4-e21.transient-availability.test.ts
+E22 WITNESS_BOUND opd03-c4-e18-e22.effects-and-fencing.test.ts
+E23 WITNESS_BOUND opd03-c4-e23.retained-vs-unavailable.test.ts
+E24 WITNESS_BOUND opd03-c4-e24.duplicate-recovery-event.test.ts
+E25 WITNESS_BOUND webview-ui opd03-c3-e25.activity-status.test.tsx + opd03-c3-w2c.host-resume-guard.test.ts
+E26 WITNESS_BOUND opd03-c3-e26.pause-admission-census.test.ts
+
+# Actual loaded Elm artifact binding (informational; gitignored build output, never a closure input):
+# loaded kernel bytes digest ee174424871667b31d777bb4a49182353945ead5156c176a0e69a91a1d045921
+# kernel path apps/vscode/elm/pause-authority/vendor/pause-authority.js bound by digest in the correspondence comparator (C6_LOADED_ELF_DIGEST)
+# tracked source binding: elm.json + src/*.elm above, plus vendor/pause-authority.js.sha256 (tracked sidecar)
