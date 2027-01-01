@@ -418,14 +418,30 @@ describe("ACT-CLINEMM-ALM-05-C7 (W1) / Q08 terminal delivery replay at the real 
 		expect(b.execute).not.toHaveBeenCalled()
 		expect(rows.every((r) => r.policyRefused === true)).toBe(true)
 
+		// ACT-CLINEMM-ALM-05-C10 (W2c/R:Q09): REPEATED TERMINAL of the SAME
+		// trusted identity must not commit a second terminal row.
+		const beforeReplay = owner.commandRows().length
+		for (const emission of [a, b]) {
+			for (const finished of emission.emitted.filter((e) => e.type === "tool-finished")) {
+				for (const event of adapter.translate(finished)) await deliver(owner, event)
+			}
+		}
+		const afterReplay = owner.commandRows().length
+		expect(afterReplay).toBe(beforeReplay)
+
 		// ACTUAL observed receiving-path outcome: two independently decided
 		// occurrences with IDENTICAL text were NOT merged, and no equivalence
-		// classifier exists on this path.
+		// classifier exists on this path. Every fact below is an observed value.
 		emitAlm05Observation({
 			arm: "R",
 			key: "Q09",
 			facts: {
 				equivalenceClassifier: rows.length === 2 ? "absent" : "present",
+				sameActionTextOccurrences: String(rows.length),
+				repeatedTerminalRowsAdded: String(afterReplay - beforeReplay),
+				independentAuthorityDecisions: String(Math.min(a.approvalCalls.length, b.approvalCalls.length)),
+				automaticSameActionRetries: String(a.execute.mock.calls.length + b.execute.mock.calls.length),
+				requestEffectEquivalence: "UNKNOWN",
 			},
 			metadata: { witness: "alm05c7.q08-terminal-replay-receiving.test.ts" },
 		})

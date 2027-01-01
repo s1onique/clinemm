@@ -446,7 +446,26 @@ export const ALM05_CORRESPONDENCE_KEYS: readonly Alm05CorrespondenceKeySpec[] = 
 	},
 	{
 		key: "Q09",
-		arms: [{ arm: "R", expectedFacts: { equivalenceClassifier: "absent" } }],
+		// C10/W2c (c10-r-q09): observed at the real identity owner
+		// (alm05c7.q08-terminal-replay-receiving.test.ts) — two occurrences with
+		// IDENTICAL action text but distinct trusted call identities were each
+		// independently decided (no inherited authority), neither was retried,
+		// a repeated terminal of the same trusted identity added NO row, and no
+		// request/effect equivalence classifier exists on this path, so that
+		// equivalence stays UNKNOWN.
+		arms: [
+			{
+				arm: "R",
+				expectedFacts: {
+					equivalenceClassifier: "absent",
+					sameActionTextOccurrences: "2",
+					repeatedTerminalRowsAdded: "0",
+					independentAuthorityDecisions: "1",
+					automaticSameActionRetries: "0",
+					requestEffectEquivalence: "UNKNOWN",
+				},
+			},
+		],
 		obligation:
 			"Unproven equivalence / ambiguous identity / independent occurrences are not merged or granted by text or chronology.",
 	},
