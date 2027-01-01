@@ -9,7 +9,7 @@
 // MODEL DOMAIN. `Decide` is the decision the compiled kernel performs: a
 // function of the TYPED DIAGNOSIS and INDEPENDENTLY PRODUCED HOST FACTS only.
 
-module OPD03C4LifecycleAuthority {
+module OPD03C6LifecycleAuthority {
 
   // ------------------------------------------------------------------
   // Closed lifecycle / outcome algebra (I01: terminal is NOT success).
