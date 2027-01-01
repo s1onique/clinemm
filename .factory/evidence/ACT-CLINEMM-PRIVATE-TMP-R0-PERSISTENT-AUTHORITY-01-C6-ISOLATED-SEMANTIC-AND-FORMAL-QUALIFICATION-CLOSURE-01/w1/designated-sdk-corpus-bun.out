@@ -1,0 +1,27 @@
+(node:99936) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+ ✓ src/sdk/__tests__/temporary-external-path-authority01.c2-production-seam.test.ts (19 tests) 26ms
+ ✓ src/shared/storage/__tests__/temporaryExternalPathAuthorities.test.ts (64 tests) 16ms
+ ✓ src/sdk/__tests__/act-clinemm-private-tmp-r0-persistent-authority01-c1.durable-revocation.test.ts (5 tests) 76ms
+(node:99973) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:99975) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:99974) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/act-clinemm-private-tmp-r0-persistent-authority01-c3.executable-qualification.test.ts (9 tests) 56ms
+ ✓ src/sdk/__tests__/act-clinemm-private-tmp-r0-persistent-authority01-c4.decisive-closure.test.ts (10 tests) 70ms
+ ✓ src/sdk/__tests__/act-clinemm-vtk-aa-01-c3-c3-c5.execution-constraint-authority.host.test.ts (51 tests) 1803ms
+     ✓ T02: no root / expired (incl. exact expiry boundary) / invalid / beyond-ceiling / nonexistent root are dropped at fresh read => 0 auto-admissions  340ms
+
+ Test Files  6 passed (6)
+      Tests  158 passed (158)
+   Start at  16:48:36
+   Duration  11.22s (transform 23.04s, setup 28.12s, import 14.34s, tests 2.05s, environment 1ms)
+
