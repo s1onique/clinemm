@@ -1,0 +1,187 @@
+{
+  "actId": "ACT-CLINEMM-OPD-02-TOTAL-TYPED-PAUSE-AUTHORITY-01",
+  "model": "tools/formal-verification/verification/opd02.pause-authority.dfy",
+  "modelSha256": "7d42a4dba6a9d7e5c9a66e89cc763d314ff7e7c670e6d811a9bd0affea63785d",
+  "baselineClean": true,
+  "baselineOutputTail": "Dafny program verifier finished with 47 verified, 0 errors",
+  "mutantsTotal": 12,
+  "mutantsKilled": 12,
+  "allKilled": true,
+  "survivors": [],
+  "results": [
+    {
+      "name": "M1-DROP_REACHABLE_WRITER",
+      "category": "drop reachable writer",
+      "expectedLemma": "T1_OperatorCancel",
+      "exit": 4,
+      "syntaxError": false,
+      "semanticRejection": true,
+      "failingLemmas": [
+        "T1_OperatorCancel"
+      ],
+      "lemmaReported": true,
+      "ok": true,
+      "outputTail": "R/opd02.pause-authority.dfy(384,2): Error: a postcondition could not be proved on this return path\n    |\n384 |   { }\n    |   ^\n\n/tmp/c7-clinemm/w3-mutants/scratch/M1-DROP_REACHABLE_WRITER/opd02.pause-authority.dfy(382,48): Related location: this is the postcondition that could not be proved\n    |\n382 |     ensures Decide(WControllerCancelTask, h, e) == Caused(OperatorInterruption)\n    |                                                 ^^\n\n\nDafny program verifier finished with 46 verified, 1 error"
+    },
+    {
+      "name": "M2-DROP_REACHABLE_SDK_CAUSE",
+      "category": "drop reachable SDK cause",
+      "expectedLemma": "T10_AdmittedTriplePins",
+      "exit": 4,
+      "syntaxError": false,
+      "semanticRejection": true,
+      "failingLemmas": [
+        "T10_AdmittedTriplePins"
+      ],
+      "lemmaReported": true,
+      "ok": true,
+      "outputTail": "turn path\n    |\n734 |   { }\n    |   ^\n\n/tmp/c7-clinemm/w3-mutants/scratch/M2-DROP_REACHABLE_SDK_CAUSE/opd02.pause-authority.dfy(708,105): Related location: this is the postcondition that could not be proved\n    |\n708 |     ensures DecideTriple(ORuntimeControlledStop, ATerminalAuthority, RStagnationReconnaissanceExhausted) ==\n    |                                                                                                          ^^\n\n\nDafny program verifier finished with 46 verified, 1 error"
+    },
+    {
+      "name": "M3-MAP_TWO_CAUSES_TOGETHER",
+      "category": "map two independently meaningful causes together",
+      "expectedLemma": "T10_AdmittedTriplePins",
+      "exit": 4,
+      "syntaxError": false,
+      "semanticRejection": true,
+      "failingLemmas": [
+        "T10_AdmittedTriplePins"
+      ],
+      "lemmaReported": true,
+      "ok": true,
+      "outputTail": "n this return path\n    |\n734 |   { }\n    |   ^\n\n/tmp/c7-clinemm/w3-mutants/scratch/M3-MAP_TWO_CAUSES_TOGETHER/opd02.pause-authority.dfy(710,101): Related location: this is the postcondition that could not be proved\n    |\n710 |     ensures DecideTriple(ORuntimeControlledStop, ATerminalAuthority, RStagnationRecoveryUndelivered) ==\n    |                                                                                                      ^^\n\n\nDafny program verifier finished with 46 verified, 1 error"
+    },
+    {
+      "name": "M4-ACCEPT_REQUEST_ONLY",
+      "category": "accept request-only",
+      "expectedLemma": "T3_NotAppliedNoCause",
+      "exit": 4,
+      "syntaxError": false,
+      "semanticRejection": true,
+      "failingLemmas": [
+        "T3_NotAppliedNoCause",
+        "T3_RequestOnlyNoCause",
+        "T3_RuntimeCauseNeedsApplication"
+      ],
+      "lemmaReported": true,
+      "ok": true,
+      "outputTail": "ld not be proved on this return path\n    |\n449 |   { }\n    |   ^\n\n/tmp/c7-clinemm/w3-mutants/scratch/M4-ACCEPT_REQUEST_ONLY/opd02.pause-authority.dfy(448,89): Related location: this is the postcondition that could not be proved\n    |\n448 |     ensures ev.EvidenceUnique? && ev.evidence.status == SfAborted && ev.evidence.outcome == OfApplied\n    |                                                                                          ^^\n\n\nDafny program verifier finished with 44 verified, 3 errors"
+    },
+    {
+      "name": "M5-ACCEPT_WRONG_AUTHORITY",
+      "category": "accept wrong authority",
+      "expectedLemma": "T10_UnadmittedTripleIsSpecificFault",
+      "exit": 4,
+      "syntaxError": false,
+      "semanticRejection": true,
+      "failingLemmas": [
+        "T10_UnadmittedTripleIsSpecificFault"
+      ],
+      "lemmaReported": true,
+      "ok": true,
+      "outputTail": " this return path\n    |\n770 |   { }\n    |   ^\n\n/tmp/c7-clinemm/w3-mutants/scratch/M5-ACCEPT_WRONG_AUTHORITY/opd02.pause-authority.dfy(754,102): Related location: this is the postcondition that could not be proved\n    |\n754 |     ensures DecideTriple(ORuntimeControlledStop, ABoundedRecoveryLatch, RStagnationRecoveryExhausted) ==\n    |                                                                                                       ^^\n\n\nDafny program verifier finished with 46 verified, 1 error"
+    },
+    {
+      "name": "M6-ACCEPT_FOREIGN_OCCURRENCE",
+      "category": "accept foreign occurrence",
+      "expectedLemma": "T4_ForeignSessionSameOccurrenceNeverBinds",
+      "exit": 4,
+      "syntaxError": false,
+      "semanticRejection": true,
+      "failingLemmas": [
+        "T4_PositiveCountHasWitness",
+        "T4_FirstMatchIsMatching",
+        "T4_ForeignSessionSameOccurrenceNeverBinds"
+      ],
+      "lemmaReported": true,
+      "ok": true,
+      "outputTail": " Related location: this is the precondition that could not be proved\n    |\n477 |     requires MatchCount(snaps, s, o) > 0\n    |                                      ^\n\n/tmp/c7-clinemm/w3-mutants/scratch/M6-ACCEPT_FOREIGN_OCCURRENCE/opd02.pause-authority.dfy(791,57): Error: assertion might not hold\n    |\n791 |     assert MatchCount([RetainedSnapshot(5, 7, e)], 9, 7) == 0;\n    |                                                          ^^\n\n\nDafny program verifier finished with 43 verified, 4 errors"
+    },
+    {
+      "name": "M7-TREAT_DUPLICATE_AS_NEW",
+      "category": "treat duplicate as new / foreign as duplicate",
+      "expectedLemma": "T4_TwoMatchesAmbiguous",
+      "exit": 4,
+      "syntaxError": false,
+      "semanticRejection": true,
+      "failingLemmas": [
+        "T4_UniqueBindingIsExact",
+        "T4_TwoMatchesAmbiguous"
+      ],
+      "lemmaReported": true,
+      "ok": true,
+      "outputTail": "/M7-TREAT_DUPLICATE_AS_NEW/opd02.pause-authority.dfy(522,2): Error: a postcondition could not be proved on this return path\n    |\n522 |   {\n    |   ^\n\n/tmp/c7-clinemm/w3-mutants/scratch/M7-TREAT_DUPLICATE_AS_NEW/opd02.pause-authority.dfy(521,41): Related location: this is the postcondition that could not be proved\n    |\n521 |     ensures AcquireEvidence(snaps, s, o) == EvidenceAmbiguous\n    |                                          ^^\n\n\nDafny program verifier finished with 45 verified, 3 errors"
+    },
+    {
+      "name": "M8-MISSING_EXPECTED_OCCURRENCE_BINDS",
+      "category": "use existing evidence instead of independent expected identity",
+      "expectedLemma": "T4_NoExpectedOccurrenceBindsNothing",
+      "exit": 4,
+      "syntaxError": false,
+      "semanticRejection": true,
+      "failingLemmas": [
+        "T4_NoExpectedOccurrenceBindsNothing"
+      ],
+      "lemmaReported": true,
+      "ok": true,
+      "outputTail": "02.pause-authority.dfy(554,2): Error: a postcondition could not be proved on this return path\n    |\n554 |   { }\n    |   ^\n\n/tmp/c7-clinemm/w3-mutants/scratch/M8-MISSING_EXPECTED_OCCURRENCE_BINDS/opd02.pause-authority.dfy(553,47): Related location: this is the postcondition that could not be proved\n    |\n553 |     ensures AcquireForRuntime(expected, [], 0) == EvidenceIdentityMissing\n    |                                                ^^\n\n\nDafny program verifier finished with 46 verified, 1 error"
+    },
+    {
+      "name": "M9-RETAIN_REASON_ON_NON_PAUSE",
+      "category": "retain reason on non-pause",
+      "expectedLemma": "T6_NonResumableHasNoDiagnosis",
+      "exit": 4,
+      "syntaxError": false,
+      "semanticRejection": true,
+      "failingLemmas": [
+        "T6_NonResumableHasNoDiagnosis"
+      ],
+      "lemmaReported": true,
+      "ok": true,
+      "outputTail": "/tmp/c7-clinemm/w3-mutants/scratch/M9-RETAIN_REASON_ON_NON_PAUSE/opd02.pause-authority.dfy(574,2): Error: a postcondition could not be proved on this return path\n    |\n574 |   { }\n    |   ^\n\n/tmp/c7-clinemm/w3-mutants/scratch/M9-RETAIN_REASON_ON_NON_PAUSE/opd02.pause-authority.dfy(572,12): Related location: this is the postcondition that could not be proved\n    |\n572 |     ensures !CarriesDiagnosis(ActiveOrTerminal)\n    |             ^\n\n\nDafny program verifier finished with 46 verified, 1 error"
+    },
+    {
+      "name": "M10-BYPASS_STRICT_DECODER",
+      "category": "bypass strict decoder",
+      "expectedLemma": "T8_UnknownWireShapeIsKernelFailure",
+      "exit": 4,
+      "syntaxError": false,
+      "semanticRejection": true,
+      "failingLemmas": [
+        "T8_UnknownWireShapeIsKernelFailure"
+      ],
+      "lemmaReported": true,
+      "ok": true,
+      "outputTail": "2.pause-authority.dfy(623,2): Error: a postcondition could not be proved on this return path\n    |\n623 |   { }\n    |   ^\n\n/tmp/c7-clinemm/w3-mutants/scratch/M10-BYPASS_STRICT_DECODER/opd02.pause-authority.dfy(621,41): Related location: this is the postcondition that could not be proved\n    |\n621 |     ensures DecodeWire(WireUnknownShape) == DiagnosisIntegrityFault(KernelExecutionFailure)\n    |                                          ^^\n\n\nDafny program verifier finished with 46 verified, 1 error"
+    },
+    {
+      "name": "M11-IGNORE_SELECTOR_SEQUENCE",
+      "category": "ignore selector sequence/identity",
+      "expectedLemma": "T5_MismatchIsSpecificFault",
+      "exit": 4,
+      "syntaxError": false,
+      "semanticRejection": true,
+      "failingLemmas": [
+        "T5_MismatchIsSpecificFault"
+      ],
+      "lemmaReported": true,
+      "ok": true,
+      "outputTail": "authority.dfy(565,2): Error: a postcondition could not be proved on this return path\n    |\n565 |   { }\n    |   ^\n\n/tmp/c7-clinemm/w3-mutants/scratch/M11-IGNORE_SELECTOR_SEQUENCE/opd02.pause-authority.dfy(564,41): Related location: this is the postcondition that could not be proved\n    |\n564 |     ensures SelectDiagnosis(sel, car, d) == DiagnosisIntegrityFault(PublicationIdentityMismatch)\n    |                                          ^^\n\n\nDafny program verifier finished with 46 verified, 1 error"
+    },
+    {
+      "name": "M12-PERMIT_RECOVERY_FROM_INTEGRITY_FAULT",
+      "category": "permit recovery action from integrity fault",
+      "expectedLemma": "T7_DiagnosisCannotChangeRecoveryAuthority",
+      "exit": 4,
+      "syntaxError": false,
+      "semanticRejection": true,
+      "failingLemmas": [
+        "T7_DiagnosisCannotChangeRecoveryAuthority",
+        "T7_NonResumablePhaseNeverAuthorizes"
+      ],
+      "lemmaReported": true,
+      "ok": true,
+      "outputTail": "w3-mutants/scratch/M12-PERMIT_RECOVERY_FROM_INTEGRITY_FAULT/opd02.pause-authority.dfy(595,2): Error: a postcondition could not be proved on this return path\n    |\n595 |   { }\n    |   ^\n\n/tmp/c7-clinemm/w3-mutants/scratch/M12-PERMIT_RECOVERY_FROM_INTEGRITY_FAULT/opd02.pause-authority.dfy(594,12): Related location: this is the postcondition that could not be proved\n    |\n594 |     ensures !RecoveryAuthorized(phase, d)\n    |             ^\n\n\nDafny program verifier finished with 45 verified, 2 errors"
+    }
+  ]
+}
