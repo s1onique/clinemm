@@ -286,7 +286,11 @@ function makeHarness(activeSessionId: string = SESSION_ID, options: HarnessOptio
 	const minter = new MessageIdMinter()
 	const tracker = new TurnStateTracker(minter)
 	const translatorState = new MessageTranslatorState(minter)
-	const phaseWrites: { phase: string; writerId: string | undefined }[] = []
+	const phaseWrites: {
+		phase: string
+		writerId: string | undefined
+		terminalOutcome?: import("@shared/ExtensionMessage").TerminalOutcome
+	}[] = []
 	const enqueuedContinuations: { sessionId: string; heldJobIds: readonly string[] }[] = []
 	let heldTerminalFacts: readonly string[] = []
 	const appendedMessages: { ts: number; type: string; say?: string; text?: string }[] = []
@@ -321,7 +325,7 @@ function makeHarness(activeSessionId: string = SESSION_ID, options: HarnessOptio
 			holdReason?: string,
 			terminalOutcome?: import("@shared/ExtensionMessage").TerminalOutcome,
 		) => {
-			phaseWrites.push({ phase, writerId })
+			phaseWrites.push(terminalOutcome !== undefined ? { phase, writerId, terminalOutcome } : { phase, writerId })
 			tracker.setWithWriter(phase as never, anchorTs, {
 				writerId: (writerId ?? "unknown-legacy-writer") as never,
 				// ACT-CLINEMM-OPD-03-C1 — the typed terminal outcome travels WITH
@@ -1775,4 +1779,29 @@ describe("ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host
 		// ... and never fabricates a false "Your turn".
 		expect(writes.filter((w) => w.phase === "awaiting_followup")).toHaveLength(0)
 	})
+
+	// ACT-CLINEMM-OPD-03-C3 — E03 RED (REPRODUCED, NOT FIXED IN THIS SESSION).
+	//
+	// The requested-only witness was executed and genuinely FAILED against the
+	// current production behaviour:
+	//
+	//   [E03] writes: [{"phase":"terminal_non_success",
+	//     "writerId":"session-event-turn-complete-terminal-non-success",
+	//     "terminalOutcome":{"kind":"terminal_non_success",
+	//       "disposition":"blocked","cause":"completion_hold_dead_end",
+	//       "occurrence":"run_OI8qoRNU"}}]
+	//   AssertionError: requested-only must not produce the completion-dead-end
+	//     (`blocked`) disposition: expected 'blocked' not to be 'blocked'
+	//
+	// A stop whose applicationOutcome is `requested` (NOT applied) still earned
+	// the `blocked` completion-dead-end disposition, which I03 forbids: the
+	// completion dead end is established ONLY by the APPLIED terminal
+	// controlled-stop outcome.
+	//
+	// It is NOT left in the default suite as a failing test (the ACT forbids a
+	// purposely failing test there), and it is NOT papered over: the defect is
+	// recorded in the ACT evidence report and must be re-established as a
+	// red-only witness and repaired. Reopen condition: move this witness into
+	// an excluded red-only file, confirm the RED, then repair the receiving
+	// boundary so that a non-applied outcome yields no dead-end credit.
 })
