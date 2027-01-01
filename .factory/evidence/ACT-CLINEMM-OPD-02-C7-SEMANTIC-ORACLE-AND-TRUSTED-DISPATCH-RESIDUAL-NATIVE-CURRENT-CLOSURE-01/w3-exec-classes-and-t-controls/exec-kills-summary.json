@@ -1,0 +1,426 @@
+{
+  "actId": "ACT-CLINEMM-OPD-02-C4-EXECUTABLE-CORRESPONDENCE-AND-NATIVE-CURRENT-CLOSURE-01",
+  "evidenceClass": "EXECUTABLE_LEVEL_COMPILED_ORACLE_KILL",
+  "scratchRoot": "/tmp/c7-clinemm/w3-exec-kills/scratch",
+  "repoRoot": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth",
+  "baselineClean": true,
+  "baselineRows": 56,
+  "frozenModelSha256After": "7d42a4dba6a9d7e5c9a66e89cc763d314ff7e7c670e6d811a9bd0affea63785d",
+  "frozenModelSha256Expected": "7d42a4dba6a9d7e5c9a66e89cc763d314ff7e7c670e6d811a9bd0affea63785d",
+  "modelBytesUnchanged": true,
+  "c2ModelSha256Expected": "7d42a4dba6a9d7e5c9a66e89cc763d314ff7e7c670e6d811a9bd0affea63785d",
+  "mutantsTotal": 10,
+  "mutantsKilled": 10,
+  "allKilled": true,
+  "survivors": [],
+  "results": [
+    {
+      "name": "E1-HOLD_REASON_COLLAPSE",
+      "semanticClass": "hold reason collapse",
+      "mutantModelSha256": "56424d5e1a6611b3585fddcb214f0711c60a5ef0031f9669f0a6424920dd8968",
+      "frozenModelSha256": "7d42a4dba6a9d7e5c9a66e89cc763d314ff7e7c670e6d811a9bd0affea63785d",
+      "anchorCount": 1,
+      "baselineRows": 56,
+      "mutantRows": 56,
+      "differenceCount": 1,
+      "differences": [
+        {
+          "id": "W4-09-hold-held-obligation",
+          "field": "canon",
+          "baseline": "caused:completion_barrier_hold|held_obligation",
+          "mutant": "caused:completion_barrier_hold|owner_still_running"
+        }
+      ],
+      "intendedRows": [
+        "W4-09-hold-held-obligation"
+      ],
+      "intendedRowsTouched": [
+        "W4-09-hold-held-obligation"
+      ],
+      "requiredFields": [],
+      "fieldsAtIntendedRows": [
+        "canon"
+      ],
+      "requiredFieldsSatisfied": true,
+      "killed": true
+    },
+    {
+      "name": "E2-COPY_PREVIOUS_REASON",
+      "semanticClass": "copy previous reason",
+      "mutantModelSha256": "ba41bd501dbb90411c25cf5662e2fa1b8e907ea2ccd0f786cb5e9787101b2d33",
+      "frozenModelSha256": "7d42a4dba6a9d7e5c9a66e89cc763d314ff7e7c670e6d811a9bd0affea63785d",
+      "anchorCount": 1,
+      "baselineRows": 56,
+      "mutantRows": 56,
+      "differenceCount": 4,
+      "differences": [
+        {
+          "id": "W4-29-rt-identity-missing",
+          "field": "canon",
+          "baseline": "integrity_fault:missing_expected_occurrence",
+          "mutant": "caused:operator_interruption"
+        },
+        {
+          "id": "W4-29-rt-identity-missing",
+          "field": "detail",
+          "baseline": "integrity_fault",
+          "mutant": "operator"
+        },
+        {
+          "id": "A1-06-acq-no-expected-occurrence",
+          "field": "canon",
+          "baseline": "integrity_fault:missing_expected_occurrence",
+          "mutant": "caused:operator_interruption"
+        },
+        {
+          "id": "A1-06-acq-no-expected-occurrence",
+          "field": "detail",
+          "baseline": "integrity_fault",
+          "mutant": "operator"
+        }
+      ],
+      "intendedRows": [
+        "W4-29-rt-identity-missing",
+        "A1-06-acq-no-expected-occurrence"
+      ],
+      "intendedRowsTouched": [
+        "W4-29-rt-identity-missing",
+        "A1-06-acq-no-expected-occurrence"
+      ],
+      "requiredFields": [],
+      "fieldsAtIntendedRows": [
+        "canon",
+        "detail",
+        "canon",
+        "detail"
+      ],
+      "requiredFieldsSatisfied": true,
+      "killed": true
+    },
+    {
+      "name": "E3-NON_PAUSE_RETAINS_REASON",
+      "semanticClass": "non-pause clears reason",
+      "mutantModelSha256": "80bdcb5840e9dac726ffb05c40b116590994488066eec481be71ce87804e1dc0",
+      "frozenModelSha256": "7d42a4dba6a9d7e5c9a66e89cc763d314ff7e7c670e6d811a9bd0affea63785d",
+      "anchorCount": 1,
+      "baselineRows": 56,
+      "mutantRows": 56,
+      "differenceCount": 1,
+      "differences": [
+        {
+          "id": "A4-02-published-terminal-clears",
+          "field": "canon",
+          "baseline": "absent",
+          "mutant": "diagnosis_carried"
+        }
+      ],
+      "intendedRows": [
+        "A4-02-published-terminal-clears"
+      ],
+      "intendedRowsTouched": [
+        "A4-02-published-terminal-clears"
+      ],
+      "requiredFields": [],
+      "fieldsAtIntendedRows": [
+        "canon"
+      ],
+      "requiredFieldsSatisfied": true,
+      "killed": true
+    },
+    {
+      "name": "E4-SELECTOR_IDENTITY_IGNORED",
+      "semanticClass": "selector mismatched sequence",
+      "mutantModelSha256": "9eed343765a779456da250c0ca24d7a338041a748710cca0a5d2dda424a58fba",
+      "frozenModelSha256": "7d42a4dba6a9d7e5c9a66e89cc763d314ff7e7c670e6d811a9bd0affea63785d",
+      "anchorCount": 1,
+      "baselineRows": 56,
+      "mutantRows": 56,
+      "differenceCount": 2,
+      "differences": [
+        {
+          "id": "A2-02-sel-mismatched-seq",
+          "field": "canon",
+          "baseline": "integrity_fault:publication_identity_mismatch",
+          "mutant": "caused:operator_interruption"
+        },
+        {
+          "id": "A2-02-sel-mismatched-seq",
+          "field": "detail",
+          "baseline": "integrity_fault",
+          "mutant": "operator"
+        }
+      ],
+      "intendedRows": [
+        "A2-02-sel-mismatched-seq"
+      ],
+      "intendedRowsTouched": [
+        "A2-02-sel-mismatched-seq"
+      ],
+      "requiredFields": [],
+      "fieldsAtIntendedRows": [
+        "canon",
+        "detail"
+      ],
+      "requiredFieldsSatisfied": true,
+      "killed": true
+    },
+    {
+      "name": "E5-DECODE_GUESSES_CAUSE",
+      "semanticClass": "invalid decoder fails closed",
+      "mutantModelSha256": "12f128c7302e2ec397668f8730705e3b508c97e6c36962eebb0166445bb2976f",
+      "frozenModelSha256": "7d42a4dba6a9d7e5c9a66e89cc763d314ff7e7c670e6d811a9bd0affea63785d",
+      "anchorCount": 1,
+      "baselineRows": 56,
+      "mutantRows": 56,
+      "differenceCount": 2,
+      "differences": [
+        {
+          "id": "A3-01-dec-unknown-shape",
+          "field": "canon",
+          "baseline": "integrity_fault:kernel_execution_failure",
+          "mutant": "caused:operator_cancellation"
+        },
+        {
+          "id": "A3-01-dec-unknown-shape",
+          "field": "detail",
+          "baseline": "integrity_fault",
+          "mutant": "operator"
+        }
+      ],
+      "intendedRows": [
+        "A3-01-dec-unknown-shape"
+      ],
+      "intendedRowsTouched": [
+        "A3-01-dec-unknown-shape"
+      ],
+      "requiredFields": [],
+      "fieldsAtIntendedRows": [
+        "canon",
+        "detail"
+      ],
+      "requiredFieldsSatisfied": true,
+      "killed": true
+    },
+    {
+      "name": "E6-LATEST_NOT_EXPECTED_IDENTITY",
+      "semanticClass": "independently expected vs latest identity",
+      "mutantModelSha256": "06efec322dd92556199974a676298a6a632a31119b50e6cc352421f66f718de7",
+      "frozenModelSha256": "7d42a4dba6a9d7e5c9a66e89cc763d314ff7e7c670e6d811a9bd0affea63785d",
+      "anchorCount": 1,
+      "baselineRows": 56,
+      "mutantRows": 56,
+      "differenceCount": 8,
+      "differences": [
+        {
+          "id": "A1-02-acq-stale-occurrence-never-binds",
+          "field": "canon",
+          "baseline": "integrity_fault:no_matching_applied_terminal",
+          "mutant": "caused:execution_stagnation_exhausted"
+        },
+        {
+          "id": "A1-02-acq-stale-occurrence-never-binds",
+          "field": "detail",
+          "baseline": "integrity_fault",
+          "mutant": "stagnation_recovery"
+        },
+        {
+          "id": "A1-03-acq-foreign-session-never-binds",
+          "field": "canon",
+          "baseline": "integrity_fault:no_matching_applied_terminal",
+          "mutant": "caused:execution_stagnation_exhausted"
+        },
+        {
+          "id": "A1-03-acq-foreign-session-never-binds",
+          "field": "detail",
+          "baseline": "integrity_fault",
+          "mutant": "stagnation_recovery"
+        },
+        {
+          "id": "A1-04-acq-duplicate-retained-ambiguous",
+          "field": "canon",
+          "baseline": "integrity_fault:ambiguous_applied_terminal",
+          "mutant": "caused:observation_capacity_exhausted"
+        },
+        {
+          "id": "A1-04-acq-duplicate-retained-ambiguous",
+          "field": "detail",
+          "baseline": "integrity_fault",
+          "mutant": "observation_capacity"
+        },
+        {
+          "id": "A1-05-acq-expected-not-latest-identity",
+          "field": "canon",
+          "baseline": "caused:execution_stagnation_exhausted",
+          "mutant": "caused:observation_capacity_exhausted"
+        },
+        {
+          "id": "A1-05-acq-expected-not-latest-identity",
+          "field": "detail",
+          "baseline": "stagnation_recovery",
+          "mutant": "observation_capacity"
+        }
+      ],
+      "intendedRows": [
+        "A1-02-acq-stale-occurrence-never-binds",
+        "A1-03-acq-foreign-session-never-binds",
+        "A1-04-acq-duplicate-retained-ambiguous",
+        "A1-05-acq-expected-not-latest-identity"
+      ],
+      "intendedRowsTouched": [
+        "A1-02-acq-stale-occurrence-never-binds",
+        "A1-03-acq-foreign-session-never-binds",
+        "A1-04-acq-duplicate-retained-ambiguous",
+        "A1-05-acq-expected-not-latest-identity"
+      ],
+      "requiredFields": [],
+      "fieldsAtIntendedRows": [
+        "canon",
+        "detail",
+        "canon",
+        "detail",
+        "canon",
+        "detail",
+        "canon",
+        "detail"
+      ],
+      "requiredFieldsSatisfied": true,
+      "killed": true
+    },
+    {
+      "name": "E7-REJECTION_PROMOTED_TO_APPLIED",
+      "semanticClass": "rejection vs applied stop",
+      "mutantModelSha256": "5991a79d63f8f8af08a9103fbf301ac9c461b7a0c2e56b52f5c0b3c03ddbc2ce",
+      "frozenModelSha256": "7d42a4dba6a9d7e5c9a66e89cc763d314ff7e7c670e6d811a9bd0affea63785d",
+      "anchorCount": 1,
+      "baselineRows": 56,
+      "mutantRows": 56,
+      "differenceCount": 2,
+      "differences": [
+        {
+          "id": "W4-33-rt-not-aborted-terminal",
+          "field": "canon",
+          "baseline": "integrity_fault:no_matching_applied_terminal",
+          "mutant": "caused:twl_work_plane_admission_denied"
+        },
+        {
+          "id": "W4-33-rt-not-aborted-terminal",
+          "field": "detail",
+          "baseline": "integrity_fault",
+          "mutant": "twl_work_plane"
+        }
+      ],
+      "intendedRows": [
+        "W4-33-rt-not-aborted-terminal"
+      ],
+      "intendedRowsTouched": [
+        "W4-33-rt-not-aborted-terminal"
+      ],
+      "requiredFields": [],
+      "fieldsAtIntendedRows": [
+        "canon",
+        "detail"
+      ],
+      "requiredFieldsSatisfied": true,
+      "killed": true
+    },
+    {
+      "name": "E8-GENERIC_FALLBACK_CAUSE",
+      "semanticClass": "generic fallback on unrecognized producer",
+      "mutantModelSha256": "14edd2bbd087d4f8b9fbb5447999e035bd722dac7395537f1579e96fe951a7f9",
+      "frozenModelSha256": "7d42a4dba6a9d7e5c9a66e89cc763d314ff7e7c670e6d811a9bd0affea63785d",
+      "anchorCount": 1,
+      "baselineRows": 56,
+      "mutantRows": 56,
+      "differenceCount": 2,
+      "differences": [
+        {
+          "id": "W4-42-unknown-writer",
+          "field": "canon",
+          "baseline": "integrity_fault:unrecognized_producer_token",
+          "mutant": "caused:operator_cancellation"
+        },
+        {
+          "id": "W4-42-unknown-writer",
+          "field": "detail",
+          "baseline": "integrity_fault",
+          "mutant": "operator"
+        }
+      ],
+      "intendedRows": [
+        "W4-42-unknown-writer"
+      ],
+      "intendedRowsTouched": [
+        "W4-42-unknown-writer"
+      ],
+      "requiredFields": [],
+      "fieldsAtIntendedRows": [
+        "canon",
+        "detail"
+      ],
+      "requiredFieldsSatisfied": true,
+      "killed": true
+    },
+    {
+      "name": "E9-DETAIL_PROJECTION_COLLAPSED",
+      "semanticClass": "bounded detail projection collapse",
+      "mutantModelSha256": "28a9d85189611968a80007f49eaa8dd6ae261effbfcc4c9d3be5d6daa19a93e6",
+      "frozenModelSha256": "7d42a4dba6a9d7e5c9a66e89cc763d314ff7e7c670e6d811a9bd0affea63785d",
+      "anchorCount": 1,
+      "baselineRows": 56,
+      "mutantRows": 56,
+      "differenceCount": 1,
+      "differences": [
+        {
+          "id": "W4-16-rt-reconnaissance",
+          "field": "detail",
+          "baseline": "stagnation_reconnaissance",
+          "mutant": "stagnation_recovery"
+        }
+      ],
+      "intendedRows": [
+        "W4-16-rt-reconnaissance"
+      ],
+      "intendedRowsTouched": [
+        "W4-16-rt-reconnaissance"
+      ],
+      "requiredFields": [
+        "detail"
+      ],
+      "fieldsAtIntendedRows": [
+        "detail"
+      ],
+      "requiredFieldsSatisfied": true,
+      "killed": true
+    },
+    {
+      "name": "E10-RESUMABLE_DROPS_REASON",
+      "semanticClass": "missing reason on valid resumable commit",
+      "mutantModelSha256": "78d12271c32250b058be0b86c6dad4f359b7333862d352145da585cda7286119",
+      "frozenModelSha256": "7d42a4dba6a9d7e5c9a66e89cc763d314ff7e7c670e6d811a9bd0affea63785d",
+      "anchorCount": 1,
+      "baselineRows": 56,
+      "mutantRows": 56,
+      "differenceCount": 1,
+      "differences": [
+        {
+          "id": "A4-01-published-resumable-carries",
+          "field": "canon",
+          "baseline": "diagnosis_carried",
+          "mutant": "absent"
+        }
+      ],
+      "intendedRows": [
+        "A4-01-published-resumable-carries"
+      ],
+      "intendedRowsTouched": [
+        "A4-01-published-resumable-carries"
+      ],
+      "requiredFields": [],
+      "fieldsAtIntendedRows": [
+        "canon"
+      ],
+      "requiredFieldsSatisfied": true,
+      "killed": true
+    }
+  ]
+}
