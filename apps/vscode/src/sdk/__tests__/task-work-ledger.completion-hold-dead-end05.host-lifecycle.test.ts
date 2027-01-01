@@ -50,6 +50,7 @@ import { join } from "node:path"
 import { getSdkAbortCauseSnapshots } from "@cline/core"
 import type { AgentModel, AgentModelEvent, AgentModelRequest, AgentRuntimeEvent, AgentTool } from "@cline/shared"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { BackgroundNotifyCoordinator, legacyConsumeTerminalPolicy } from "../background-notify-coordinator"
 import { subscribeCanonicalRuntimeEventsToShadow } from "../canonical-event-subscription"
 import { MessageIdMinter } from "../message-id-minter"
 import { MessageTranslatorState, translateSessionEvent } from "../message-translator"
@@ -240,13 +241,29 @@ interface Harness {
  * The REAL production host boundary: the REAL session-event coordinator, the
  * REAL production translation and the REAL committed turn state.
  */
-function makeHarness(activeSessionId: string = SESSION_ID): Harness {
+interface HarnessOptions {
+	readonly taskId?: string
+	/**
+	 * ACT-CLINEMM-OPD-03-C3 — E19. When supplied, the held-result providers
+	 * DELEGATE to the REAL `BackgroundNotifyCoordinator` (owner-scoped)
+	 * instead of the harness-local fact array, so the obligation the
+	 * coordinator reads is a GENUINE retained receipt recorded by the real
+	 * Path C producer — never a fabricated number.
+	 */
+	readonly heldFacts?: {
+		readonly count: (sessionId: string, taskId: string | undefined) => number
+		readonly jobIds: (sessionId: string, taskId: string | undefined) => readonly string[]
+	}
+}
+
+function makeHarness(activeSessionId: string = SESSION_ID, options: HarnessOptions = {}): Harness {
 	const minter = new MessageIdMinter()
 	const tracker = new TurnStateTracker(minter)
 	const translatorState = new MessageTranslatorState(minter)
 	const phaseWrites: { phase: string; writerId: string | undefined }[] = []
 	const enqueuedContinuations: { sessionId: string; heldJobIds: readonly string[] }[] = []
 	let heldTerminalFacts: readonly string[] = []
+	const taskId = options.taskId ?? TASK_ID
 
 	const coordinator = new SdkSessionEventCoordinator({
 		messageTranslatorState: translatorState,
@@ -262,7 +279,7 @@ function makeHarness(activeSessionId: string = SESSION_ID): Harness {
 		},
 		messages: { appendAndEmit: vi.fn() },
 		taskHistory: { updateTaskUsage: vi.fn() },
-		getTask: () => ({ taskId: TASK_ID }) as never,
+		getTask: () => ({ taskId }) as never,
 		postStateToWebview: vi.fn().mockResolvedValue(undefined),
 		setTurnPhase: ((
 			phase: string,
@@ -305,8 +322,12 @@ function makeHarness(activeSessionId: string = SESSION_ID): Harness {
 		// conjuncts are wired: the COUNT (the BCB01 §0.1 second conjunct) and
 		// the HELD-ID LIST (the authoritative held-set signal when the two
 		// providers disagree).
-		getUnconsumedOwnedTerminalResultCount: () => heldTerminalFacts.length,
-		getUnconsumedOwnedTerminalJobIds: () => heldTerminalFacts,
+		getUnconsumedOwnedTerminalResultCount: (ownerSessionId?: string) =>
+			options.heldFacts ? options.heldFacts.count(ownerSessionId ?? activeSessionId, taskId) : heldTerminalFacts.length,
+		getUnconsumedOwnedTerminalJobIds: (ownerSessionId?: string, ownerTaskId?: string) =>
+			options.heldFacts
+				? options.heldFacts.jobIds(ownerSessionId ?? activeSessionId, ownerTaskId ?? taskId)
+				: heldTerminalFacts,
 		// The host-owned coalesced continuation: the production callback that
 		// hands the model the held terminal facts so it can consume them.
 		enqueueCompletionContinuation: async (input: { sessionId: string; heldJobIds: readonly string[] }) => {
@@ -1303,6 +1324,129 @@ describe("ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host
 		expect(writes.filter((w) => w.phase === "awaiting_followup")).toHaveLength(0)
 
 		// The lifecycle is NOT stuck in a recovery state.
+		expect(h.tracker.currentPhase).toBe("terminal_non_success")
+	})
+
+	/**
+	 * ACT-CLINEMM-OPD-03-C3 — E19 PRODUCTIVE-PATH WITNESS.
+	 *
+	 * The W2b witnesses above drive the FINALIZATION contract with the
+	 * harness-local held-fact array. E19 requires the retained obligation to be
+	 * a GENUINE receipt recorded by the real Path C producer and discharged by
+	 * the real Path C consumer:
+	 *
+	 *   - the obligation is recorded through the REAL
+	 *     `BackgroundNotifyCoordinator` (`recordNonNotifyTerminalObservation` +
+	 *     `recordTerminalReceipt`) with the real owner triple;
+	 *   - the coordinator's `getUnconsumedOwnedTerminalResultCount` /
+	 *     `getUnconsumedOwnedTerminalJobIds` providers DELEGATE to that real
+	 *     coordinator (owner-scoped) — never fabricated numbers;
+	 *   - the held identity the finalization dispatch carries is the GENUINE
+	 *     jobId;
+	 *   - the consumption that releases the lifecycle to its lawful terminal is
+	 *     the REAL Path C consumer `consumeTerminalReceipt(...)` — never a
+	 *     synthetic consumed bit, never a rerun of the original command.
+	 *
+	 * EVIDENCE CLASS: REAL_PRODUCTION_SEAM.
+	 */
+	it("OPD-03 C3 E19 — a GENUINE retained owner receipt drives nonterminal finalization and the lawful terminal only after the real Path C consumption", async () => {
+		process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "1"
+
+		const E19_SESSION = "SESSION-C3-E19-RECEIPT"
+		const E19_TASK = "task-c3-e19"
+		const E19_JOB = "job-c3-e19-genuine"
+
+		// THE REAL Path C producer (the incumbent BackgroundNotifyCoordinator).
+		const notify = new BackgroundNotifyCoordinator({
+			resolveActiveOwner: () => ({ sessionId: E19_SESSION, taskId: E19_TASK }),
+			enqueueTerminalWake: () => Promise.resolve({ kind: "delivered" as const }),
+			discardQueuedWake: () => ({ kind: "not_found" as const, jobId: "" }),
+			now: () => Date.now(),
+			consumeTerminalAuthority: legacyConsumeTerminalPolicy,
+		})
+
+		// A GENUINE retained owner receipt for a settled job.
+		expect(notify.recordNonNotifyTerminalObservation({ jobId: E19_JOB, sessionId: E19_SESSION, taskId: E19_TASK }).kind).toBe(
+			"recorded",
+		)
+		expect(
+			notify.recordTerminalReceipt({
+				jobId: E19_JOB,
+				sessionId: E19_SESSION,
+				taskId: E19_TASK,
+				terminalState: "exited" as never,
+				exitCode: 0,
+				reason: undefined,
+				isContainmentFailed: false,
+			}).kind,
+		).toBe("recorded")
+		// The REAL owner-scoped observation reports the outstanding obligation.
+		expect(notify.unconsumedTerminalCountForOwner(E19_SESSION, E19_TASK)).toBeGreaterThan(0)
+		expect(notify.unconsumedOwnedTerminalJobIdsForOwner(E19_SESSION, E19_TASK)).toContain(E19_JOB)
+
+		const outcome = await driveRealRuntime(E19_SESSION, true)
+		expect(outcome.status).toBe("aborted")
+		expect(outcome.reason ?? "").toContain("twl_completion_hold_dead_end")
+
+		const h = makeHarness(E19_SESSION, {
+			taskId: E19_TASK,
+			heldFacts: {
+				count: (sid, tid) => notify.unconsumedTerminalCountForOwner(sid, tid),
+				jobIds: (sid, tid) => notify.unconsumedOwnedTerminalJobIdsForOwner(sid, tid),
+			},
+		})
+
+		const firstDelivered = await deliverRuntimeEvents(h, outcome.runtimeEvents, h.activeSessionId)
+		expect(firstDelivered.terminalReason).toBe("aborted")
+
+		// First half: NONTERMINAL finalization while the GENUINE receipt is unread.
+		expect(
+			h.phaseWrites().filter((w) => w.phase === "terminal_non_success"),
+			`PREMATURE TERMINAL before the genuine receipt was consumed; writes: ${JSON.stringify(h.phaseWrites())}`,
+		).toHaveLength(0)
+		expect(h.tracker.currentPhase).toBe("finalizing")
+
+		// The incumbent authorized continuation was dispatched carrying the
+		// GENUINE held identity — the model can really consume it. The
+		// production dispatch is ASYNC (the coordinator consults the compiled
+		// completion-continuation-control kernel before handing the held facts
+		// to the host), so wait for it with a bounded wait rather than
+		// assuming it completed synchronously.
+		const enqueueDeadline = Date.now() + 2000
+		while (h.enqueuedContinuations().length === 0 && Date.now() < enqueueDeadline) {
+			await new Promise((resolve) => setTimeout(resolve, 10))
+		}
+		const enqueued = h.enqueuedContinuations()
+		expect(
+			enqueued.length,
+			`the authorized continuation was not dispatched: ${JSON.stringify(h.phaseWrites())}`,
+		).toBeGreaterThan(0)
+		expect(enqueued[0].heldJobIds).toContain(E19_JOB)
+		expect(enqueued[0].sessionId).toBe(E19_SESSION)
+
+		// The receipt is STILL retained (no synthetic consumption).
+		expect(notify.unconsumedTerminalCountForOwner(E19_SESSION, E19_TASK)).toBeGreaterThan(0)
+
+		// THE REAL PATH C CONSUMPTION (canonical observation of the retained
+		// receipt) — the production consumer the model's `command_status`
+		// drives. Never a synthetic consumed bit.
+		const consumed = notify.consumeTerminalReceipt({ jobId: E19_JOB, sessionId: E19_SESSION, taskId: E19_TASK })
+		expect(consumed.kind).toBe("resolved")
+		expect(notify.unconsumedTerminalCountForOwner(E19_SESSION, E19_TASK)).toBe(0)
+
+		// The next terminal event commits the LAWFUL terminal now that the
+		// genuine obligation has been discharged.
+		const secondDelivered = await deliverRuntimeEvents(h, outcome.runtimeEvents, h.activeSessionId)
+		expect(secondDelivered.terminalReason).toBe("aborted")
+
+		const writes = h.phaseWrites()
+		expect(
+			writes.filter((w) => w.phase === "terminal_non_success").length,
+			`the lawful terminal must be committed after the genuine receipt is consumed; writes: ${JSON.stringify(writes)}`,
+		).toBeGreaterThan(0)
+		expect(writes.filter((w) => w.phase === "resumable")).toHaveLength(0)
+		expect(writes.filter((w) => w.phase === "completed")).toHaveLength(0)
+		expect(writes.filter((w) => w.phase === "awaiting_followup")).toHaveLength(0)
 		expect(h.tracker.currentPhase).toBe("terminal_non_success")
 	})
 })
