@@ -885,7 +885,27 @@ describe("ACT-CLINEMM-OPD-02 W3 — deferred handoff (family 8)", () => {
 			type: "agent_event",
 			payload: {
 				sessionId: SESSION_ID,
-				event: { type: "done", reason: "aborted", text: "", iterations: 1, runId: RUN_ID } as never,
+				event: {
+					type: "done",
+					reason: "aborted",
+					text: "",
+					iterations: 1,
+					runId: RUN_ID,
+					// ACT-CLINEMM-OPD-03-C3 — the runtime's OWN committed
+					// applied-stop fact travels on this terminal event. Under C3
+					// (I10) the lifecycle classification admits the operational
+					// fact ONLY; the retained diagnostic trace still supplies the
+					// pause-reason DETAIL through the incumbent OPD-01 route.
+					appliedStop: {
+						schemaVersion: 1,
+						runId: RUN_ID,
+						terminalStatus: "aborted",
+						applicationOutcome: "applied",
+						abortOrigin: "runtime_controlled_stop",
+						stopAuthority: "runtime_hook",
+						stopReason: "twl_work_plane_admission_denied",
+					},
+				} as never,
 			},
 		} as never)
 		// Owned job still running: the pause is DEFERRED (not committed yet).
