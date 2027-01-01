@@ -3313,107 +3313,55 @@ export class SdkSessionEventCoordinator {
 					Logger.warn(
 						`[SdkController] background job terminal idle releasing deferred Q5 completion for session ${activeSession.sessionId} (epoch=${marker.epoch}): no bound occurrence; no lifecycle transition admitted`,
 					)
-					return
-				}
-				// ACT-CLINEMM-OPD-03-C4 (I01/I05/I10 C4 refinement) — the COMPILED
-				// ELM owns the CLOSED lifecycle AND the explicit permitted effect
-				// here too. TS supplies only independently produced host facts and
-				// executes exactly the permitted effect.
-				const deferredSessionId = activeSession.sessionId
-				const deferredTaskId = this.options.getTask?.()?.taskId
-				const deferredHeldCount = this.options.getUnconsumedOwnedTerminalResultCount?.(deferredSessionId) ?? 0
-				const deferredHeldIds = this.options.getUnconsumedOwnedTerminalJobIds?.(deferredSessionId, deferredTaskId) ?? []
-				const deferredHeldConsumable =
-					this.options.enqueueCompletionContinuation !== undefined &&
-					(deferredHeldCount > 0 || deferredHeldIds.length > 0)
-				const deferredLifecycle = resolveLifecycleDecisionForWriter(
-					RUNTIME_INTERRUPTION_WRITER,
-					deferredSessionId,
-					marker.interruptionOccurrence,
-					undefined,
-					deferredAppliedDiagnosis.appliedStop,
-					"operational_only",
-					{
-						heldOwnerResultConsumable: deferredHeldConsumable,
-						ownerStillActive: false,
-						reconciliationAvailable: !(
-							deferredAppliedDiagnosis.kind === "fault" && deferredAppliedDiagnosis.reconciliation === "exhausted"
-						),
-					},
-				)
-				switch (deferredLifecycle.effect.kind) {
-					case "publish_terminal": {
-						const outcome = deferredLifecycle.effect.outcome
-						const disposition: "blocked" | "internal_execution_error" =
-							outcome.kind === "blocked" ? "blocked" : "internal_execution_error"
-						Logger.warn(
-							`[SdkController] background job terminal idle releasing deferred Q5 completion for session ${activeSession.sessionId} (epoch=${marker.epoch}): Elm decided TERMINAL non-success (${disposition}/${outcome.detail})`,
-						)
-						this.options.setTurnPhase?.(
-							"terminal_non_success",
-							undefined,
-							"session-event-turn-complete-terminal-non-success",
-							marker.interruptionOccurrence,
-							undefined,
-							{
-								kind: "terminal_non_success",
-								disposition,
-								cause: outcome.detail,
-								...(marker.interruptionOccurrence !== undefined
-									? { occurrence: marker.interruptionOccurrence }
-									: {}),
-							},
-						)
-						// I06: the deterministic, plain-language completion envelope for
-						// this delegated release route (report-once per occurrence).
-						this.publishTerminalCompletionEnvelope(
-							{
-								disposition,
-								...(marker.interruptionOccurrence !== undefined
-									? { occurrence: marker.interruptionOccurrence }
-									: {}),
-							},
-							undefined,
-							activeSession.sessionId,
-						)
-						return
-					}
-					case "hold_finalization": {
-						Logger.warn(
-							`[SdkController] background job terminal idle releasing deferred Q5 completion for session ${activeSession.sessionId} (epoch=${marker.epoch}): Elm decided NONTERMINAL finalization with a retained owner result (held=${deferredHeldCount} ids=${deferredHeldIds.length})`,
-						)
-						this.options.setTurnPhase?.(
-							"finalizing",
-							undefined,
-							"session-event-turn-complete-finalizing",
-							marker.interruptionOccurrence,
-						)
-						void this.enqueueCompletionContinuationIfHeld(
-							deferredSessionId,
-							deferredHeldCount > 0 ? deferredHeldCount : deferredHeldIds.length,
-							deferredTaskId,
-						)
-						return
-					}
-					case "admit_actionable_pause": {
-						Logger.warn(
-							`[SdkController] background job terminal idle releasing deferred Q5 completion for session ${activeSession.sessionId} (epoch=${marker.epoch}): Elm admitted an ACTIONABLE pause (independent operator authority); publishing resumable (not awaiting_followup)`,
-						)
-						// ACT-CLINEMM-OPD-01-C3: carry the occurrence the marker bound at
-						// deposit — unchanged — into the committed writer identity.
-						this.options.setTurnPhase?.(
-							"resumable",
-							undefined,
-							"session-event-turn-complete-interrupted-resumable",
-							marker.interruptionOccurrence,
-						)
-						return
-					}
-					case "no_op":
-					case "admit_reconciliation":
-					case "fail_closed":
-						// Admits NOTHING: no pause, no resume, no terminal claim.
-						return
+				} else if (
+					(deferredAppliedDiagnosis.kind === "caused" &&
+						deferredAppliedDiagnosis.cause === "completion_hold_dead_end") ||
+					(deferredAppliedDiagnosis.kind === "fault" && deferredAppliedDiagnosis.reconciliation === "exhausted")
+				) {
+					const isExhaustedFault = deferredAppliedDiagnosis.kind === "fault"
+					const cause = isExhaustedFault ? deferredAppliedDiagnosis.fault : "completion_hold_dead_end"
+					Logger.warn(
+						isExhaustedFault
+							? `[SdkController] background job terminal idle releasing deferred Q5 completion for session ${activeSession.sessionId} (epoch=${marker.epoch}): bounded owner-bound reconciliation exhausted; publishing terminal non-success internal execution error (not the actionable pause)`
+							: `[SdkController] background job terminal idle releasing deferred Q5 completion for session ${activeSession.sessionId} (epoch=${marker.epoch}): the deferred turn was an APPLIED completion dead end; publishing terminal non-success (not the actionable pause)`,
+					)
+					this.options.setTurnPhase?.(
+						"terminal_non_success",
+						undefined,
+						"session-event-turn-complete-terminal-non-success",
+						marker.interruptionOccurrence,
+						undefined,
+						{
+							kind: "terminal_non_success",
+							disposition: isExhaustedFault ? "internal_execution_error" : "blocked",
+							cause,
+							...(marker.interruptionOccurrence !== undefined ? { occurrence: marker.interruptionOccurrence } : {}),
+						},
+					)
+					// I06: the deterministic, plain-language completion envelope for
+					// this delegated release route (report-once per occurrence). The
+					// route has no originating session event, so the carrier names the
+					// SAME producing session and nothing else.
+					this.publishTerminalCompletionEnvelope(
+						{
+							disposition: isExhaustedFault ? "internal_execution_error" : "blocked",
+							...(marker.interruptionOccurrence !== undefined ? { occurrence: marker.interruptionOccurrence } : {}),
+						},
+						undefined,
+						activeSession.sessionId,
+					)
+				} else {
+					Logger.warn(
+						`[SdkController] background job terminal idle releasing deferred Q5 completion for session ${activeSession.sessionId} (epoch=${marker.epoch}): the deferred turn was INTERRUPTED (abandoned, not yielded); publishing resumable (not awaiting_followup)`,
+					)
+					// ACT-CLINEMM-OPD-01-C3: carry the occurrence the marker bound at
+					// deposit — unchanged — into the committed writer identity.
+					this.options.setTurnPhase?.(
+						"resumable",
+						undefined,
+						"session-event-turn-complete-interrupted-resumable",
+						marker.interruptionOccurrence,
+					)
 				}
 			}
 			this.resolveAcceptedAppliedStop(
@@ -9329,87 +9277,48 @@ export class SdkSessionEventCoordinator {
 									// (I11), so the conservative incumbent
 									// behaviour is kept.
 									const commitAppliedStopDecision = (appliedDiagnosis: AcceptedAppliedStopDecision): void => {
-										if (appliedDiagnosis.kind === "fault" && appliedDiagnosis.reconciliation === "no_owner") {
+										if (
+											(appliedDiagnosis.kind === "caused" &&
+												appliedDiagnosis.cause === "completion_hold_dead_end") ||
+											(appliedDiagnosis.kind === "fault" && appliedDiagnosis.reconciliation === "exhausted")
+										) {
+											const isExhaustedFault = appliedDiagnosis.kind === "fault"
+											const cause = isExhaustedFault ? appliedDiagnosis.fault : "completion_hold_dead_end"
 											Logger.warn(
-												"[SdkController] done-with-no-committed-terminal-response after an INTERRUPTED run with NO bound occurrence; rejecting as no-op (no actionable pause admitted)",
+												isExhaustedFault
+													? "[SdkController] bounded owner-bound reconciliation exhausted without an established applied-stop cause; publishing terminal non-success internal execution error (not the actionable pause)"
+													: "[SdkController] applied completion dead end with no eligible continuation; publishing terminal non-success (not the actionable pause)",
 											)
-											return
-										}
-										// ACT-CLINEMM-OPD-03-C4 (I01/I05/I10 C4 refinement) — the COMPILED
-										// ELM owns the CLOSED lifecycle AND the explicit permitted effect.
-										// TS supplies only independently produced host facts and executes
-										// exactly the permitted effect.
-										const stragglerSessionId = this.options.sessions.getActiveSession()?.sessionId
-										const stragglerTaskId = this.options.getTask?.()?.taskId
-										const stragglerHeldCount =
-											stragglerSessionId !== undefined
-												? (this.options.getUnconsumedOwnedTerminalResultCount?.(stragglerSessionId) ?? 0)
-												: 0
-										const stragglerHeldIds =
-											stragglerSessionId !== undefined
-												? (this.options.getUnconsumedOwnedTerminalJobIds?.(
-														stragglerSessionId,
-														stragglerTaskId,
-													) ?? [])
-												: []
-										const stragglerHeldConsumable =
-											stragglerSessionId !== undefined &&
-											this.options.enqueueCompletionContinuation !== undefined &&
-											(stragglerHeldCount > 0 || stragglerHeldIds.length > 0)
-										const stragglerLifecycle = resolveLifecycleDecisionForWriter(
-											RUNTIME_INTERRUPTION_WRITER,
-											stragglerSessionId,
-											interruptedOccurrence,
-											undefined,
-											appliedDiagnosis.appliedStop,
-											"operational_only",
-											{
-												heldOwnerResultConsumable: stragglerHeldConsumable,
-												ownerStillActive: false,
-												reconciliationAvailable: !(
-													appliedDiagnosis.kind === "fault" &&
-													appliedDiagnosis.reconciliation === "exhausted"
-												),
-											},
-										)
-										switch (stragglerLifecycle.effect.kind) {
-											case "publish_terminal": {
-												const outcome = stragglerLifecycle.effect.outcome
-												const disposition: "blocked" | "internal_execution_error" =
-													outcome.kind === "blocked" ? "blocked" : "internal_execution_error"
+											// ACT-CLINEMM-OPD-03-C3 — W2b: ORDERED FINALIZATION.
+											//
+											// The SAME divert as the
+											// accepted-controlled-non-success fence: an
+											// INDEPENDENTLY AUTHORIZED host-owned obligation
+											// (a REALLY RETAINED owner result the model has
+											// not observed, with an incumbent authorized
+											// continuation that can really consume it) means
+											// the lifecycle is NOT over yet (I12).
+											const stragglerSessionId = this.options.sessions.getActiveSession()?.sessionId
+											const stragglerTaskId = this.options.getTask?.()?.taskId
+											const stragglerHeldCount =
+												stragglerSessionId !== undefined
+													? (this.options.getUnconsumedOwnedTerminalResultCount?.(stragglerSessionId) ??
+														0)
+													: 0
+											const stragglerHeldIds =
+												stragglerSessionId !== undefined
+													? (this.options.getUnconsumedOwnedTerminalJobIds?.(
+															stragglerSessionId,
+															stragglerTaskId,
+														) ?? [])
+													: []
+											const stragglerHeldConsumable =
+												stragglerSessionId !== undefined &&
+												this.options.enqueueCompletionContinuation !== undefined &&
+												(stragglerHeldCount > 0 || stragglerHeldIds.length > 0)
+											if (stragglerHeldConsumable) {
 												Logger.warn(
-													`[SdkController] done with no committed terminal response after an INTERRUPTED run: Elm decided TERMINAL non-success (${disposition}/${outcome.detail})`,
-												)
-												this.options.setTurnPhase?.(
-													"terminal_non_success",
-													undefined,
-													"session-event-turn-complete-terminal-non-success",
-													interruptedOccurrence,
-													undefined,
-													{
-														kind: "terminal_non_success",
-														disposition,
-														cause: outcome.detail,
-														...(interruptedOccurrence !== undefined
-															? { occurrence: interruptedOccurrence }
-															: {}),
-													},
-												)
-												this.publishTerminalCompletionEnvelope(
-													{
-														disposition,
-														...(interruptedOccurrence !== undefined
-															? { occurrence: interruptedOccurrence }
-															: {}),
-													},
-													event,
-												)
-												this.bcbHoldResumablePublished = false
-												return
-											}
-											case "hold_finalization": {
-												Logger.warn(
-													`[SdkController] done with no committed terminal response after an INTERRUPTED run: Elm decided NONTERMINAL finalization (held=${stragglerHeldCount} ids=${stragglerHeldIds.length})`,
+													`[SdkController] applied completion dead end with a RETAINED owner result (held=${stragglerHeldCount} ids=${stragglerHeldIds.length}); publishing NONTERMINAL finalization (the lawful terminal waits for the actual bound consumption)`,
 												)
 												this.options.setTurnPhase?.(
 													"finalizing",
@@ -9423,26 +9332,50 @@ export class SdkSessionEventCoordinator {
 													stragglerHeldCount > 0 ? stragglerHeldCount : stragglerHeldIds.length,
 													stragglerTaskId,
 												)
-												return
-											}
-											case "admit_actionable_pause": {
-												Logger.warn(
-													"[SdkController] done with no committed terminal response after an INTERRUPTED run: Elm admitted an ACTIONABLE pause (independent operator authority); publishing resumable (not awaiting_followup)",
-												)
+											} else {
 												this.options.setTurnPhase?.(
-													"resumable",
+													"terminal_non_success",
 													undefined,
-													"session-event-turn-complete-interrupted-resumable",
+													"session-event-turn-complete-terminal-non-success",
 													interruptedOccurrence,
+													undefined,
+													{
+														kind: "terminal_non_success",
+														disposition: isExhaustedFault ? "internal_execution_error" : "blocked",
+														cause,
+														...(interruptedOccurrence !== undefined
+															? { occurrence: interruptedOccurrence }
+															: {}),
+													},
+												)
+												// I06: the deterministic, plain-language completion
+												// envelope, published at most once for this accepted
+												// occurrence.
+												this.publishTerminalCompletionEnvelope(
+													{
+														disposition: isExhaustedFault ? "internal_execution_error" : "blocked",
+														...(interruptedOccurrence !== undefined
+															? { occurrence: interruptedOccurrence }
+															: {}),
+													},
+													event,
 												)
 												this.bcbHoldResumablePublished = false
-												return
 											}
-											case "no_op":
-											case "admit_reconciliation":
-											case "fail_closed":
-												// Admits NOTHING: no pause, no resume, no terminal claim.
-												return
+										} else {
+											Logger.warn(
+												"[SdkController] done with no committed terminal response after an INTERRUPTED run; publishing resumable (not awaiting_followup)",
+											)
+											// ACT-CLINEMM-OPD-01-C3: the terminal event's own
+											// execution-run identity is the accepted
+											// transition's expected occurrence.
+											this.options.setTurnPhase?.(
+												"resumable",
+												undefined,
+												"session-event-turn-complete-interrupted-resumable",
+												interruptedOccurrence,
+											)
+											this.bcbHoldResumablePublished = false
 										}
 									}
 									this.resolveAcceptedAppliedStop(interruptedOccurrence, undefined, commitAppliedStopDecision)
