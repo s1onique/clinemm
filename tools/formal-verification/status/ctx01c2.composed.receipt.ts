@@ -23,7 +23,9 @@ import {
 	CTX01C2_COMPOSED_SUBJECT_ID,
 	CTX01C2_EXECUTION_OWNER_ACT_ID,
 	CTX01C2_FINAL_PHASE_ID,
+	CTX01C2_FLAKE_LOCK_PATH,
 	CTX01C2_ROSTER_PATHS,
+	CTX01C2_TOOLCHAIN_PROBE_ARTIFACT,
 	type Ctx01c2ComposedPhaseId,
 } from "../verification/ctx01c2.composed.campaign.ts";
 
@@ -65,23 +67,42 @@ export const CTX01C2_PHASE_ARTIFACT_FILES: Readonly<
 		"dafny-verify-model.log",
 		"dafny-verify-harness.log",
 		"dafny-audit.log",
+		// ACT-CLINEMM-CTX-01-C4 (W1): the measured toolchain probe is a REQUIRED
+		// phase artifact so the recorded identity is byte-bound, not asserted.
+		"toolchain-identity.json",
+		// ACT-CLINEMM-CTX-01-C4 (W3): the mandatory C1 renewal verify/audit set.
+		"dafny-verify-c1-model.log",
+		"dafny-verify-c1-harness.log",
+		"dafny-audit-c1.log",
 	],
-	ORACLE_GENERATION: ["summary-oracle-generation.json", "oracle-build.log", "oracle-run.log"],
-	CORRESPONDENCE_WITNESS: ["summary-correspondence-witness.json", "correspondence-run.log"],
+	ORACLE_GENERATION: [
+		"summary-oracle-generation.json",
+		"oracle-build.log",
+		"oracle-run.log",
+		"c1-oracle-build.log",
+		"c1-oracle-run.log",
+		"oracle-artifacts.json",
+	],
+	CORRESPONDENCE_WITNESS: [
+		"summary-correspondence-witness.json",
+		"correspondence-run.log",
+		"c1-correspondence-run.log",
+	],
 	MUTANT_ROSTER: [
 		"summary-mutant-roster.json",
 		"c2-mutants.json",
 		"c1-production-mutants.json",
+		"c1-model-mutants.json",
 	],
 };
 
 export const CTX01C2_EXPECTED_EXECUTION_COUNTS: Readonly<
 	Record<Ctx01c2ComposedPhaseId, number>
 > = {
-	MODEL_VERIFY_AUDIT: 4,
-	ORACLE_GENERATION: 3,
-	CORRESPONDENCE_WITNESS: 2,
-	MUTANT_ROSTER: 3,
+	MODEL_VERIFY_AUDIT: 8,
+	ORACLE_GENERATION: 6,
+	CORRESPONDENCE_WITNESS: 3,
+	MUTANT_ROSTER: 4,
 };
 
 export const CTX01C2_ROSTER_PATHS_: readonly string[] = CTX01C2_ROSTER_PATHS;
@@ -397,7 +418,160 @@ export function parseCtx01c2ComposedReceipt(
 		}
 	}
 
-	// ---- 6. Derived final phase identity ------------------------------------
+	// ---- 6. MEASURED toolchain + pinned-environment identity (QD01) --------
+	// ACT-CLINEMM-CTX-01-C4. The status authority's `evaluateToolchain` reads
+	// these two maps out of the receipt. They must be PRESENT, well-formed and
+	// bound to the recorded probe artifact and the ACTUAL committed lock bytes.
+	// The parser never inserts a constant, never defaults to the required pin
+	// and never reads the host to fill a missing historical field.
+	const DECISIVE_TOOL_FIELDS = [
+		["dafny", /^\d+\.\d+\.\d+$/],
+		["solver_version", /^\d+\.\d+\.\d+$/],
+		["solver_kind", /^[a-z][a-z0-9_]*$/],
+		["node", /^v?\d+\.\d+\.\d+$/],
+	] as const;
+	const DECISIVE_ENV_FIELDS = [
+		["nixpkgs_rev", /^[0-9a-f]{40}$/],
+		["flake_lock_sha256", /^[0-9a-f]{64}$/],
+	] as const;
+
+	const toolsRaw = asObj(root.recordedTools);
+	const envRaw = asObj(root.recordedPinnedEnv);
+	if (toolsRaw === null) push("CTX01C2_RECEIPT_TOOLCHAIN_TOOLS_MISSING");
+	if (envRaw === null) push("CTX01C2_RECEIPT_TOOLCHAIN_PINNED_ENV_MISSING");
+	if (toolsRaw !== null) {
+		for (const [key, re] of DECISIVE_TOOL_FIELDS) {
+			const v = str(toolsRaw[key]);
+			if (v === null) {
+				push("CTX01C2_RECEIPT_TOOLCHAIN_FIELD_MISSING", `recordedTools.${key}`);
+				continue;
+			}
+			if (!re.test(v)) {
+				push("CTX01C2_RECEIPT_TOOLCHAIN_FIELD_MALFORMED", `recordedTools.${key}=${v}`);
+				continue;
+			}
+			recordedTools[key] = v;
+		}
+		// Any non-canonical extra field is REFUSED, never silently propagated.
+		for (const key of Object.keys(toolsRaw)) {
+			if (!DECISIVE_TOOL_FIELDS.some(([k]) => k === key)) {
+				push("CTX01C2_RECEIPT_TOOLCHAIN_FIELD_UNREGISTERED", `recordedTools.${key}`);
+			}
+		}
+	}
+	if (envRaw !== null) {
+		for (const [key, re] of DECISIVE_ENV_FIELDS) {
+			const v = str(envRaw[key]);
+			if (v === null) {
+				push("CTX01C2_RECEIPT_TOOLCHAIN_FIELD_MISSING", `recordedPinnedEnv.${key}`);
+				continue;
+			}
+			if (!re.test(v)) {
+				push("CTX01C2_RECEIPT_TOOLCHAIN_FIELD_MALFORMED", `recordedPinnedEnv.${key}=${v}`);
+				continue;
+			}
+			recordedPinnedEnv[key] = v;
+		}
+		for (const key of Object.keys(envRaw)) {
+			if (!DECISIVE_ENV_FIELDS.some(([k]) => k === key)) {
+				push("CTX01C2_RECEIPT_TOOLCHAIN_FIELD_UNREGISTERED", `recordedPinnedEnv.${key}`);
+			}
+		}
+	}
+
+	// 6a. The recorded lock identity must equal the ACTUAL committed lock bytes.
+	const recordedLockSha = recordedPinnedEnv["flake_lock_sha256"];
+	if (recordedLockSha !== undefined) {
+		if (executionCommit === null) {
+			push("CTX01C2_RECEIPT_LOCK_DIGEST_UNVERIFIABLE");
+		} else {
+			const actualLockSha = options.provenance.readBlobSha256(
+				executionCommit,
+				CTX01C2_FLAKE_LOCK_PATH,
+			);
+			if (actualLockSha === null) {
+				push("CTX01C2_RECEIPT_LOCK_BLOB_UNRESOLVABLE", CTX01C2_FLAKE_LOCK_PATH);
+			} else if (actualLockSha !== recordedLockSha) {
+				push(
+					"CTX01C2_RECEIPT_LOCK_DIGEST_MISMATCH",
+					`${recordedLockSha}!=${actualLockSha}`,
+				);
+			}
+		}
+	}
+
+	// 6b. The probe artifact must be present in the invocation root and its
+	// measured maps must be the recorded maps: a receipt-only edit cannot forge
+	// an identity that the measured probe did not produce.
+	const toolchainBlock = asObj(root.toolchain);
+	if (toolchainBlock === null) {
+		push("CTX01C2_RECEIPT_TOOLCHAIN_BLOCK_MISSING");
+	} else {
+		if (toolchainBlock.conservedBeforeAfter !== true) {
+			push("CTX01C2_RECEIPT_TOOLCHAIN_NOT_CONSERVED", String(toolchainBlock.conservedBeforeAfter));
+		}
+		if (toolchainBlock.probeArtifact !== CTX01C2_TOOLCHAIN_PROBE_ARTIFACT) {
+			push(
+				"CTX01C2_RECEIPT_TOOLCHAIN_PROBE_ARTIFACT_MISMATCH",
+				String(toolchainBlock.probeArtifact),
+			);
+		}
+	}
+	if (invocationRoot !== null) {
+		const probeText = options.evidence.readText(
+			`${invocationRoot}/${CTX01C2_TOOLCHAIN_PROBE_ARTIFACT}`,
+		);
+		if (probeText === null) {
+			push("CTX01C2_RECEIPT_TOOLCHAIN_PROBE_UNREADABLE", CTX01C2_TOOLCHAIN_PROBE_ARTIFACT);
+		} else {
+			let probe: Json | null = null;
+			try {
+				probe = asObj(JSON.parse(probeText));
+			} catch {
+				probe = null;
+			}
+			if (probe === null) {
+				push("CTX01C2_RECEIPT_TOOLCHAIN_PROBE_MALFORMED");
+			} else {
+				const probeTools = asObj(probe.recordedTools);
+				const probeEnv = asObj(probe.recordedPinnedEnv);
+				const probeFailures = Array.isArray(probe.failures)
+					? (probe.failures as unknown[])
+					: null;
+				if (probeFailures === null || probeFailures.length > 0) {
+					push("CTX01C2_RECEIPT_TOOLCHAIN_PROBE_REPORTED_FAILURE");
+				}
+				for (const [key] of DECISIVE_TOOL_FIELDS) {
+					const recorded = recordedTools[key];
+					const fromProbe =
+						probeTools !== null && typeof probeTools[key] === "string"
+							? (probeTools[key] as string)
+							: null;
+					if (recorded !== undefined && fromProbe !== recorded) {
+						push(
+							"CTX01C2_RECEIPT_TOOLCHAIN_PROBE_MISMATCH",
+							`recordedTools.${key}:${String(fromProbe)}!=${recorded}`,
+						);
+					}
+				}
+				for (const [key] of DECISIVE_ENV_FIELDS) {
+					const recorded = recordedPinnedEnv[key];
+					const fromProbe =
+						probeEnv !== null && typeof probeEnv[key] === "string"
+							? (probeEnv[key] as string)
+							: null;
+					if (recorded !== undefined && fromProbe !== recorded) {
+						push(
+							"CTX01C2_RECEIPT_TOOLCHAIN_PROBE_MISMATCH",
+							`recordedPinnedEnv.${key}:${String(fromProbe)}!=${recorded}`,
+						);
+					}
+				}
+			}
+		}
+	}
+
+	// ---- 7. Derived final phase identity ------------------------------------
 	if (root.finalPhaseId !== undefined && root.finalPhaseId !== CTX01C2_FINAL_PHASE_ID) {
 		push("CTX01C2_FINAL_PHASE_ID_MISMATCH", String(root.finalPhaseId));
 	}

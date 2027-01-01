@@ -93,6 +93,8 @@ import {
 	ESPC02_COMPOSED_REQUIRED_INPUTS,
 	ESPC02_REQUIRED_PHASE_SCOPES,
 	ESPC02_SUBJECT_ID,
+	CTX01C2_CANONICAL_SCOPE,
+	CTX01C2_SUBJECT_ID,
 	type EspcComposedProofReceiptBinding,
 	GATE_FLAKE_LOCK_PATH,
 	GATE_PINNED_DAFNY_VERSION,
@@ -354,13 +356,28 @@ export const SELECTIVE_IEBC01_C9_C2_HISTORICAL_EVIDENCE_ROOT =
 export const SELECTIVE_TDI01_C3_EVIDENCE_ROOT = TDI01_C3_COMPOSED_EVIDENCE_ROOT;
 
 /**
- * ACT-CLINEMM-CTX-01-C2 — the CTX composed destination: this act's own
+ * ACT-CLINEMM-CTX-01-C2 — the CTX composed destination: that act's own
  * evidence root. It is the ONLY admitted fresh write destination for the CTX
  * subject and is confined to the CTX campaign's declared structure. No
  * incumbent family root is re-interpreted, moved or removed.
  */
 export const SELECTIVE_CTX01_C2_EVIDENCE_ROOT =
 	".factory/evidence/ACT-CLINEMM-CTX-01-C2-BOUNDED-LIFETIME-COVERAGE-CAPACITY-AND-NATIVE-CURRENT-01";
+
+/**
+ * ACT-CLINEMM-CTX-01-C4 (QD02) — the FRESH CTX write destination admitted in
+ * the closed selective allowlist. The C4 rebinding replaces ONLY the CTX fresh
+ * root; every foreign root is conserved untouched.
+ */
+export const SELECTIVE_CTX01_C4_EVIDENCE_ROOT =
+	".factory/evidence/ACT-CLINEMM-CTX-01-C4-TOOLCHAIN-RECEIPT-AND-EXECUTABLE-NATIVE-CURRENT-CLOSURE-01";
+
+/**
+ * The SEALED CTX historical root. It is deliberately NOT admitted as a fresh
+ * write destination: no C4 execution may write into the previously sealed C2
+ * root. It remains readable only through the exact-tuple historical context.
+ */
+export const SELECTIVE_CTX01_C2_SEALED_EVIDENCE_ROOT = SELECTIVE_CTX01_C2_EVIDENCE_ROOT;
 
 export const SELECTIVE_ALLOWED_EVIDENCE_ROOTS = [
 	SELECTIVE_ACT_EVIDENCE_ROOT,
@@ -379,7 +396,7 @@ export const SELECTIVE_ALLOWED_EVIDENCE_ROOTS = [
 	SELECTIVE_TWL01_EVIDENCE_ROOT,
 	SELECTIVE_IEBC01_C9_EVIDENCE_ROOT,
 	SELECTIVE_TDI01_C3_EVIDENCE_ROOT,
-	SELECTIVE_CTX01_C2_EVIDENCE_ROOT,
+	SELECTIVE_CTX01_C4_EVIDENCE_ROOT,
 ] as const;
 
 /**
@@ -1564,6 +1581,129 @@ function admitsEspcProvenanceSupersession(
 	return true;
 }
 
+/**
+ * ACT-CLINEMM-CTX-01-C4 (QD02) — SCOPE-LOCAL fresh-supersession admission for
+ * the CTX composed-proof subject.
+ *
+ * The incumbent ACCEPTED C2 baseline is deliberately UNKNOWN under the C4
+ * execution-owner rebinding: its receipt is refused by the typed CTX validator
+ * (it records NO toolchain identity at all and none of the newly required
+ * phase artifacts) and its recorded closure has genuinely moved. For THIS EXACT
+ * typed subject AND declared scope ONLY, that missing baseline is understood:
+ * the registered composed-proof route is about to acquire a FRESH accepted
+ * receipt for the ACTUAL committed subject.
+ *
+ * READ-side admission only, and deliberately narrow — see the predicate
+ * `admitsCtx01C2ProvenanceSupersession` below for the exact conditions. It
+ * authorizes a new acquisition ONLY: it never accepts, promotes or reinterprets
+ * the historical receipt, and it manufactures no provenance.
+ */
+const CTX01C2_SUPERSESSION_ADMISSION = {
+	subjectId: CTX01C2_SUBJECT_ID,
+	scope: CTX01C2_CANONICAL_SCOPE,
+	/** The audited incumbent index tuple (verified against the evaluated index). */
+	incumbent: {
+		acceptanceId: "ACC-CTX01C2-BOUNDED-CONTEXT-ACCOUNTING-28d4bfaf1958",
+		subjectId: CTX01C2_SUBJECT_ID,
+		qualificationScope: CTX01C2_CANONICAL_SCOPE,
+		requestedScope: CTX01C2_CANONICAL_SCOPE,
+		acceptanceState: "ACCEPTED",
+		acceptedByAct:
+			"ACT-CLINEMM-CTX-01-C2-BOUNDED-LIFETIME-COVERAGE-CAPACITY-AND-NATIVE-CURRENT-01",
+		receiptPath:
+			".factory/evidence/ACT-CLINEMM-CTX-01-C2-BOUNDED-LIFETIME-COVERAGE-CAPACITY-AND-NATIVE-CURRENT-01/C2-FORMAL/campaign3/campaign-receipt.json",
+		receiptSha256:
+			"28d4bfaf19585f0df5127847ab6fa0afe6b57d6ea2280d7777a6e8612d4399a6",
+		inputFingerprint:
+			"80598c650ba852fdac353df669c4d5336a972515f164865b1ff14ec4992eee26",
+		qualifiedSubjectCommit: "5da8c6a0c379d4f4ae860e6fd6ab463d039c4120",
+		qualifiedSubjectTree: "ef763a242dce22ae4d80fea33bef68559d715b3c",
+		requiredScopes: [
+			"MODEL_VERIFY_AUDIT",
+			"ORACLE_GENERATION",
+			"CORRESPONDENCE_WITNESS",
+			"MUTANT_ROSTER",
+			"FINAL_COMPOSED_QUALIFICATION",
+		],
+	},
+} as const;
+
+/**
+ * The exact MEASURED diagnostics of the incumbent CTX baseline under the C4
+ * rebinding — read from the canonical status authority, never inferred.
+ */
+const CTX01C2_COMPOSED_FRESH_CANDIDATE_CODES = new Set([
+	"INPUT_CHANGED",
+	"LEGACY_UNRECORDED_REQUIRED_INPUTS",
+	"TOOLCHAIN_IDENTITY_INCOMPLETE",
+	"CTX01C2_PHASE_ARTIFACT_REQUIRED_MISSING",
+	"CTX01C2_RECEIPT_TOOLCHAIN_TOOLS_MISSING",
+	"CTX01C2_RECEIPT_TOOLCHAIN_PINNED_ENV_MISSING",
+	"CTX01C2_RECEIPT_TOOLCHAIN_BLOCK_MISSING",
+	"CTX01C2_RECEIPT_TOOLCHAIN_PROBE_UNREADABLE",
+]);
+
+function admitsCtx01C2ProvenanceSupersession(
+	observation: SubjectObservation,
+	reg: Registration | null,
+	acceptedIndex: AcceptedReceiptIndex | undefined,
+): boolean {
+	const admission = CTX01C2_SUPERSESSION_ADMISSION;
+	if (observation.subjectId !== admission.subjectId) return false;
+	if (observation.applicability.scope !== admission.scope) return false;
+	if (reg === null) return false;
+	if (reg.subjectId !== admission.subjectId) return false;
+	if (reg.declaredScope !== admission.scope) return false;
+	if (reg.binding === null || !isComposedProofBindingKind(reg.binding.kind)) return false;
+	const family = composedProofFamilyFor(reg.binding.kind);
+	if (family === null) return false;
+	if (family.subjectId !== admission.subjectId) return false;
+	// The registered binding must already name the FRESH C4 confined root: a
+	// binding still pointing at the sealed historical root never qualifies.
+	if (family.confinedEvidenceRoot !== SELECTIVE_CTX01_C4_EVIDENCE_ROOT) return false;
+	if (!hasCompleteComposedClosure(reg, reg.binding)) return false;
+	// The AUTHORITATIVE evaluated committed index is REQUIRED context.
+	if (acceptedIndex === undefined) return false;
+	if (!acceptedIndex.present) return false;
+	if (acceptedIndex.reasons.length > 0) return false;
+	const rows: AcceptedReceiptEntry[] = acceptedIndex.entries.filter(
+		(e) => e.subjectId === admission.subjectId,
+	);
+	if (rows.length !== 1) return false;
+	const row = rows[0] as AcceptedReceiptEntry;
+	const inc = admission.incumbent;
+	if (row.acceptanceId !== inc.acceptanceId) return false;
+	if (row.subjectId !== inc.subjectId) return false;
+	if (row.acceptanceState !== inc.acceptanceState) return false;
+	if (row.qualificationScope !== inc.qualificationScope) return false;
+	if (row.requestedScope !== inc.requestedScope) return false;
+	if (row.acceptedByAct !== inc.acceptedByAct) return false;
+	if (row.receiptPath !== inc.receiptPath) return false;
+	if (row.receiptSha256 !== inc.receiptSha256) return false;
+	if (row.inputFingerprint !== inc.inputFingerprint) return false;
+	if (row.qualifiedSubjectCommit !== inc.qualifiedSubjectCommit) return false;
+	if (row.qualifiedSubjectTree !== inc.qualifiedSubjectTree) return false;
+	if (!sameRequiredScopeSet(row.requiredScopes, inc.requiredScopes)) return false;
+	if ((row.supersedesAcceptanceId ?? null) !== null) return false;
+	// The status authority must still REFUSE this incumbent: the accepted index
+	// entry is SELECTED and its receipt is invalid. A valid incumbent baseline,
+	// or a refused/missing selection, never reaches this admission.
+	if (observation.baseline.valid !== false) return false;
+	const selection = observation.baseline.selection;
+	if (selection.source !== "ACCEPTED_INDEX_ENTRY") return false;
+	if (selection.acceptanceId !== inc.acceptanceId) return false;
+	if (selection.receiptPath !== inc.receiptPath) return false;
+	if (selection.qualifiedSubjectCommit !== inc.qualifiedSubjectCommit) return false;
+	if (selection.qualifiedSubjectTree !== inc.qualifiedSubjectTree) return false;
+	// Every observed drift must be confined to the CTX closure itself.
+	const ctxRoster = new Set(family.requiredInputs.map((i) => i.path));
+	const changed = observation.sourceFreshness.changed;
+	if (!changed.every((p) => ctxRoster.has(p))) return false;
+	if (observation.sourceFreshness.missing.length > 0) return false;
+	if (observation.sourceFreshness.unrecordedRequired.length > 0) return false;
+	return true;
+}
+
 function diagnosisUnderstood(
 	observation: SubjectObservation,
 	reg: Registration | null,
@@ -1595,6 +1735,12 @@ function diagnosisUnderstood(
 	}
 	if (admitsEspcProvenanceSupersession(observation, reg, acceptedIndex)) {
 		for (const c of ESPC_COMPOSED_FRESH_CANDIDATE_CODES) allowed.add(c);
+	}
+	// ACT-CLINEMM-CTX-01-C4 (QD02) — the bounded CTX-only fresh-supersession
+	// admission. Scope-local: only the exact CTX subject/scope with the exact
+	// audited incumbent tuple in the authoritative committed index.
+	if (admitsCtx01C2ProvenanceSupersession(observation, reg, acceptedIndex)) {
+		for (const c of CTX01C2_COMPOSED_FRESH_CANDIDATE_CODES) allowed.add(c);
 	}
 	if (admitsFirstComposedCandidate(observation, reg)) {
 		for (const c of ESPC_COMPOSED_FRESH_CANDIDATE_CODES) allowed.add(c);

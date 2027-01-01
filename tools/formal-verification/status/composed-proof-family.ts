@@ -113,6 +113,7 @@ import {
 	parseCtx01c2ComposedReceipt,
 } from "./ctx01c2.composed.receipt.ts";
 import {
+	CTX01C2_AUTHORIZED_HISTORICAL_READ_CONTEXTS,
 	CTX01C2_COMPOSED_EVIDENCE_ROOT,
 	CTX01C2_COMPOSED_PHASE_ROSTER,
 	CTX01C2_COMPOSED_RECEIPT_FILENAME,
@@ -1022,6 +1023,82 @@ const CTX01C2_ADAPTER: ComposedProofFamilyAdapter = {
 	custodyCodePrefix: "CTX01C2",
 	executionOwnerAct: CTX01C2_EXECUTION_OWNER_ACT_ID,
 	confinedEvidenceRoot: CTX01C2_COMPOSED_EVIDENCE_ROOT,
+	// ACT-CLINEMM-CTX-01-C4 (QD02) — the exact-tuple historical READ context.
+	//
+	// The C4 execution-owner rebinding must not reinterpret the incumbent
+	// ACCEPTED C2 baseline under the NEW write identity. A selection whose
+	// acceptance id names the previously authorized C2 tuple is read ONLY under
+	// that exact tuple (its accepting act, that act's own C2-FORMAL root and the
+	// exact bound commit/tree). Anything else — an unknown acceptance, a
+	// mismatched/mixed tuple, or a receipt outside the fresh C4 root — refuses;
+	// it never falls back to a widened context. READ authority only: this grants
+	// nothing to be written and can never escalate an acceptance.
+	resolveAcceptedReadContext: (selection) => {
+		const receiptPath = selection.receiptPath;
+		const acceptanceId = selection.acceptanceId;
+		if (receiptPath === null || acceptanceId === null) {
+			return {
+				ok: false,
+				reason: {
+					code: "CTX01C2_ACCEPTED_READ_CONTEXT_UNRESOLVED",
+					detail: acceptanceId ?? "unknown",
+				},
+			};
+		}
+		const confinedTo = (root: string): boolean =>
+			receiptPath !== root &&
+			receiptPath.startsWith(`${root}/`) &&
+			!receiptPath.split("/").includes("..");
+		const historical = CTX01C2_AUTHORIZED_HISTORICAL_READ_CONTEXTS.filter(
+			(ctx) => ctx.acceptanceId === acceptanceId,
+		);
+		if (historical.length > 0) {
+			const exact = historical.filter(
+				(ctx) =>
+					confinedTo(ctx.evidenceRoot) &&
+					selection.qualifiedSubjectCommit === ctx.qualifiedSubjectCommit &&
+					selection.qualifiedSubjectTree === ctx.qualifiedSubjectTree,
+			);
+			if (exact.length !== 1) {
+				return {
+					ok: false,
+					reason: {
+						code:
+							exact.length === 0
+								? "CTX01C2_ACCEPTED_READ_CONTEXT_UNRESOLVED"
+								: "CTX01C2_ACCEPTED_READ_CONTEXT_AMBIGUOUS",
+						detail: acceptanceId,
+					},
+				};
+			}
+			const ctx = exact[0]!;
+			return {
+				ok: true,
+				context: {
+					executionOwnerAct: ctx.executionOwnerAct,
+					confinedEvidenceRoot: ctx.evidenceRoot,
+				},
+			};
+		}
+		// Fresh acceptance: the receipt must live strictly inside the FRESH C4
+		// root; the fresh context is the only identity it can be read as.
+		if (!confinedTo(CTX01C2_COMPOSED_EVIDENCE_ROOT)) {
+			return {
+				ok: false,
+				reason: {
+					code: "CTX01C2_ACCEPTED_READ_CONTEXT_UNRESOLVED",
+					detail: acceptanceId,
+				},
+			};
+		}
+		return {
+			ok: true,
+			context: {
+				executionOwnerAct: CTX01C2_EXECUTION_OWNER_ACT_ID,
+				confinedEvidenceRoot: CTX01C2_COMPOSED_EVIDENCE_ROOT,
+			},
+		};
+	},
 	parseReceipt: (text, options) => {
 		const parsed = parseCtx01c2ComposedReceipt(text, {
 			evidence: options.evidence,

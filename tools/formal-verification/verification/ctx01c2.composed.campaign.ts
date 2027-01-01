@@ -29,12 +29,45 @@ export const CTX01C2_COMPOSED_SCOPE =
 export const CTX01C2_COMPOSED_ACT_ID =
 	"ACT-CLINEMM-CTX-01-C2-BOUNDED-LIFETIME-COVERAGE-CAPACITY-AND-NATIVE-CURRENT-01" as const;
 
-/** The act that must record a FRESH invocation (rebound per execution owner). */
-export const CTX01C2_EXECUTION_OWNER_ACT_ID = CTX01C2_COMPOSED_ACT_ID;
+/**
+ * The act that must record a FRESH invocation (rebound per execution owner).
+ *
+ * ACT-CLINEMM-CTX-01-C4 (QD02): the historical campaign DEFINITION stays C2 —
+ * the subject, scope, phase roster and closure are unchanged — but the FRESH
+ * execution owner is this act. The incumbent C2 owner identity is retained
+ * below as a READ-ONLY historical context so the already-accepted C2 baseline
+ * stays diagnosable instead of being reinterpreted under the new write identity.
+ */
+export const CTX01C2_EXECUTION_OWNER_ACT_ID =
+	"ACT-CLINEMM-CTX-01-C4-TOOLCHAIN-RECEIPT-AND-EXECUTABLE-NATIVE-CURRENT-CLOSURE-01" as const;
 
 /** ACT-owned evidence root the recorded invocation root is confined to. */
 export const CTX01C2_COMPOSED_EVIDENCE_ROOT =
+	".factory/evidence/ACT-CLINEMM-CTX-01-C4-TOOLCHAIN-RECEIPT-AND-EXECUTABLE-NATIVE-CURRENT-CLOSURE-01" as const;
+
+/**
+ * HISTORICAL (C2) execution identity. The C2 evidence root is SEALED: no fresh
+ * execution may write into it, and it is admitted ONLY as the exact read
+ * context of an already-accepted C2 selection.
+ */
+export const CTX01C2_HISTORICAL_EXECUTION_OWNER_ACT_ID = CTX01C2_COMPOSED_ACT_ID;
+export const CTX01C2_HISTORICAL_COMPOSED_EVIDENCE_ROOT =
 	".factory/evidence/ACT-CLINEMM-CTX-01-C2-BOUNDED-LIFETIME-COVERAGE-CAPACITY-AND-NATIVE-CURRENT-01/C2-FORMAL" as const;
+
+/**
+ * Exact-tuple historical READ contexts for CTX accepted selections that predate
+ * the C4 execution-owner rebinding. A read context is READ authority only: it
+ * authorizes nothing to be written and can never escalate an acceptance.
+ */
+export const CTX01C2_AUTHORIZED_HISTORICAL_READ_CONTEXTS = [
+	{
+		acceptanceId: "ACC-CTX01C2-BOUNDED-CONTEXT-ACCOUNTING-28d4bfaf1958",
+		executionOwnerAct: CTX01C2_COMPOSED_ACT_ID,
+		evidenceRoot: CTX01C2_HISTORICAL_COMPOSED_EVIDENCE_ROOT,
+		qualifiedSubjectCommit: "5da8c6a0c379d4f4ae860e6fd6ab463d039c4120",
+		qualifiedSubjectTree: "ef763a242dce22ae4d80fea33bef68559d715b3c",
+	},
+] as const;
 
 /** Receipt filename inside the invocation root. */
 export const CTX01C2_COMPOSED_RECEIPT_FILENAME = "campaign-receipt.json" as const;
@@ -253,14 +286,236 @@ function writeArtifact(outRoot: string, name: string, text: string): Ctx01c2Phas
 	return { path: name, sha256: sha256Text(text) };
 }
 
+// ============================================================================
+// PINNED TOOLCHAIN + ENVIRONMENT IDENTITY (ACT-CLINEMM-CTX-01-C4, QD01)
+//
+// The status authority (`status/freshness-status.ts::evaluateToolchain`) reads
+// `recordedTools` / `recordedPinnedEnv` out of the acceptance receipt and
+// compares them to the DECLARED pins and the COMMITTED flake.lock. This runner
+// therefore MEASURES the identity that actually executed the phases and records
+// it. It never writes a desired value: an unestablished component fails closed
+// and no successful receipt is produced.
+// ============================================================================
+
+/** Probe artifact binding the measured identity into the invocation root. */
+export const CTX01C2_TOOLCHAIN_PROBE_ARTIFACT = "toolchain-identity.json" as const;
+
+/** Committed environment lock whose whole-file digest is the environment id. */
+export const CTX01C2_FLAKE_LOCK_PATH = "tools/formal-verification/flake.lock" as const;
+
+export interface Ctx01c2MeasuredToolchain {
+	/** Canonical measured tool identity (never a desired pin). */
+	readonly recordedTools: Readonly<Record<string, string>>;
+	/** Canonical measured pinned-environment identity. */
+	readonly recordedPinnedEnv: Readonly<Record<string, string>>;
+	/** Separate raw invocation evidence (resolved paths, argv, exit, output). */
+	readonly invocationEvidence: Readonly<Record<string, string>>;
+	/** Non-empty when the identity could not be established (fail closed). */
+	readonly failures: readonly string[];
+}
+
+function captureProbe(
+	cmd: string,
+	args: readonly string[],
+	cwd: string,
+): { readonly exit: number; readonly output: string } {
+	const r = spawnSync(cmd, [...args], {
+		cwd,
+		encoding: "utf8",
+		timeout: 120_000,
+		maxBuffer: 8 * 1024 * 1024,
+	});
+	return {
+		exit: r.status === null ? 1 : r.status,
+		output: `${r.stdout ?? ""}${r.stderr ?? ""}`,
+	};
+}
+
+/** First exact semantic version in an observed banner (never a desired value). */
+function measuredSemver(text: string): string | null {
+	const m = /(\d+\.\d+\.\d+)/.exec(text);
+	return m === null ? null : (m[1] as string);
+}
+
+/** Resolved absolute executable path inside the selected environment. */
+function resolvedExecutablePath(name: string, cwd: string): string | null {
+	const r = spawnSync("bash", ["-c", `command -v ${name}`], {
+		cwd,
+		encoding: "utf8",
+		timeout: 60_000,
+	});
+	if (r.status !== 0) return null;
+	const line = (r.stdout ?? "").split(/\r?\n/).find((l) => l.trim().length > 0);
+	return line === undefined ? null : line.trim();
+}
+
+/** The lock-selected nixpkgs revision actually committed in flake.lock. */
+export function ctx01c2ParseFlakeLockNixpkgsRev(text: string): string | null {
+	try {
+		const j = JSON.parse(text) as {
+			nodes?: Record<string, { locked?: { repo?: string; rev?: string } }>;
+		};
+		const nodes = j.nodes ?? {};
+		const direct = nodes["nixpkgs"];
+		if (typeof direct?.locked?.rev === "string" && direct.locked.rev.length > 0) {
+			return direct.locked.rev;
+		}
+		for (const node of Object.values(nodes)) {
+			if (node?.locked?.repo === "nixpkgs" && typeof node.locked.rev === "string") {
+				return node.locked.rev;
+			}
+		}
+		return null;
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * MEASURE the pinned toolchain + environment identity that will actually run
+ * the phases. Every canonical component is derived from a real probe of the
+ * effective executable and from the COMMITTED flake.lock bytes.
+ */
+export function ctx01c2MeasureToolchainIdentity(repoRoot: string): Ctx01c2MeasuredToolchain {
+	const failures: string[] = [];
+	const evidence: Record<string, string> = {};
+
+	const dafny = captureProbe("dafny", ["--version"], repoRoot);
+	const solver = captureProbe("z3", ["--version"], repoRoot);
+	const node = captureProbe("node", ["--version"], repoRoot);
+	const bun = captureProbe(process.execPath, ["--version"], repoRoot);
+
+	evidence["bun.executable"] = process.execPath;
+	evidence["bun.exit"] = String(bun.exit);
+	evidence["bun.version"] = bun.output.trim();
+	evidence["dafny.argv"] = "dafny --version";
+	evidence["dafny.exit"] = String(dafny.exit);
+	evidence["dafny.output"] = dafny.output.trim();
+	evidence["solver.argv"] = "z3 --version";
+	evidence["solver.exit"] = String(solver.exit);
+	evidence["solver.output"] = solver.output.trim();
+	evidence["node.argv"] = "node --version";
+	evidence["node.exit"] = String(node.exit);
+	evidence["node.output"] = node.output.trim();
+
+	// Effective executable resolution is recorded honestly as invocation
+	// evidence (a path distinction, never the identity).
+	for (const tool of ["dafny", "z3", "node"] as const) {
+		const p = resolvedExecutablePath(tool, repoRoot);
+		evidence[`${tool}.resolvedPath`] = p === null ? "UNRESOLVED" : p;
+		if (p === null) failures.push(`${tool}:resolved-path-unestablished`);
+	}
+
+	const dafnyVersion = dafny.exit === 0 ? measuredSemver(dafny.output) : null;
+	if (dafny.exit !== 0 || dafnyVersion === null) {
+		failures.push(`dafny:version-unestablished(exit=${dafny.exit})`);
+	}
+	const solverVersion = solver.exit === 0 ? measuredSemver(solver.output) : null;
+	if (solver.exit !== 0 || solverVersion === null) {
+		failures.push(`solver:version-unestablished(exit=${solver.exit})`);
+	}
+	// The solver KIND is established from the effective solver's own banner, not
+	// from a desired constant: only an actual Z3 banner establishes `z3`.
+	const solverKind =
+		solver.exit === 0 && /^\s*Z3\s+version\b/i.test(solver.output.trim()) ? "z3" : null;
+	if (solverKind === null) {
+		failures.push(`solver:kind-unestablished(${JSON.stringify(solver.output.trim())})`);
+	}
+	const nodeVersion = node.exit === 0 ? measuredSemver(node.output) : null;
+	if (node.exit !== 0 || nodeVersion === null) {
+		failures.push(`node:version-unestablished(exit=${node.exit})`);
+	}
+
+	// Committed environment lock identity: SHA-256 of the exact committed bytes
+	// plus the lock-SELECTED nixpkgs revision. Both are read, never assumed.
+	const lockAbs = join(repoRoot, CTX01C2_FLAKE_LOCK_PATH);
+	let lockSha: string | null = null;
+	let nixpkgsRev: string | null = null;
+	if (!existsSync(lockAbs)) {
+		failures.push("pinned_environment:flake-lock-absent");
+	} else {
+		const lockBytes = readFileSync(lockAbs);
+		lockSha = createHash("sha256").update(lockBytes).digest("hex");
+		nixpkgsRev = ctx01c2ParseFlakeLockNixpkgsRev(lockBytes.toString("utf8"));
+		if (nixpkgsRev === null) failures.push("pinned_environment:nixpkgs-rev-unestablished");
+	}
+	evidence["pinned_environment.lockPath"] = CTX01C2_FLAKE_LOCK_PATH;
+	evidence["pinned_environment.flakeLockSha256"] = lockSha ?? "UNESTABLISHED";
+	evidence["pinned_environment.nixpkgsRev"] = nixpkgsRev ?? "UNESTABLISHED";
+	evidence["pinned_environment.selection"] =
+		"nix develop --offline --no-write-lock-file path:./tools/formal-verification";
+
+	const recordedTools: Record<string, string> = {};
+	if (dafnyVersion !== null) recordedTools["dafny"] = dafnyVersion;
+	if (solverVersion !== null) recordedTools["solver_version"] = solverVersion;
+	if (solverKind !== null) recordedTools["solver_kind"] = solverKind;
+	if (nodeVersion !== null) recordedTools["node"] = nodeVersion;
+
+	const recordedPinnedEnv: Record<string, string> = {};
+	if (nixpkgsRev !== null) recordedPinnedEnv["nixpkgs_rev"] = nixpkgsRev;
+	if (lockSha !== null) recordedPinnedEnv["flake_lock_sha256"] = lockSha;
+
+	return { recordedTools, recordedPinnedEnv, invocationEvidence: evidence, failures };
+}
+
+/** Serialised body of the probe artifact (also the parser's binding source). */
+export function ctx01c2ToolchainProbeBody(measured: Ctx01c2MeasuredToolchain): string {
+	return `${JSON.stringify(
+		{
+			recordedTools: measured.recordedTools,
+			recordedPinnedEnv: measured.recordedPinnedEnv,
+			invocationEvidence: measured.invocationEvidence,
+			failures: measured.failures,
+		},
+		null,
+		2,
+	)}\n`;
+}
+
+function sameStringMap(
+	a: Readonly<Record<string, string>>,
+	b: Readonly<Record<string, string>>,
+): boolean {
+	const ak = Object.keys(a).sort();
+	const bk = Object.keys(b).sort();
+	if (ak.length !== bk.length) return false;
+	for (let i = 0; i < ak.length; i += 1) {
+		if (ak[i] !== bk[i]) return false;
+		if (a[ak[i] as string] !== b[bk[i] as string]) return false;
+	}
+	return true;
+}
+
+/**
+ * Whole-identity conservation: the toolchain that ran the phases must be the
+ * toolchain that was measured before them. Any drift fails closed.
+ */
+export function ctx01c2ToolchainConserved(
+	before: Ctx01c2MeasuredToolchain,
+	after: Ctx01c2MeasuredToolchain,
+): boolean {
+	return (
+		sameStringMap(before.recordedTools, after.recordedTools) &&
+		sameStringMap(before.recordedPinnedEnv, after.recordedPinnedEnv) &&
+		after.failures.length === 0
+	);
+}
+
 function phaseSummary(phaseId: Ctx01c2ComposedPhaseId, status: Ctx01c2PhaseRunStatus, exitCode: number | null): string {
 	return `${JSON.stringify({ phaseId, status, exitCode }, null, 2)}\n`;
 }
 
 const CTX01C2_MODEL = "tools/formal-verification/verification/ctx01c2.bounded-lifecycle.dfy";
 const CTX01C2_HARNESS = "tools/formal-verification/verification/ctx01c2.correspondence-harness.dfy";
+// ACT-CLINEMM-CTX-01-C4 (W3): the incumbent C1 renewal is part of the SAME
+// mandatory qualification. It was previously executed out-of-band; the fresh
+// receipt must bind it with its own distinct phase artifact digests.
+const CTX01C1_MODEL =
+	"tools/formal-verification/verification/ctx01c1.context-accounting.dfy";
+const CTX01C1_HARNESS =
+	"tools/formal-verification/verification/ctx01c1.correspondence-harness.dfy";
 
-/** PHASE 1 — whole amended model verify + audit. */
+/** PHASE 1 — whole amended model verify + audit, plus the C1 renewal set. */
 export function ctx01c2ModelVerifyAuditPhase(repoRoot: string, outRoot: string): Ctx01c2PhaseRecord {
 	const vm = spawnSync("dafny", ["verify", CTX01C2_MODEL], { cwd: repoRoot, encoding: "utf8" });
 	const vh = spawnSync("dafny", ["verify", CTX01C2_HARNESS], { cwd: repoRoot, encoding: "utf8" });
@@ -268,12 +523,40 @@ export function ctx01c2ModelVerifyAuditPhase(repoRoot: string, outRoot: string):
 		cwd: repoRoot,
 		encoding: "utf8",
 	});
+	// C1 renewal: the model/harness verify + audit on the identical subject.
+	const v1m = spawnSync("dafny", ["verify", CTX01C1_MODEL], { cwd: repoRoot, encoding: "utf8" });
+	const v1h = spawnSync("dafny", ["verify", CTX01C1_HARNESS], {
+		cwd: repoRoot,
+		encoding: "utf8",
+	});
+	const au1 = spawnSync("dafny", ["audit", CTX01C1_MODEL, CTX01C1_HARNESS], {
+		cwd: repoRoot,
+		encoding: "utf8",
+	});
 	const artifacts: Ctx01c2PhaseArtifact[] = [
 		writeArtifact(outRoot, "dafny-verify-model.log", `${vm.stdout ?? ""}${vm.stderr ?? ""}`),
 		writeArtifact(outRoot, "dafny-verify-harness.log", `${vh.stdout ?? ""}${vh.stderr ?? ""}`),
 		writeArtifact(outRoot, "dafny-audit.log", `${au.stdout ?? ""}${au.stderr ?? ""}`),
+		writeArtifact(
+			outRoot,
+			"dafny-verify-c1-model.log",
+			`${v1m.stdout ?? ""}${v1m.stderr ?? ""}`,
+		),
+		writeArtifact(
+			outRoot,
+			"dafny-verify-c1-harness.log",
+			`${v1h.stdout ?? ""}${v1h.stderr ?? ""}`,
+		),
+		writeArtifact(outRoot, "dafny-audit-c1.log", `${au1.stdout ?? ""}${au1.stderr ?? ""}`),
 	];
-	const codes = [vm.status ?? null, vh.status ?? null, au.status ?? null];
+	const codes = [
+		vm.status ?? null,
+		vh.status ?? null,
+		au.status ?? null,
+		v1m.status ?? null,
+		v1h.status ?? null,
+		au1.status ?? null,
+	];
 	const exitCode = codes.every((c) => c === 0) ? 0 : (codes.find((c) => c !== 0) ?? 1);
 	const status: Ctx01c2PhaseRunStatus = exitCode === 0 ? "PASS" : "FAIL";
 	artifacts.push(
@@ -308,6 +591,41 @@ export function ctx01c2OracleGenerationPhase(repoRoot: string, outRoot: string):
 				},
 			})
 		: null;
+
+	// C1 renewal (ACT-CLINEMM-CTX-01-C4): compile the verified C1 harness with
+	// verification ENABLED through the same incumbent translation path and run
+	// the FRESH compiled oracle in the identical pinned module-resolution way.
+	const c1Base = join(outRoot, "ctx01oracle");
+	const gen1 = spawnSync(
+		"dafny",
+		["translate", "js", "--include-runtime", CTX01C1_HARNESS, "-o", c1Base],
+		{ cwd: repoRoot, encoding: "utf8" },
+	);
+	const c1Js = `${c1Base}.js`;
+	const run1 = existsSync(c1Js)
+		? spawnSync(process.execPath, [c1Js], {
+				cwd: repoRoot,
+				encoding: "utf8",
+				env: {
+					...process.env,
+					NODE_PATH: join(repoRoot, "tools/formal-verification/node_modules"),
+				},
+			})
+		: null;
+
+	// Bind the raw oracle run to the EXACT generated artifact digests: a cached
+	// or substituted oracle can never be silently compared against.
+	const artifactDigests = {
+		ctx02oracle: {
+			path: "ctx02oracle.js",
+			sha256: existsSync(oracleJs) ? sha256File(oracleJs) : null,
+		},
+		ctx01oracle: {
+			path: "ctx01oracle.js",
+			sha256: existsSync(c1Js) ? sha256File(c1Js) : null,
+		},
+	};
+
 	const artifacts: Ctx01c2PhaseArtifact[] = [
 		writeArtifact(outRoot, "oracle-build.log", `${gen.stdout ?? ""}${gen.stderr ?? ""}`),
 		writeArtifact(
@@ -315,8 +633,24 @@ export function ctx01c2OracleGenerationPhase(repoRoot: string, outRoot: string):
 			"oracle-run.log",
 			run === null ? "" : `${run.stdout ?? ""}${run.stderr ?? ""}`,
 		),
+		writeArtifact(outRoot, "c1-oracle-build.log", `${gen1.stdout ?? ""}${gen1.stderr ?? ""}`),
+		writeArtifact(
+			outRoot,
+			"c1-oracle-run.log",
+			run1 === null ? "" : `${run1.stdout ?? ""}${run1.stderr ?? ""}`,
+		),
+		writeArtifact(
+			outRoot,
+			"oracle-artifacts.json",
+			`${JSON.stringify(artifactDigests, null, 2)}\n`,
+		),
 	];
-	const codes = [gen.status ?? null, run === null ? null : (run.status ?? null)];
+	const codes = [
+		gen.status ?? null,
+		run === null ? null : (run.status ?? null),
+		gen1.status ?? null,
+		run1 === null ? null : (run1.status ?? null),
+	];
 	const exitCode = codes.every((c) => c === 0) ? 0 : (codes.find((c) => c !== 0) ?? 1);
 	const status: Ctx01c2PhaseRunStatus = exitCode === 0 ? "PASS" : "FAIL";
 	artifacts.push(
@@ -340,10 +674,32 @@ export function ctx01c2CorrespondenceWitnessPhase(
 		["tools/formal-verification/verification/ctx01c2.correspondence.ts", oracleJs],
 		{ cwd: repoRoot, encoding: "utf8" },
 	);
+	// C1 renewal (ACT-CLINEMM-CTX-01-C4): the real production collector compared
+	// against the FRESH compiled C1 oracle — immutable 95-row roster.
+	const c1OracleJs = join(outRoot, "ctx01oracle.js");
+	const run1 = existsSync(c1OracleJs)
+		? spawnSync(
+				process.execPath,
+				[
+					"tools/formal-verification/verification/ctx01c1.correspondence.ts",
+					c1OracleJs,
+				],
+				{ cwd: repoRoot, encoding: "utf8" },
+			)
+		: null;
 	const artifacts: Ctx01c2PhaseArtifact[] = [
 		writeArtifact(outRoot, "correspondence-run.log", `${run.stdout ?? ""}${run.stderr ?? ""}`),
+		writeArtifact(
+			outRoot,
+			"c1-correspondence-run.log",
+			run1 === null ? "" : `${run1.stdout ?? ""}${run1.stderr ?? ""}`,
+		),
 	];
-	const exitCode = run.status ?? 1;
+	const codes = [
+		run.status ?? null,
+		run1 === null ? null : (run1.status ?? null),
+	];
+	const exitCode = codes.every((c) => c === 0) ? 0 : (codes.find((c) => c !== 0) ?? 1);
 	const status: Ctx01c2PhaseRunStatus = exitCode === 0 ? "PASS" : "FAIL";
 	artifacts.push(
 		writeArtifact(
@@ -369,6 +725,16 @@ export function ctx01c2MutantRosterPhase(repoRoot: string, outRoot: string): Ctx
 		["tools/formal-verification/verification/ctx01c1.production-mutants.ts", c1Out],
 		{ cwd: repoRoot, encoding: "utf8" },
 	);
+	// C1 MODEL renewal (ACT-CLINEMM-CTX-01-C4): the 14 C1 model variants
+	// (M01..M14) were NEVER part of the incumbent native MUTANT_ROSTER — only
+	// C2 models and C1 production variants were. The full frozen 46-variant
+	// roster therefore requires this campaign to run afresh as bound evidence.
+	const c1ModelOut = join(outRoot, "c1-model-mutants.json");
+	const c1Model = spawnSync(
+		process.execPath,
+		["tools/formal-verification/verification/ctx01c1.mutation-campaign.ts", c1ModelOut],
+		{ cwd: repoRoot, encoding: "utf8" },
+	);
 	const artifacts: Ctx01c2PhaseArtifact[] = [
 		writeArtifact(
 			outRoot,
@@ -380,8 +746,13 @@ export function ctx01c2MutantRosterPhase(repoRoot: string, outRoot: string): Ctx
 			"c1-production-mutants.json",
 			existsSync(c1Out) ? readFileSync(c1Out, "utf8") : "",
 		),
+		writeArtifact(
+			outRoot,
+			"c1-model-mutants.json",
+			existsSync(c1ModelOut) ? readFileSync(c1ModelOut, "utf8") : "",
+		),
 	];
-	const codes = [c2.status ?? null, c1.status ?? null];
+	const codes = [c2.status ?? null, c1.status ?? null, c1Model.status ?? null];
 	const exitCode = codes.every((c) => c === 0) ? 0 : (codes.find((c) => c !== 0) ?? 1);
 	const status: Ctx01c2PhaseRunStatus = exitCode === 0 ? "PASS" : "FAIL";
 	artifacts.push(
@@ -417,6 +788,18 @@ export function runCtx01c2ComposedCampaign(argv: readonly string[], repoRoot: st
 	mkdirSync(outRoot, { recursive: true });
 	const startedAt = new Date().toISOString();
 	const before = ctx01c2ReadClosure(repoRoot);
+
+	// ---- MEASURE the pinned toolchain identity that will run the phases ----
+	// Fail closed: an unestablished identity produces NO successful receipt.
+	const toolchainBefore = ctx01c2MeasureToolchainIdentity(repoRoot);
+	if (toolchainBefore.failures.length > 0) {
+		writeFileSync(
+			join(outRoot, CTX01C2_TOOLCHAIN_PROBE_ARTIFACT),
+			ctx01c2ToolchainProbeBody(toolchainBefore),
+		);
+		return 4;
+	}
+
 	const phases: Ctx01c2PhaseRecord[] = [
 		ctx01c2ModelVerifyAuditPhase(repoRoot, outRoot),
 		ctx01c2OracleGenerationPhase(repoRoot, outRoot),
@@ -429,6 +812,25 @@ export function runCtx01c2ComposedCampaign(argv: readonly string[], repoRoot: st
 	// Same TRACKED-only cleanliness test as the before side: the ACT evidence
 	// root is legitimately untracked and must not make the subject "dirty".
 	const dirtyAfter = gitStdout(repoRoot, ["status", "--porcelain", "--untracked-files=no"]);
+
+	// ---- RE-MEASURE: the toolchain that ran the phases must be identical ----
+	const toolchainAfter = ctx01c2MeasureToolchainIdentity(repoRoot);
+	const conserved = ctx01c2ToolchainConserved(toolchainBefore, toolchainAfter);
+	// The probe artifact is written from the PRE-execution measurement (the one
+	// that actually ran the phases) and binds the receipt's canonical maps.
+	const probeBody = ctx01c2ToolchainProbeBody(toolchainBefore);
+	writeFileSync(join(outRoot, CTX01C2_TOOLCHAIN_PROBE_ARTIFACT), probeBody);
+	const probeArtifact: Ctx01c2PhaseArtifact = {
+		path: CTX01C2_TOOLCHAIN_PROBE_ARTIFACT,
+		sha256: sha256Text(probeBody),
+	};
+	// The probe is bound into the FIRST required phase's artifact roster so the
+	// typed parser re-reads its ACTUAL bytes just like any other phase artifact.
+	const firstPhase = phases[0];
+	if (firstPhase !== undefined) {
+		firstPhase.artifacts.push(probeArtifact);
+	}
+
 	const receipt = {
 		schema: CTX01C2_COMPOSED_RECEIPT_SCHEMA,
 		schemaVersion: CTX01C2_COMPOSED_RECEIPT_SCHEMA_VERSION,
@@ -462,12 +864,23 @@ export function runCtx01c2ComposedCampaign(argv: readonly string[], repoRoot: st
 			closureFingerprintBefore: ctx01c2ClosureFingerprint(before.entries),
 			closureFingerprintAfter: ctx01c2ClosureFingerprint(after.entries),
 		},
+		// MEASURED identity (never a desired pin): the status authority compares
+		// these to the declared pins and the committed flake.lock.
+		recordedTools: toolchainBefore.recordedTools,
+		recordedPinnedEnv: toolchainBefore.recordedPinnedEnv,
+		toolchain: {
+			probeArtifact: CTX01C2_TOOLCHAIN_PROBE_ARTIFACT,
+			probeArtifactSha256: probeArtifact.sha256,
+			conservedBeforeAfter: conserved,
+			invocationEvidence: toolchainBefore.invocationEvidence,
+		},
 		phases,
 	};
 	writeFileSync(
 		join(outRoot, CTX01C2_COMPOSED_RECEIPT_FILENAME),
 		`${JSON.stringify(receipt, null, 2)}\n`,
 	);
+	if (!conserved) return 5;
 	return phases.every((p) => p.status === "PASS") ? 0 : 1;
 }
 
