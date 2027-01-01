@@ -502,14 +502,22 @@ fact. OPD-03 grew 11→16 files and 59→66 tests, all passing.
 Ten mandatory rows were therefore executed after the initial inventory
 (OPD-03: 11→19 files, 59→69 tests, all passing).
 
+### 10.4 Rendered-surface rows RE-EXECUTED on the C4 subject
+
+Two UI rows need a rendered React surface, so their incumbent witnesses were
+re-executed AGAINST THE CURRENT C4 TREE (re-execution, not inherited credit — the
+witness bytes ran on the repaired subject):
+
+| Witness (webview-ui) | Tests | Row | Result on the C4 subject |
+| --- | --- | --- | --- |
+| `src/components/chat/chat-view/__tests__/opd03-c3-e11.terminal-surface.test.tsx` | 4 | **E11** | **4 passed** — the real header label, report and action panel present the terminal blocked/partial surface truthfully |
+| `src/components/chat/chat-view/__tests__/opd03-c3-e25.activity-status.test.tsx` | 4 | **E25** | **4 passed** — the rendered activity status during recovery/finalization and the host-resume actionability |
+
 Rows still with NO witness on the C4 subject and therefore **NOT_EXECUTED**:
-**E11, E19, E25** (3 rows — the rendered header/report/action panel; the
-retained-receipt Path C consumption with ordered finalization; and the
-host-Resume plus rendered recovery/finalization activity status). All three
-need seams outside the coordinator-only harness (a rendered React surface and
-the real receipt/`command_status` consumption path). Predecessor C3 evidence for
-E01/E03/E09/E10/E19 is preserved in the sealed C3 report but grants NO C4 row
-credit.
+**E19** (the retained-receipt Path C consumption with ordered finalization — it
+needs the real receipt/`command_status` consumption path, not the
+coordinator-only harness). Predecessor C3 evidence for E19 is preserved in the
+sealed C3 report but grants NO C4 row credit.
 
 ### 10.3 Honest observation recorded by the E07 release half
 
