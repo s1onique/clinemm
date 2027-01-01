@@ -330,6 +330,15 @@ export class MessageTranslatorState {
 	}
 	/** Output snapshot for the active command tool's partial row. */
 	private streamingCommandOutput: { toolCallId: string | undefined; text: string; totalChars: number } | undefined
+	/**
+	 * ACT-CLINEMM-ALM-05-C8 (R1) — terminal-settlement memory, keyed by the
+	 * TRUSTED occurrence identity (`toolCallId`) of a command-tool terminal
+	 * that already committed its `say:"command"` row. A re-delivered terminal
+	 * for the SAME occurrence must not mint a second row. Bounded and scoped
+	 * to this translator state: cleared by the per-iteration `reset()` and by
+	 * `clearTurnOutcome()`.
+	 */
+	private settledCommandTerminalByCallId = new Map<string, number>()
 	/** Approved tool-call ids mapped to the approval row that should be updated in place. */
 	private approvedToolMessageTsByCallId = new Map<string, number>()
 	/**
@@ -629,6 +638,28 @@ export class MessageTranslatorState {
 		return ts
 	}
 
+	/**
+	 * ACT-CLINEMM-ALM-05-C8 (R1) — terminal-settlement idempotence for a
+	 * command-tool occurrence.
+	 *
+	 * `markCommandTerminalSettled` records that a `say:"command"` terminal row
+	 * was committed for THIS occurrence (`toolCallId`). `isCommandTerminalSettled`
+	 * then reports a same-occurrence re-delivery so the caller does not mint a
+	 * second row. Keyed ONLY by the trusted occurrence identity, never by command
+	 * text or chronology; a genuinely new occurrence has a different id and is
+	 * unaffected.
+	 */
+	markCommandTerminalSettled(toolCallId: string | undefined): void {
+		if (typeof toolCallId !== "string" || toolCallId.length === 0) {
+			return
+		}
+		this.settledCommandTerminalByCallId.set(toolCallId, this.nextTs())
+	}
+
+	isCommandTerminalSettled(toolCallId: string | undefined): boolean {
+		return typeof toolCallId === "string" && this.settledCommandTerminalByCallId.has(toolCallId)
+	}
+
 	/** Whether attempt_completion tool was called in this turn */
 	private attemptCompletionSeen = false
 
@@ -924,6 +955,7 @@ export class MessageTranslatorState {
 		this.streamingCommandOutput = undefined
 		this.clearApprovedToolMessageTs()
 		this.deniedToolApprovalsByCallId.clear()
+		this.settledCommandTerminalByCallId.clear()
 		this.clearSpawnAgents()
 	}
 
@@ -992,6 +1024,7 @@ export class MessageTranslatorState {
 		this.terminalResponseCommittedThisTurn = false
 		this.turnInterrupted = false
 		this.launchedBackgroundJobIds.clear()
+		this.settledCommandTerminalByCallId.clear()
 	}
 }
 
@@ -2606,6 +2639,14 @@ function translateAgentEvent(
 					// in-place, so it doesn't disappear (command_output rows are filtered out
 					// by combineCommandSequences in the chat pipeline).
 					if (toolName === "run_commands" || toolName === "execute_command") {
+						// ACT-CLINEMM-ALM-05-C8 (R1) — terminal replays must not mint a
+						// second `say:"command"` row. Keyed by the trusted occurrence
+						// identity (`toolCallId`), scoped to this translator state and
+						// cleared by the per-iteration/turn lifecycle. A genuinely NEW
+						// occurrence carries a different id and is unaffected.
+						if (state.isCommandTerminalSettled(event.toolCallId)) {
+							break
+						}
 						const storedInput = state.getStreamingToolInput()
 						const commandText = extractCommandText(storedInput)
 						const outputStr = event.error ? `Error: ${event.error}` : extractToolOutputText(event.output)
@@ -2685,6 +2726,10 @@ function translateAgentEvent(
 							commandCompleted: !isBackgroundedEnvelope,
 							...(commandExecutionDisposition !== undefined ? { commandExecutionDisposition } : {}),
 						})
+						// ACT-CLINEMM-ALM-05-C8 (R1) — this occurrence's terminal
+						// row is now committed; record settlement so a same-occurrence
+						// re-delivery cannot mint a second one.
+						state.markCommandTerminalSettled(event.toolCallId)
 						break
 					}
 
