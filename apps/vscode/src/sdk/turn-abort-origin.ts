@@ -34,7 +34,14 @@ import type {
 	PauseReasonDetail,
 } from "@shared/pause-reason"
 import { APPLIED_STOP_TERMINAL_OUTCOME, RUNTIME_INTERRUPTION_WRITER } from "@shared/pause-reason"
-import { classifyPauseAuthority, type PauseAuthorityDiagnosis, type PauseAuthorityFacts } from "./pause-authority-elm"
+import {
+	classifyPauseAuthority,
+	decideOpd03Lifecycle,
+	type LifecycleDecision,
+	type LifecycleHostFacts,
+	type PauseAuthorityDiagnosis,
+	type PauseAuthorityFacts,
+} from "./pause-authority-elm"
 
 /**
  * Classify the abort ORIGIN retained for ONE session.
@@ -342,6 +349,36 @@ export function resolvePauseCauseForWriter(
 	)
 	const diagnosis = classifyPauseAuthority(facts)
 	return resolutionFromDiagnosis(writerId, sessionId, expectedOccurrence, diagnosis)
+}
+
+/**
+ * ACT-CLINEMM-OPD-03-C4 (I01/I05/I10 C4 refinement) — resolve the CLOSED
+ * LIFECYCLE DECISION for ONE accepted transition.
+ *
+ * This reuses the EXACT same identity-bound fact acquisition as
+ * `resolvePauseCauseForWriter` (same operational applied-stop provenance, same
+ * evidence policy) and hands it to the compiled Elm kernel, which now owns the
+ * lifecycle state AND the explicit permitted effect. TypeScript supplies only
+ * independently produced host facts; it never chooses a disposition.
+ */
+export function resolveLifecycleDecisionForWriter(
+	writerId: string,
+	sessionId: string | undefined,
+	expectedOccurrence: string | undefined,
+	holdReason: string | undefined,
+	operationalAppliedStop: import("@cline/shared").AgentAppliedStopRecord | undefined,
+	evidencePolicy: PauseAuthorityEvidencePolicy,
+	hostFacts: LifecycleHostFacts,
+): LifecycleDecision {
+	const facts = buildPauseAuthorityFacts(
+		writerId,
+		sessionId,
+		expectedOccurrence,
+		holdReason,
+		operationalAppliedStop,
+		evidencePolicy,
+	)
+	return decideOpd03Lifecycle(facts, hostFacts)
 }
 
 /**

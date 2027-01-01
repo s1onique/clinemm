@@ -334,6 +334,12 @@ export interface LifecycleHostFacts {
 	heldOwnerResultConsumable: boolean
 	/** The accepted owner is independently known to be still executing. */
 	ownerStillActive: boolean
+	/**
+	 * The DURABLE bounded reconciliation authority for this accepted occurrence
+	 * is still available (recorded before effect, monotone across restart,
+	 * eviction and storage failure — see the durable recovery budget).
+	 */
+	reconciliationAvailable: boolean
 }
 
 export interface LifecycleDecision {
@@ -440,6 +446,7 @@ function toLifecycleEnvelope(requestId: string, facts: PauseAuthorityFacts, host
 		lifecycle: {
 			heldOwnerResultConsumable: hostFacts.heldOwnerResultConsumable,
 			ownerStillActive: hostFacts.ownerStillActive,
+			reconciliationAvailable: hostFacts.reconciliationAvailable,
 		},
 	})
 }

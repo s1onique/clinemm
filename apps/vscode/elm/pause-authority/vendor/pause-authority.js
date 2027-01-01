@@ -3125,12 +3125,32 @@ var $author$project$Policy$decideCausedLifecycle = F2(
 				return A2($author$project$Policy$exhausted, lifecycleFacts, 'twl_work_plane_admission_denied');
 		}
 	});
+var $author$project$Policy$faultCode = function (fault) {
+	switch (fault.$) {
+		case 'MissingExpectedOccurrence':
+			return 'missing_expected_occurrence';
+		case 'NoMatchingAppliedTerminal':
+			return 'no_matching_applied_terminal';
+		case 'AmbiguousAppliedTerminal':
+			return 'ambiguous_applied_terminal';
+		case 'UnrecognizedProducerToken':
+			return 'unrecognized_producer_token';
+		case 'PublicationIdentityMismatch':
+			return 'publication_identity_mismatch';
+		default:
+			return 'kernel_execution_failure';
+	}
+};
 var $author$project$Policy$decideLifecycle = F2(
 	function (facts, lifecycleFacts) {
 		var _v0 = $author$project$Policy$decide(facts);
 		switch (_v0.$) {
 			case 'DiagnosisIntegrityFault':
-				return lifecycleFacts.ownerStillActive ? {effect: $author$project$Domain$EffectNoOp, lifecycle: $author$project$Domain$LifecycleRecovering} : {effect: $author$project$Domain$EffectAdmitReconciliation, lifecycle: $author$project$Domain$LifecycleRecovering};
+				var fault = _v0.a;
+				return lifecycleFacts.reconciliationAvailable ? (lifecycleFacts.ownerStillActive ? {effect: $author$project$Domain$EffectNoOp, lifecycle: $author$project$Domain$LifecycleRecovering} : {effect: $author$project$Domain$EffectAdmitReconciliation, lifecycle: $author$project$Domain$LifecycleRecovering}) : A2(
+					$author$project$Policy$exhausted,
+					lifecycleFacts,
+					$author$project$Policy$faultCode(fault));
 			case 'RestoredLegacyInterruptedTask':
 				return {effect: $author$project$Domain$EffectNoOp, lifecycle: $author$project$Domain$LifecycleRecovering};
 			default:
@@ -3415,17 +3435,18 @@ var $author$project$Codec$LifecycleEnvelope = F3(
 	function (requestId, facts, lifecycleFacts) {
 		return {facts: facts, lifecycleFacts: lifecycleFacts, requestId: requestId};
 	});
-var $author$project$Domain$LifecycleFacts = F2(
-	function (heldOwnerResultConsumable, ownerStillActive) {
-		return {heldOwnerResultConsumable: heldOwnerResultConsumable, ownerStillActive: ownerStillActive};
+var $author$project$Domain$LifecycleFacts = F3(
+	function (heldOwnerResultConsumable, ownerStillActive, reconciliationAvailable) {
+		return {heldOwnerResultConsumable: heldOwnerResultConsumable, ownerStillActive: ownerStillActive, reconciliationAvailable: reconciliationAvailable};
 	});
 var $elm$json$Json$Decode$bool = _Json_decodeBool;
-var $author$project$Codec$lifecycleFactsDecoder = A3(
-	$elm$json$Json$Decode$map2,
+var $elm$json$Json$Decode$map3 = _Json_map3;
+var $author$project$Codec$lifecycleFactsDecoder = A4(
+	$elm$json$Json$Decode$map3,
 	$author$project$Domain$LifecycleFacts,
 	A2($elm$json$Json$Decode$field, 'heldOwnerResultConsumable', $elm$json$Json$Decode$bool),
-	A2($elm$json$Json$Decode$field, 'ownerStillActive', $elm$json$Json$Decode$bool));
-var $elm$json$Json$Decode$map3 = _Json_map3;
+	A2($elm$json$Json$Decode$field, 'ownerStillActive', $elm$json$Json$Decode$bool),
+	A2($elm$json$Json$Decode$field, 'reconciliationAvailable', $elm$json$Json$Decode$bool));
 var $author$project$Codec$lifecycleEnvelopeDecoder = A4(
 	$elm$json$Json$Decode$map3,
 	$author$project$Codec$LifecycleEnvelope,

@@ -198,6 +198,7 @@ authorities, never from diagnostics.
 type alias LifecycleFacts =
     { heldOwnerResultConsumable : Bool
     , ownerStillActive : Bool
+    , reconciliationAvailable : Bool
     }
 
 

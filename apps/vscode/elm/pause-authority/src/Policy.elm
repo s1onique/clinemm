@@ -254,16 +254,24 @@ Conservation rules encoded here:
 decideLifecycle : Facts -> LifecycleFacts -> LifecycleDecision
 decideLifecycle facts lifecycleFacts =
     case decide facts of
-        DiagnosisIntegrityFault _ ->
-            if lifecycleFacts.ownerStillActive then
-                { lifecycle = LifecycleRecovering
-                , effect = EffectNoOp
-                }
+        DiagnosisIntegrityFault fault ->
+            if lifecycleFacts.reconciliationAvailable then
+                if lifecycleFacts.ownerStillActive then
+                    { lifecycle = LifecycleRecovering
+                    , effect = EffectNoOp
+                    }
+
+                else
+                    { lifecycle = LifecycleRecovering
+                    , effect = EffectAdmitReconciliation
+                    }
 
             else
-                { lifecycle = LifecycleRecovering
-                , effect = EffectAdmitReconciliation
-                }
+                -- I12/I08: the bounded reconciliation authority is SPENT (or
+                -- durably unknown). The fault establishes no applied stop and
+                -- no cause, so it cannot become a pause, a resume or a
+                -- fabricated dead end — the accepted owner ends honestly.
+                exhausted lifecycleFacts (faultCode fault)
 
         RestoredLegacyInterruptedTask ->
             { lifecycle = LifecycleRecovering
@@ -371,3 +379,28 @@ terminalBlocked code =
     { lifecycle = LifecycleTerminal (TerminalBlocked code)
     , effect = EffectPublishTerminal (TerminalBlocked code)
     }
+
+
+{-| The exact closed code of a diagnosis integrity fault, carried into the
+honest non-success so the retained diagnostic detail is never lost or renamed.
+-}
+faultCode : PauseIntegrityFault -> String
+faultCode fault =
+    case fault of
+        MissingExpectedOccurrence ->
+            "missing_expected_occurrence"
+
+        NoMatchingAppliedTerminal ->
+            "no_matching_applied_terminal"
+
+        AmbiguousAppliedTerminal ->
+            "ambiguous_applied_terminal"
+
+        UnrecognizedProducerToken ->
+            "unrecognized_producer_token"
+
+        PublicationIdentityMismatch ->
+            "publication_identity_mismatch"
+
+        KernelExecutionFailure ->
+            "kernel_execution_failure"

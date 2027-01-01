@@ -239,9 +239,10 @@ lifecycleEnvelopeDecoder =
 
 lifecycleFactsDecoder : Decode.Decoder LifecycleFacts
 lifecycleFactsDecoder =
-    Decode.map2 LifecycleFacts
+    Decode.map3 LifecycleFacts
         (Decode.field "heldOwnerResultConsumable" Decode.bool)
         (Decode.field "ownerStillActive" Decode.bool)
+        (Decode.field "reconciliationAvailable" Decode.bool)
 
 
 {-| Encode the closed lifecycle decision. `kind` and its payload are the sole
