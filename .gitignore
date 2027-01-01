@@ -217,3 +217,8 @@ tools/macos-host-helper/native/helper
 .factory-staging-*
 .factory-backup-*
 .factory-leamas-staging-*
+
+# ACT-CLINEMM-WTR-01: the workspace-scoped, MACHINE-LOCAL toolchain
+# declaration. It carries operator-specific absolute executable paths, so it
+# must never be tracked.
+.cline-toolchain.local.json

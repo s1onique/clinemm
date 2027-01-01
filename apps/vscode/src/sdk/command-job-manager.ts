@@ -54,6 +54,7 @@ import {
 	type SandboxBackendResolver,
 } from "./sandbox-policy"
 import type { HostToolchainBindingProvider } from "./toolchain-dependency-binding"
+import { composeWorkspaceToolchainPath, resolveWorkspaceToolchain } from "./workspace-toolchain-resolution"
 
 /**
  * ACT-CLINEMM-TRANSIENT-CONTAINMENT-RECONCILIATION-REPAIR01
@@ -2610,6 +2611,18 @@ export class CommandJobManager {
 		// hook still runs. Without this, a profile temp dir from a
 		// successful prepare() could leak because cleanup was attached
 		// to the job only after this line.
+		// ACT-CLINEMM-WTR-01 (R3): THE WORKSPACE-SCOPED TOOLCHAIN RECEIVING SEAM.
+		//
+		// The launch receives `spawnEnv` as `config.env`, and `buildShellProcess`
+		// merges it over the extension host's own `process.env`. Without this
+		// step the child's ONLY lookup path is the host PATH — the exact W1
+		// causal defect. The validated workspace delta is composed AHEAD of the
+		// authorized effective lookup path so unrelated commands keep resolving;
+		// NOTHING is injected when the workspace declares no toolchain, and a
+		// typed failure injects nothing rather than substituting another
+		// installation.
+		spawnEnv = applyWorkspaceToolchainToSpawnEnv(spawnEnv, this.experimentalSandboxWorkspaceRoots[0] ?? options.cwd)
+
 		let childProcess
 		try {
 			childProcess = this.spawnFactory(
@@ -5012,4 +5025,48 @@ function capabilityFromJobExecution(capability: InternalExecutionCapability | un
  */
 function assertNeverExhaustiveCapabilityKind(x: never): never {
 	throw new Error(`capabilityFromJobExecution: unhandled InternalExecutionCapability kind ${JSON.stringify(x)}`)
+}
+
+/**
+ * ACT-CLINEMM-WTR-01 (R3) — the workspace-scoped toolchain receiving seam.
+ *
+ * Composes the validated workspace toolchain delta AHEAD of the authorized
+ * effective lookup path in the environment this launch will actually receive.
+ * It is deliberately:
+ *
+ *   - SCOPED: the resolution is keyed by the canonical workspace root, so one
+ *     workspace's selection never leaks into another workspace or worktree;
+ *   - MEMOISED: `resolveWorkspaceToolchain` returns the one frozen snapshot for
+ *     the context, so repeated launches do no rediscovery and no version probe;
+ *   - CONSERVATIVE: `not_configured` (no workspace declaration) leaves the
+ *     incumbent environment byte-identical, and a typed failure injects
+ *     NOTHING — it never substitutes another installation for a declared one;
+ *   - AUTHORITY-FREE: it changes the LOOKUP path only. Sandbox and approval
+ *     filtering stay authoritative (a policy-denied tool stays denied), the
+ *     sensitive-environment exclusions are untouched, and no ambient state is
+ *     changed.
+ */
+function applyWorkspaceToolchainToSpawnEnv(
+	spawnEnv: Record<string, string>,
+	workspaceRoot: string | undefined,
+): Record<string, string> {
+	const resolution = resolveWorkspaceToolchain(workspaceRoot)
+	if (resolution.kind !== "ready") {
+		if (resolution.kind === "unavailable") {
+			// Bounded, actionable, non-sensitive: a typed token plus the operator
+			// prerequisite. Never environment contents.
+			Logger.warn(
+				`[CommandJobManager] workspace toolchain unavailable: code=${resolution.code} reason=${resolution.reason}` +
+					`${resolution.tool !== undefined ? ` tool=${resolution.tool}` : ""}` +
+					`${resolution.required !== undefined ? ` required=${resolution.required}` : ""}` +
+					`${resolution.observed !== undefined ? ` observed=${resolution.observed}` : ""}` +
+					` reopen="${resolution.reopen}"`,
+			)
+		}
+		return spawnEnv
+	}
+	const inheritedPath = spawnEnv.PATH ?? process.env.PATH
+	const composed = composeWorkspaceToolchainPath(resolution.pathProjection, inheritedPath)
+	if (composed === inheritedPath) return spawnEnv
+	return { ...spawnEnv, PATH: composed }
 }
