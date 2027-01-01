@@ -15,6 +15,8 @@
  * authority.
  */
 
+import { createHash } from "node:crypto";
+
 /** Receipt schema identity (a schema, never a scope). */
 export const ALM05_COMPOSED_RECEIPT_SCHEMA = "ALM05_COMPOSED_PROOF_RECEIPT" as const;
 export const ALM05_COMPOSED_RECEIPT_SCHEMA_VERSION = "1.0.0" as const;
@@ -236,4 +238,296 @@ export const ALM05_EXPECTED_EXECUTION_COUNTS: Readonly<Record<Alm05ComposedPhase
 	CORRESPONDENCE_WITNESS: 2,
 	ADVERSE_CONTROLS: 1 + ALM05_ADVERSE_CONTROL_IDS.length,
 };
+
+// ============================================================================
+// ACT-CLINEMM-ALM-05-C8 — executable campaign/phase COLLECTOR
+// ============================================================================
+//
+// Lawfully CONSUMES exactly-bound executable phase outputs (verify, audit,
+// oracle, mutation, correspondence and adverse) through the existing CQ
+// architecture and assembles the composed receipt the strict parser validates.
+// It NEVER trusts a claimed verdict: phase PASS, exit, execution count and the
+// declared artifact population are all re-derived from the collected facts, and
+// ANY shortfall is a FAILURE (fail-closed) — never a diagnostic followed by a
+// passing echo.
+//
+// The phase runner that produces the outputs (and the pinned toolchain it
+// needs) is an independent prerequisite; this collector is what binds and
+// re-checks what actually ran.
+
+function alm05Sha256(text: string): string {
+	return createHash("sha256").update(text, "utf8").digest("hex");
+}
+
+/** The exact closure fingerprint the parser recomputes (sorted "sha  path"). */
+export function alm05ClosureFingerprint(
+	entries: readonly { readonly path: string; readonly sha256: string }[],
+): string {
+	const lines = entries.map((e) => `${e.sha256}  ${e.path}`);
+	lines.sort();
+	return alm05Sha256(lines.join("\n"));
+}
+
+export interface Alm05CollectedArtifact {
+	readonly path: string;
+	readonly sha256: string;
+}
+
+/** One completed phase, as actually observed. */
+export interface Alm05CollectedPhase {
+	readonly phaseId: Alm05ComposedPhaseId;
+	readonly status: Alm05PhaseRunStatus;
+	readonly exit: number;
+	/** How many required child commands actually executed. */
+	readonly executions: number;
+	readonly artifacts: readonly Alm05CollectedArtifact[];
+}
+
+export interface Alm05CollectedOracleSubkey {
+	readonly key: string;
+	readonly emitted: boolean;
+}
+
+export interface Alm05CollectedMutation {
+	readonly id: string;
+	readonly intendedObligation: string;
+	readonly killed: boolean;
+	readonly cause: string;
+	readonly restored: boolean;
+}
+
+export interface Alm05CollectedAdverseControl {
+	readonly id: string;
+	readonly refused: boolean;
+	readonly cause: string;
+}
+
+export interface Alm05CollectionInput {
+	readonly executionOwnerAct: string;
+	readonly executionCommit: string;
+	readonly executionTree: string;
+	readonly startedAt: string;
+	/** Repo-relative confined invocation root (the `--out-dir`). */
+	readonly outDirRelative: string;
+	readonly worktreeCleanBefore: boolean;
+	readonly worktreeCleanAfter: boolean;
+	readonly sourceClosure: readonly { readonly path: string; readonly sha256: string }[];
+	readonly phases: readonly Alm05CollectedPhase[];
+	readonly oracleSubkeys: readonly Alm05CollectedOracleSubkey[];
+	readonly mutations: readonly Alm05CollectedMutation[];
+	readonly adverseControls: readonly Alm05CollectedAdverseControl[];
+}
+
+export interface Alm05CollectionResult {
+	readonly receipt: Record<string, unknown>;
+	readonly failures: readonly string[];
+	/** True only when the collected facts are complete and consistent. */
+	readonly accepted: boolean;
+}
+
+const ALM05_SHA256_RE = /^[0-9a-f]{64}$/;
+const ALM05_COMMIT_RE = /^[0-9a-f]{40}$/;
+
+/**
+ * Collect the ACTUAL phase outcomes into the composed receipt, FAILING CLOSED
+ * on any incomplete/inconsistent fact. The returned receipt is then re-validated
+ * independently by the strict parser; nothing here is a verdict.
+ */
+export function collectAlm05ComposedReceipt(
+	input: Alm05CollectionInput,
+): Alm05CollectionResult {
+	const failures: string[] = [];
+	const fail = (code: string) => failures.push(code);
+
+	if (!ALM05_COMMIT_RE.test(input.executionCommit)) fail("ALM05_COLLECT_COMMIT_INVALID");
+	if (!ALM05_COMMIT_RE.test(input.executionTree)) fail("ALM05_COLLECT_TREE_INVALID");
+	if (input.executionOwnerAct !== ALM05_EXECUTION_OWNER_ACT_ID) {
+		fail("ALM05_COLLECT_OWNER_ACT_MISMATCH");
+	}
+	if (Number.isNaN(Date.parse(input.startedAt))) fail("ALM05_COLLECT_STARTED_AT_INVALID");
+	if (
+		!input.outDirRelative.startsWith(`${ALM05_COMPOSED_EVIDENCE_ROOT}/`) ||
+		input.outDirRelative.split("/").includes("..")
+	) {
+		fail("ALM05_COLLECT_OUT_DIR_UNCONFINED");
+	}
+	if (!input.worktreeCleanBefore || !input.worktreeCleanAfter) {
+		fail("ALM05_COLLECT_WORKTREE_DIRTY");
+	}
+
+	// ---- phases: exact roster, exact executions, exact artifact population ---
+	const phaseById = new Map<string, Alm05CollectedPhase>();
+	for (const phase of input.phases) {
+		if (phaseById.has(phase.phaseId)) fail(`ALM05_COLLECT_PHASE_DUPLICATE:${phase.phaseId}`);
+		else phaseById.set(phase.phaseId, phase);
+	}
+	const collectedPhases: {
+		phaseId: Alm05ComposedPhaseId;
+		status: Alm05PhaseRunStatus;
+		exit: number;
+		artifacts: { path: string; sha256: string }[];
+	}[] = [];
+
+	for (const phaseId of ALM05_COMPOSED_PHASE_ROSTER) {
+		const phase = phaseById.get(phaseId);
+		if (phase === undefined) {
+			fail(`ALM05_COLLECT_PHASE_MISSING:${phaseId}`);
+			continue;
+		}
+		if (phase.status !== "PASS") fail(`ALM05_COLLECT_PHASE_NOT_PASS:${phaseId}`);
+		if (phase.exit !== ALM05_PHASE_EXPECTED_EXIT[phaseId]) {
+			fail(`ALM05_COLLECT_PHASE_EXIT:${phaseId}`);
+		}
+		if (phase.executions !== ALM05_EXPECTED_EXECUTION_COUNTS[phaseId]) {
+			fail(`ALM05_COLLECT_PHASE_EXECUTIONS:${phaseId}`);
+		}
+		const declared = ALM05_PHASE_ARTIFACT_FILES[phaseId];
+		const byPath = new Map<string, string>();
+		for (const artifact of phase.artifacts) {
+			if (!ALM05_SHA256_RE.test(artifact.sha256)) {
+				fail(`ALM05_COLLECT_ARTIFACT_SHA_MALFORMED:${phaseId}:${artifact.path}`);
+				continue;
+			}
+			if (byPath.has(artifact.path)) {
+				fail(`ALM05_COLLECT_ARTIFACT_DUPLICATE:${phaseId}:${artifact.path}`);
+				continue;
+			}
+			byPath.set(artifact.path, artifact.sha256);
+		}
+		for (const required of declared) {
+			if (!byPath.has(required)) {
+				fail(`ALM05_COLLECT_ARTIFACT_MISSING:${phaseId}:${required}`);
+			}
+		}
+		for (const path of byPath.keys()) {
+			if (!declared.includes(path)) {
+				fail(`ALM05_COLLECT_ARTIFACT_FOREIGN:${phaseId}:${path}`);
+			}
+		}
+		collectedPhases.push({
+			phaseId,
+			status: phase.status,
+			exit: phase.exit,
+			artifacts: [...byPath.entries()].map(([path, sha256]) => ({ path, sha256 })),
+		});
+	}
+
+	// ---- oracle subkeys: 13 exact, each once, emitted -----------------------
+	const subkeyKeys = new Set<string>();
+	for (const subkey of input.oracleSubkeys) {
+		if (subkeyKeys.has(subkey.key)) fail(`ALM05_COLLECT_ORACLE_DUPLICATE:${subkey.key}`);
+		subkeyKeys.add(subkey.key);
+	}
+	for (const required of ALM05_ORACLE_SUBKEYS) {
+		if (!subkeyKeys.has(required)) fail(`ALM05_COLLECT_ORACLE_MISSING:${required}`);
+	}
+	for (const subkey of input.oracleSubkeys) {
+		if (!(ALM05_ORACLE_SUBKEYS as readonly string[]).includes(subkey.key)) {
+			fail(`ALM05_COLLECT_ORACLE_FOREIGN:${subkey.key}`);
+		}
+		if (!subkey.emitted) fail(`ALM05_COLLECT_ORACLE_NOT_EMITTED:${subkey.key}`);
+	}
+
+	// ---- mutations: 14 exact intended kills --------------------------------
+	const mutationIds = new Set<string>();
+	for (const mutation of input.mutations) {
+		if (mutationIds.has(mutation.id)) fail(`ALM05_COLLECT_MUTATION_DUPLICATE:${mutation.id}`);
+		mutationIds.add(mutation.id);
+	}
+	for (const required of ALM05_MUTATION_IDS) {
+		if (!mutationIds.has(required)) fail(`ALM05_COLLECT_MUTATION_MISSING:${required}`);
+	}
+	for (const mutation of input.mutations) {
+		const intended = ALM05_MUTATION_OBLIGATIONS[mutation.id];
+		if (intended === undefined) fail(`ALM05_COLLECT_MUTATION_FOREIGN:${mutation.id}`);
+		else if (mutation.intendedObligation !== intended) {
+			fail(`ALM05_COLLECT_MUTATION_WRONG_CAUSE:${mutation.id}`);
+		}
+		if (!mutation.killed) fail(`ALM05_COLLECT_MUTATION_NOT_KILLED:${mutation.id}`);
+		if (mutation.cause !== "postcondition") {
+			fail(`ALM05_COLLECT_MUTATION_CAUSE:${mutation.id}`);
+		}
+		if (!mutation.restored) fail(`ALM05_COLLECT_MUTATION_NOT_RESTORED:${mutation.id}`);
+	}
+
+	// ---- adverse controls: 16 exact, refusing for intended cause -----------
+	const adverseIds = new Set<string>();
+	for (const control of input.adverseControls) {
+		if (adverseIds.has(control.id)) fail(`ALM05_COLLECT_ADVERSE_DUPLICATE:${control.id}`);
+		adverseIds.add(control.id);
+	}
+	for (const required of ALM05_ADVERSE_CONTROL_IDS) {
+		if (!adverseIds.has(required)) fail(`ALM05_COLLECT_ADVERSE_MISSING:${required}`);
+	}
+	for (const control of input.adverseControls) {
+		if (!(ALM05_ADVERSE_CONTROL_IDS as readonly string[]).includes(control.id)) {
+			fail(`ALM05_COLLECT_ADVERSE_FOREIGN:${control.id}`);
+		}
+		if (!control.refused) fail(`ALM05_COLLECT_ADVERSE_NOT_REFUSED:${control.id}`);
+		if (control.cause !== "intended") fail(`ALM05_COLLECT_ADVERSE_CAUSE:${control.id}`);
+	}
+
+	// ---- source closure ----------------------------------------------------
+	const closureByPath = new Map<string, string>();
+	for (const entry of input.sourceClosure) {
+		if (!ALM05_SHA256_RE.test(entry.sha256)) {
+			fail(`ALM05_COLLECT_CLOSURE_SHA_MALFORMED:${entry.path}`);
+			continue;
+		}
+		closureByPath.set(entry.path, entry.sha256);
+	}
+	for (const required of ALM05_ROSTER_PATHS) {
+		if (!closureByPath.has(required)) fail(`ALM05_COLLECT_CLOSURE_MISSING:${required}`);
+	}
+	const closure = [...closureByPath.entries()].map(([path, sha256]) => ({ path, sha256 }));
+	const closureFingerprint = alm05ClosureFingerprint(closure);
+
+	const receipt: Record<string, unknown> = {
+		schema: ALM05_COMPOSED_RECEIPT_SCHEMA,
+		schemaVersion: ALM05_COMPOSED_RECEIPT_SCHEMA_VERSION,
+		act: ALM05_COMPOSED_ACT_ID,
+		executionOwnerAct: input.executionOwnerAct,
+		subject: { id: ALM05_COMPOSED_SUBJECT_ID, scope: ALM05_COMPOSED_SCOPE },
+		acceptedCurrentClaimed: false,
+		productionRuntimeDelta: "NONE",
+		finalPhaseId: ALM05_FINAL_PHASE_ID,
+		invocation: {
+			runner: "tools/formal-verification/verification/alm05.composed.campaign.ts",
+			startedAt: input.startedAt,
+			argv: ["--ref", input.executionCommit, "--out-dir", input.outDirRelative],
+		},
+		qualifyingSubject: {
+			requestedRef: input.executionCommit,
+			head: input.executionCommit,
+			tree: input.executionTree,
+			headAfter: input.executionCommit,
+			treeAfter: input.executionTree,
+			worktreeCleanBefore: input.worktreeCleanBefore,
+			worktreeCleanAfter: input.worktreeCleanAfter,
+		},
+		sourceInputs: {
+			closure,
+			closureFingerprint,
+			closureFingerprintAfter: closureFingerprint,
+		},
+		phases: collectedPhases,
+		oracle: { subkeys: input.oracleSubkeys.map((s) => ({ key: s.key, emitted: s.emitted })) },
+		mutations: input.mutations.map((m) => ({
+			id: m.id,
+			intendedObligation: m.intendedObligation,
+			killed: m.killed,
+			cause: m.cause,
+			restored: m.restored,
+		})),
+		adverseControls: input.adverseControls.map((c) => ({
+			id: c.id,
+			refused: c.refused,
+			cause: c.cause,
+		})),
+	};
+
+	return { receipt, failures, accepted: failures.length === 0 };
+}
+
+
 
