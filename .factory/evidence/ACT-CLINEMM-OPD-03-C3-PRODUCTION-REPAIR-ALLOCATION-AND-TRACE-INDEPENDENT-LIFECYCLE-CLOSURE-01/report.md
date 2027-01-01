@@ -1316,3 +1316,60 @@ suite, so the trace-independent path is preserved, not bypassed.
 `OPD03-C3-REPAIR` remains **NOT attested**; disposition **D2 PARTIAL**. The
 E03/I10 P0 is closed as REPAIRED; the predicates above are the open residual.
 
+
+
+## S5 addendum, part 9 — predecessor source-bound CQ subjects recorded STALE
+
+The I10 repair changed `apps/vscode/src/sdk/turn-abort-origin.ts`, which is a
+**source-bound participant** of the predecessor OPD source-admission manifests
+(key `production:turn-abort-origin` in
+`tools/formal-verification/verification/opd01c5.source-admission.ts`,
+`OPD_SUBJECT_PATHS`). The recorded digest no longer matches the repaired file:
+
+```
+opd01c5c5.correspondence.manifest.json records
+  "production:turn-abort-origin": "3a29d52cfb8170c54c418c4f6535b98371363e44db084ea616badde2ea5b7bf6"
+actual apps/vscode/src/sdk/turn-abort-origin.ts sha256
+  6484804d4e262012d69099875f03682f07b459cf9aed5a295679b6a7378a6f33
+```
+
+So the predecessor source-bound OPD CQ subjects (`opd01c3c1/3c2/3c3/3c8`,
+`opd01c5c1/5c2/5c3/5c4/5c5`) are **STALE** with respect to the repaired source.
+Per this ACT they are recorded **STALE/UNKNOWN** and are **never** relabelled
+CURRENT. They are not requalified here: requalification needs the predecessor
+formal verification campaign, which is outside this ACT's scope.
+
+Note the manifest generator
+(`tools/formal-verification/verification/opd01c5c5.generate-manifest.ts`) writes
+ONLY the C5-C5 successor manifest; predecessor manifests are preserved
+byte-exact, so a rebind is a deliberate predecessor requalification, not a
+side-effect of this repair.
+
+### Executed observation — freshness roster
+
+`~/.bun/bin/bun tools/formal-verification/status/freshness-status.ts` -> exit 0,
+`cq02c1-freshness-status-v2`, evaluatedCommit
+`49f4c1309577189ff35ecccc59829421b2050d66`.
+
+| measure | value |
+| --- | --- |
+| subjectCount | 30 |
+| applicability CURRENT | **0** |
+| applicability STALE | 18 |
+| applicability UNKNOWN | 10 |
+| applicability NOT_QUALIFIED | 2 |
+| sourceFreshness MATCHED | 0 |
+| sourceFreshness CHANGED | 18 |
+| sourceFreshness INCOMPLETE | 12 |
+
+**Honest attribution:** none of the 30 registered freshness subjects is an
+OPD-01C3/OPD-01C5 correspondence subject, and **no** STALE reason cites
+`turn-abort-origin.ts` (the reasons cite pre-existing drift — chiefly
+`tools/formal-verification/gate/kernels.ts` and per-subject inputs). The
+0-CURRENT/18-STALE roster state is therefore a **pre-existing** condition and is
+**not** attributed to this repair; the repair's own invalidation is the
+source-admission digest mismatch shown above.
+
+Not established: the exact count of affected manifests (a shell loop to
+enumerate them was refused by the host, `authority_not_established`); the
+single-manifest comparison above is the evidence actually held.
