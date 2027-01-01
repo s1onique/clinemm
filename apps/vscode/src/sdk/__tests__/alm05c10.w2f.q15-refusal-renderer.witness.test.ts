@@ -242,6 +242,7 @@ const observed = {
 	absentMarker: "unset",
 	forgedTextMarker: "unset",
 	forgedEnvelopeMarker: "unset",
+	backgroundMarker: "unset",
 }
 
 /** Adapter+translator on ONE hand-built tool-finished (forged/absent carriers). */
@@ -249,6 +250,10 @@ async function composeForged(options: {
 	toolName: CommandToolName
 	toolCallId: string
 	resultPart: Record<string, unknown>
+	/** C12/W3d: the occurrence's OWN disposition, so a backgrounded (non-terminal)
+	 *  occurrence can be composed to prove the marker status is NOT a substitute
+	 *  for execution disposition. Defaults to the refusal disposition. */
+	executionDisposition?: string
 }): Promise<Record<string, unknown> | undefined> {
 	const Adapter = await loadAdapter()
 	const adapter = new Adapter()
@@ -261,7 +266,7 @@ async function composeForged(options: {
 		toolCall: {
 			toolCallId: options.toolCallId,
 			toolName: options.toolName,
-			metadata: { executionDisposition: "rejected_before_execution" },
+			metadata: { executionDisposition: options.executionDisposition ?? "rejected_before_execution" },
 		},
 		message: { role: "tool", content: [options.resultPart] },
 	}) as AgentEvent[]
@@ -386,6 +391,29 @@ describe("ACT-CLINEMM-ALM-05-C10 (W2f / R:Q15) / genuine host gate -> adapter ->
 		}
 	})
 
+	it("background/non-terminal: a started backgrounded command carries NO refusal status", async () => {
+		// C12/W3d: the marker status must NOT be a substitute for execution
+		// disposition. A STARTED, still-running backgrounded occurrence is neither
+		// a refusal nor terminal, so no trusted marker and no "Policy refused"
+		// label may be minted, and the lifecycle must stay truthful.
+		const row = await composeForged({
+			toolName: "run_commands",
+			toolCallId: "call-background-nonterminal",
+			resultPart: {
+				type: "tool-result",
+				isError: false,
+				output: JSON.stringify({ status: "running", jobId: "cmd_q15_backgrounded" }),
+			},
+			executionDisposition: "backgrounded",
+		})
+		expect(row).toBeDefined()
+		expect(row?.policyRefused).toBeUndefined()
+		expect(String(row?.text)).not.toContain(REFUSED_LABEL_TEXT)
+		expect(row?.commandCompleted).toBe(false)
+		expect(row?.commandExecutionDisposition).toBe("backgrounded")
+		observed.backgroundMarker = row?.policyRefused === undefined ? "absent" : "present"
+	})
+
 	it("joins the R:Q15 observation from the ACTUAL observed values", () => {
 		expect(observed.refusedToolNames).toEqual(["run_commands", "execute_command"])
 		expect([...observed.commandCompleted]).toEqual(["true"])
@@ -396,6 +424,7 @@ describe("ACT-CLINEMM-ALM-05-C10 (W2f / R:Q15) / genuine host gate -> adapter ->
 		expect(observed.absentMarker).toBe("absent")
 		expect(observed.forgedTextMarker).toBe("absent")
 		expect(observed.forgedEnvelopeMarker).toBe("absent")
+		expect(observed.backgroundMarker).toBe("absent")
 		emitAlm05Observation({
 			arm: "R",
 			key: "Q15",
