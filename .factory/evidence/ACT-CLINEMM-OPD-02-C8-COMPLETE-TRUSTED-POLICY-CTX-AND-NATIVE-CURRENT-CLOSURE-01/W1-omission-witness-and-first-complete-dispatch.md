@@ -272,14 +272,49 @@ with 4 failures, first `INVOCATION_CAPABILITY_ABSENT`, because the live
 capability is a `WeakSet`-minted process-local token (`LIVE_INVOCATIONS`, :749)
 that a rehash cannot mint and the digests are recomputed from actual bytes.
 
-**Still NOT executed** (the one remaining W1 clause): POST-COLLECTION and
-POST-COMPARE identity drift refused with comparator non-invocation. The C8
-route implements both guards (`opd02c8.trusted-invocation.ts:283-286`
-`POST_COLLECT_`, :439 `POST_COMPARE_`, both via `closureDrift`) and the QD3-C4
-`closureDrift` negative WAS executed on that predicate, but no control has yet
-mutated a bound input MID-FLIGHT to observe the guard firing with zero
-comparison consumption. Reported honestly rather than as an executed mid-flight
-refusal.
+### 6.8 Post-collection identity drift refused with zero comparison consumption
+
+`opd02c8.drift-controls.ts` — 9 controls GREEN (job `cmd_myda3o660y8z6abd`),
+run on a CLEAN closure (porcelain 0). The completion stage was EXPORTED for
+this control (`C8Input` + `c8CompleteInvocation`; `opd02c8.trusted-invocation.ts`
+:168-186, behaviour-neutral — `runC8QualifyingInvocation()` remains the only
+entrypoint that observes subject/closure/toolchain).
+
+The control drives the REAL admission/collection/comparison stage with a STALE
+closure (one bound file's sha256 replaced by a wrong digest):
+
+```
+drift_transport_raw_sha=9cd5d3cb654c4d18bf172d556426bacbbd3fef3f79cc33dc9242322d488631e6
+PASS closure_complete files=23 absent=0
+drift_tampered_path=tools/formal-verification/flake.lock
+drift verdict=REFUSED_POST_COLLECTION qualifying=false compare_dispatches=0
+     observed_acquisitions=1 families=0 compared_rows=0 compared_fields=0
+named failure: POST_COLLECT_CLOSURE_DRIFT:tools/formal-verification/flake.lock:
+     0000…0000!=28f6276bd51d144e5d6e569222361b04cba25ed6ad8b67e7087ed4919408a6a8
+c8_drift_controls_failures=0 / c8_drift_controls_all_pass=true
+```
+
+The guard at `opd02c8.trusted-invocation.ts:283-284` compared the admitted
+closure against the LIVE re-observed closure, fired, and refused: the collector
+HAD run (`observed_acquisitions=1`, reported truthfully) but comparison
+consumption was ZERO (0 dispatches, 0 families, 0 rows, 0 fields).
+
+Honest boundary: this exercises the very same comparison a mid-flight drift
+triggers (admitted-vs-live closure), but the drift was presented as a stale
+admitted closure rather than injected while a collector was mid-execution. The
+POST-COMPARE guard (:439) is the same `closureDrift` call and was NOT separately
+driven; the refusal guarantees the code never reaches it.
+
+## 6.9 Qualifying invocation re-confirmed on the current subject
+
+After the export change, `opd02c8.trusted-invocation.ts` was re-run on the
+CURRENT subject `6cebc8fd7f177bc293ccf60ecef40046aa75988a` (job
+`cmd_myda491q4j8eda1v`, EXIT=0) and reported all six families identical (56/137,
+19, 12, 9, 28), `c8_comparator_invocations=1`,
+`c8_observed_acquisitions=1`, `c8_compared_rows=261`, `c8_compared_fields=137`,
+`c8_FAILURES=0`, `c8_ALL_PASS=true`, `c8_verdict=ADMITTED_GREEN`,
+`c8_qualifying=true`. This is a THIRD independent GREEN execution of the
+complete pair (after the two disjoint replays at `9e9d1f5f`).
 
 ## 7. Disjoint fresh replay of the complete pair
 
