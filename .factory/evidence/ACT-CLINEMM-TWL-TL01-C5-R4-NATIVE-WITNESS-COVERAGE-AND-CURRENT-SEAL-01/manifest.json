@@ -1,0 +1,214 @@
+{
+  "schema": "twl-tl01-c5r4-seal-manifest-v1",
+  "subject": "twl-tl01.terminal-liveness-and-qualification-admission",
+  "scope": "TWL_TL01_COMPOSED_SOURCE_QUALIFICATION",
+  "entry": {
+    "head": "7b338d6247c18fc483691e584226c3af9a2c00ef",
+    "tree": "92708daa8712478e52dcf8065cc37748c6412f13"
+  },
+  "qualifying": {
+    "head": "b37ced43bf3bf0ec75085c4db889f041f204e349",
+    "tree": "f87fe52d7df49bee7621a3bca8a5e19ff18edf71"
+  },
+  "acceptance": {
+    "acceptanceId": "ACC-CQ03-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-8a63740ba001",
+    "receiptPath": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/invocation-b37ced43bf3b/campaign-receipt.json"
+  },
+  "artifacts": [
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-C5-R4-NATIVE-WITNESS-COVERAGE-AND-CURRENT-SEAL-01/w0-preflight-custody-toolchain-native-path.md",
+      "sha256": "cbe5de8644d09f72aa60262431fc893aaaac1abb1f7d93fc202b28f56334921e",
+      "bytes": 9161
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-C5-R4-NATIVE-WITNESS-COVERAGE-AND-CURRENT-SEAL-01/w1-native-coverage-correction.md",
+      "sha256": "c953ab160fb3aa97df2c5926e18538aab231c8b1983c629c4e41612d3517730e",
+      "bytes": 5514
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-C5-R4-NATIVE-WITNESS-COVERAGE-AND-CURRENT-SEAL-01/w2-native-acceptance-and-current.md",
+      "sha256": "f615637633546a79ab8ca9884d99821b292209e37fa3f91b3e9e81e8b2f0fb76",
+      "bytes": 5160
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-C5-R4-NATIVE-WITNESS-COVERAGE-AND-CURRENT-SEAL-01/c5r4-predecessor-roster-19-106.json",
+      "sha256": "71cb3cfbf979ec8bb4e46f3ca63038844c812b23bbdbc78ab12b4da0814135c2",
+      "bytes": 50227
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-C5-R4-NATIVE-WITNESS-COVERAGE-AND-CURRENT-SEAL-01/c5r4-corrected-roster-21-131.json",
+      "sha256": "41fc4ebc6d0d1f1946474218725b882f89a379c8cf619bd06376d272dd7d9c6c",
+      "bytes": 61398
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-C5-R4-NATIVE-WITNESS-COVERAGE-AND-CURRENT-SEAL-01/c5r4-witness.json",
+      "sha256": "823b80d0e293e192516365e38942ee02145e0281ad8671e5211690fe3d588d9b",
+      "bytes": 12168
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/c5r4-fresh-1/campaign-receipt.json",
+      "sha256": "6b896c706a6bb1d77ade72edf1fa777610cd5928a299886090584651f887fcd9",
+      "bytes": 39977
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/c5r4-fresh-2/campaign-receipt.json",
+      "sha256": "cfb19094817af64ef2b9b49a61468b03f9b5d60ba342d069d35751d656f21cbf",
+      "bytes": 39580
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/invocation-087a8fb02ac9/campaign-receipt.json",
+      "sha256": "1122fd024f5d1ab1e070c1845c19b6311662449daaf6bd4dcbc323a6461d9bfa",
+      "bytes": 39964
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/invocation-b37ced43bf3b/campaign-receipt.json",
+      "sha256": "66d2a0125ebd7951f98d8a9de5c7fd46aa3f4534ee825e87a5210fa0f9bc9083",
+      "bytes": 40254
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/invocation-b37ced43bf3b/phases/MODEL_VERIFY_AUDIT/model.verify.log",
+      "sha256": "8bc868656b4f278e4921e81cc843a2991628526dcf3dca10cfbaa414234a5dbd",
+      "bytes": 60
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/invocation-b37ced43bf3b/phases/MODEL_VERIFY_AUDIT/harness.verify.log",
+      "sha256": "8b086c8efecfd215c39cce83107b6532fd7d96e000ac491f0efadea0d3203d9c",
+      "bytes": 59
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/invocation-b37ced43bf3b/phases/MODEL_VERIFY_AUDIT/audit.log",
+      "sha256": "3c2df8f12daeeb2d161a5aa71fd1fa1ddc1b1bf60061a53860c0d4a09cc4a21e",
+      "bytes": 372
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/invocation-b37ced43bf3b/phases/MODEL_VERIFY_AUDIT/summary.json",
+      "sha256": "e535d2ae0fd1588f39b1789272f05d92bbd133277549ae4a4e43cdef9448416f",
+      "bytes": 138
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/invocation-b37ced43bf3b/phases/MUTATION_CAMPAIGN/mutants.log",
+      "sha256": "e0a5acba61045c230763e683d35be6bc8dad35c2e62ccb1a2e5faa555bb02e65",
+      "bytes": 3827
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/invocation-b37ced43bf3b/phases/MUTATION_CAMPAIGN/summary.json",
+      "sha256": "7e5c648477283928751f468e46d4e93a8c0d0a07c3e8bc53f64d6ba48af17b1e",
+      "bytes": 92
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/invocation-b37ced43bf3b/phases/ORACLE_CORRESPONDENCE/oracle-rows.txt",
+      "sha256": "3beacaf9b43d06b0da023612f1e31503c0b5b8c979b6589744566cb933e3d77a",
+      "bytes": 76486
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/invocation-b37ced43bf3b/phases/ORACLE_CORRESPONDENCE/producer-rows.txt",
+      "sha256": "7f108f0da0e01e769a0bbd90730df295e4abde761a9c779f69e94b8505a54228",
+      "bytes": 23357
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/invocation-b37ced43bf3b/phases/ORACLE_CORRESPONDENCE/admission-rows.txt",
+      "sha256": "0ab678509ee4b49447db9e10959a749705d0c84c7f7e06ba2d3a3fb3381ea321",
+      "bytes": 22163
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/invocation-b37ced43bf3b/phases/ORACLE_CORRESPONDENCE/correspondence.json",
+      "sha256": "e8490aaac4fea6fa49bc9e98f38f6e0d8c569d45f567be092a0da6927443d612",
+      "bytes": 27397
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/invocation-b37ced43bf3b/phases/ORACLE_CORRESPONDENCE/comparator.log",
+      "sha256": "03bcb7ee49db1cc5cad9f0e912bd066253b8f5f16f43b08292597ac8705be407",
+      "bytes": 12680
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/invocation-b37ced43bf3b/phases/ORACLE_CORRESPONDENCE/producer.log",
+      "sha256": "a422a5944a9b482660590925c85b6d92bfcae0926a308f4f0a35b3a615a03262",
+      "bytes": 118912
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/invocation-b37ced43bf3b/phases/ORACLE_CORRESPONDENCE/summary.json",
+      "sha256": "f89e47eb29df7738ee190a6d5d5c40d538c9330938209b20f6ab72065d954ffa",
+      "bytes": 364
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/invocation-b37ced43bf3b/phases/CONNECTED_TESTS/corpus.json",
+      "sha256": "371131fa2d41be69de4563a4a48a019d2b25e568d405370aa4660b2e338056fb",
+      "bytes": 65441
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/invocation-b37ced43bf3b/phases/CONNECTED_TESTS/corpus.log",
+      "sha256": "325cafe5335fc2b57c867bc53a47adb4b927950d69fb89ba3538f04a009f4e9c",
+      "bytes": 604
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/invocation-b37ced43bf3b/phases/CONNECTED_TESTS/e-roster.json",
+      "sha256": "2ea70202c7ffe863a76ef67211045c089d4c1cd36926ca6e87622280cd92cfa7",
+      "bytes": 4297
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/invocation-b37ced43bf3b/phases/CONNECTED_TESTS/e-roster.log",
+      "sha256": "baba1b9d0a2cb3718e7c4f8af308cf6d3489adb086ae7be539cd3cd8d545c758",
+      "bytes": 3033
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/invocation-b37ced43bf3b/phases/CONNECTED_TESTS/liveness.log",
+      "sha256": "a939cb10a2df84c921ec15efdbfe5cf2aa3584a429af35fb0e3af01e25e9aa0e",
+      "bytes": 5336
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/invocation-b37ced43bf3b/phases/CONNECTED_TESTS/recovery.log",
+      "sha256": "c5f2498a31b2c717fa43f9e282c521c149e043f30899d61b6a6d616628ebb4b5",
+      "bytes": 2130
+    },
+    {
+      "path": ".factory/evidence/ACT-CLINEMM-TWL-TL01-TERMINAL-LIVENESS-AND-QUALIFICATION-ADMISSION-01/invocation-b37ced43bf3b/phases/CONNECTED_TESTS/summary.json",
+      "sha256": "f0540878485821a44aebae7deef6ea52a897e1a641e62dc9f953f7046f183cb0",
+      "bytes": 416
+    },
+    {
+      "path": "tools/formal-verification/status/accepted-receipts.index.json",
+      "sha256": "d5b96428d9c68c715aeaecf0d0ab3a90c122f5d4c500098152d1115fea4ad718",
+      "bytes": 18915
+    },
+    {
+      "path": "tools/formal-verification/verification/twl-tl01.corpus-roster.json",
+      "sha256": "310e82c99848f3d8be9e749cf9cbd820da4802b959c8b54153504909cf43cc66",
+      "bytes": 26353
+    },
+    {
+      "path": "tools/formal-verification/status/twl-tl01.corpus-coverage.test.ts",
+      "sha256": "ad65bf0caaaa96df91b83ee4d7e79b622658a752efc8352695504b106edef67a",
+      "bytes": 12391
+    },
+    {
+      "path": "tools/formal-verification/status/twl-tl01.composed.receipt.ts",
+      "sha256": "263ce0aca945f9639178e9d0ec4ee10d28fdf2187acbb17151206cd98f622d87",
+      "bytes": 37469
+    },
+    {
+      "path": "tools/formal-verification/verification/twl-tl01.composed.campaign.ts",
+      "sha256": "671749c455f95ed189d622a1d6770377b9dc2ea47e7bad0a5398c174b17ad83a",
+      "bytes": 61995
+    },
+    {
+      "path": "tools/formal-verification/status/selective-requalify.ts",
+      "sha256": "d0f1e272a8a9a06191f53221bd511f8f8cf4d7f7a3f3b67747bfc7e39cfaf012",
+      "bytes": 159838
+    },
+    {
+      "path": "tools/formal-verification/verification/twl-tl01.e-subkeys.json",
+      "sha256": "359b4984cbc8c3488a98193c07eccf4e18346ebe0c078d5de478e7bf67d56809",
+      "bytes": 15939
+    },
+    {
+      "path": "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts",
+      "sha256": "7668b0f4aeb7cf67ddd8aecd360d7c1ec49ef1d88f0ccb31d5e5a87c89f2b89e",
+      "bytes": 40026
+    },
+    {
+      "path": "apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts",
+      "sha256": "48bdcae8fdabc9e8e7b5b618a8f7b22e1c81a3148c0411de6a78aabb4d616d13",
+      "bytes": 20756
+    }
+  ]
+}
