@@ -1728,11 +1728,17 @@ export class SdkSessionEventCoordinator {
 							interruptedOccurrence,
 						)
 						this.bcbHoldResumablePublished = false
-						void this.enqueueCompletionContinuationIfHeld(
-							lifecycleSessionId,
-							heldOwnerResultCount > 0 ? heldOwnerResultCount : heldOwnerJobIds.length,
-							lifecycleTaskId,
-						)
+						// The Elm `hold_finalization` effect is reachable only when the
+						// accepted owner session is established (the consumable host fact
+						// requires it). Guard it explicitly so a missing owner can never
+						// dispatch a continuation.
+						if (lifecycleSessionId !== undefined) {
+							void this.enqueueCompletionContinuationIfHeld(
+								lifecycleSessionId,
+								heldOwnerResultCount > 0 ? heldOwnerResultCount : heldOwnerJobIds.length,
+								lifecycleTaskId,
+							)
+						}
 						return
 					}
 					case "publish_terminal": {
@@ -1943,11 +1949,20 @@ export class SdkSessionEventCoordinator {
 			const overflow = Math.max(0, combined.length - SdkSessionEventCoordinator.RECONCILIATION_ATTEMPT_CAP)
 			const retained = overflow > 0 ? combined.slice(overflow) : combined
 			stateManager.setGlobalStateBatch({
+				// ACT-CLINEMM-OPD-03-C4 — R3: the durable record is the typed,
+				// VERSIONED envelope `{ v: 2, retained, retiredCount }` that the
+				// strict reader in `readReconciliationBudget` admits (and that a
+				// malformed/unknown value can never forge a fresh budget out of).
+				//
+				// The DECLARED storage-key type is deliberately left as the
+				// legacy v1 `string[]`: the persisted proto schema is inferred
+				// from that declaration, and this ACT must not change the
+				// storage schema. The reader accepts BOTH shapes strictly.
 				clineLifecycleReconciliationAttempts: {
 					v: 2,
 					retained,
 					retiredCount: budget.retiredCount + overflow,
-				},
+				} as unknown as string[],
 			})
 		} catch {
 			// A persistence failure must never GRANT a second attempt: the
@@ -9393,11 +9408,13 @@ export class SdkSessionEventCoordinator {
 													interruptedOccurrence,
 												)
 												this.bcbHoldResumablePublished = false
-												void this.enqueueCompletionContinuationIfHeld(
-													stragglerSessionId,
-													stragglerHeldCount > 0 ? stragglerHeldCount : stragglerHeldIds.length,
-													stragglerTaskId,
-												)
+												if (stragglerSessionId !== undefined) {
+													void this.enqueueCompletionContinuationIfHeld(
+														stragglerSessionId,
+														stragglerHeldCount > 0 ? stragglerHeldCount : stragglerHeldIds.length,
+														stragglerTaskId,
+													)
+												}
 												return
 											}
 											case "admit_actionable_pause": {

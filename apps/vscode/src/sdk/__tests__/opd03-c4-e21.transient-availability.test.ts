@@ -99,12 +99,7 @@ function committedAppliedDeadEnd(): AgentAppliedStopRecord {
 interface PhaseWrite {
 	readonly phase: string
 	readonly writerId: string | undefined
-	readonly terminalOutcome?: {
-		readonly kind: string
-		readonly disposition?: string
-		readonly cause?: string
-		readonly occurrence?: string
-	}
+	readonly terminalOutcome?: import("@shared/ExtensionMessage").TerminalOutcome
 }
 
 interface Harness {

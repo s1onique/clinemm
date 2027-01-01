@@ -86,7 +86,7 @@ class Handoff {
 
 interface PhaseWrite {
 	readonly phase: string
-	readonly terminalOutcome?: { readonly disposition?: string; readonly cause?: string }
+	readonly terminalOutcome?: import("@shared/ExtensionMessage").TerminalOutcome
 }
 
 interface Harness {
