@@ -320,6 +320,64 @@ for (const arm of SEMANTIC_ARMS) {
 // is refused on the qualifying path, and no receipt is minted here.
 // ─────────────────────────────────────────────────────────────────────────────
 lines.push("# stage=C6-oracle-artifact-controls")
+// ─────────────────────────────────────────────────────────────────────────────
+// SELECTION / OCCURRENCE FALSIFIABILITY CONTROLS.
+//
+// After the rel() tautology repair, these nine rows carry a MODEL ASSERTION as
+// their expected side. These arms prove that the repair took effect and that a
+// wrong selection model fact yields PENDING (never a pass).
+// ─────────────────────────────────────────────────────────────────────────────
+let selectionArms = 0
+{
+	const REL_ROWS = [
+		"C4-04-committed-occurrence-exact-w426",
+		"C4-08-selected-is-committed",
+		"C4-09-selected-seq-is-commit",
+		"C4-11-selected-occurrence-exact",
+		"C4-13-mismatch-no-borrowed-detail",
+		"C4-14-mismatch-no-borrowed-occurrence",
+		"C4-15-mismatch-seq-is-selected",
+		"C4-17-matched-label-not-generic",
+		"C4-22-elided-no-detail",
+	] as const
+	// C6-CTL-23 — every relation row's EXPECTED side is the model assertion
+	// ("true" + MODEL_DERIVED_ASSERTION_HOLDS), NOT the observation echoed back.
+	selectionArms += 1
+	const gateRows = routeMod.c6AdditiveGate(base)
+	const byId = new Map(gateRows.map((r) => [r.id, r]))
+	const bad = REL_ROWS.filter((id) => {
+		const r = byId.get(id)
+		if (r === undefined) return true
+		if (r.expected !== "true") return true
+		return !r.expectedSource.includes("MODEL_DERIVED_ASSERTION_HOLDS")
+	})
+	const ok23 = bad.length === 0
+	if (!ok23) failed += 1
+	lines.push(
+		`control=C6-CTL-23-relation-rows-are-model-assertions rows=${REL_ROWS.length} bad=${bad.length} bad_ids=${bad.join("|") || "none"} verdict=${ok23 ? "PASS" : "FAIL"}`,
+	)
+
+	// C6-CTL-24 — a WRONG SELECTION model fact (matched publication is a fault)
+	// makes the selection relations PENDING, never a pass.
+	selectionArms += 1
+	const rows24 = new Map(base.rows)
+	rows24.set(
+		"C6T_P5_MATCH",
+		"Opd02PauseAuthority.PauseDiagnosis.DiagnosisIntegrityFault(Opd02PauseAuthority.PauseIntegrityFault.PublicationIdentityMismatch)",
+	)
+	const gate24 = routeMod.c6AdditiveGate({ ...base, rows: rows24 })
+	const pending24 = gate24.filter((r) => !r.bound).map((r) => r.id)
+	const want24 = [
+		"C4-08-selected-is-committed",
+		"C4-09-selected-seq-is-commit",
+		"C4-11-selected-occurrence-exact",
+	]
+	const ok24 = want24.every((id) => pending24.includes(id))
+	if (!ok24) failed += 1
+	lines.push(
+		`control=C6-CTL-24-wrong-selection-model-fact-pending pending_rows=${pending24.length} pending=${pending24.join("|")} expect_pending=${want24.join("|")} verdict=${ok24 ? "PASS" : "FAIL"}`,
+	)
+}
 const baseRowsSha = sha256Hex(JSON.stringify([...base.rows].sort()))
 let artifactArms = 0
 {
@@ -484,7 +542,7 @@ let receiptArms = 0
 
 for (const l of lines) console.log(l)
 console.log(
-	`CONTROLS executed=${ARMS.length + PARSER_ARMS.length + SEMANTIC_ARMS.length + artifactArms + receiptArms} dispatcher_arms=${ARMS.length} parser_arms=${PARSER_ARMS.length} semantic_arms=${SEMANTIC_ARMS.length} artifact_arms=${artifactArms} receipt_arms=${receiptArms} failed=${failed}`,
+	`CONTROLS executed=${ARMS.length + PARSER_ARMS.length + SEMANTIC_ARMS.length + artifactArms + receiptArms + selectionArms} dispatcher_arms=${ARMS.length} parser_arms=${PARSER_ARMS.length} semantic_arms=${SEMANTIC_ARMS.length} artifact_arms=${artifactArms} receipt_arms=${receiptArms} selection_arms=${selectionArms} failed=${failed}`,
 )
 console.log(`ALL_PASS=${failed === 0}`)
 if (failed !== 0) process.exit(1)
