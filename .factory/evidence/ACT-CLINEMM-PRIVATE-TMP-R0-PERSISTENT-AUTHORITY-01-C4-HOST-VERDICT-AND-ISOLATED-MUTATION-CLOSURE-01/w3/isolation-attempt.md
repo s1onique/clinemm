@@ -68,9 +68,19 @@ arms in the order M12 → M14 → M10 → remainder, requiring the designated
 assertion mismatch (not exit status), exact byte restore in `finally`,
 post-restore GREEN, and recorded original/mutated/restored hashes.
 
-## 5. Cleanup
+## 5. Cleanup (completed, without force)
 
-The ACT-created worktree contains no mutation and is clean at its detached
-HEAD; it was left at `/tmp/c4-mutation-wt` (outside the repository) because its
-removal required no repository change; the active checkout's worktree list and
-status are recorded in `w0/c4-entry-status.txt`/`w4/frozen-baseline-recheck.txt`.
+Because no mutation was ever applied, the ACT-created worktree was clean at its
+detached HEAD and was removed with the supported non-force command:
+
+```
+git worktree remove /tmp/c4-mutation-wt
+```
+
+Verified afterwards: `git worktree list` shows ONLY the primary worktree
+`…/clinemm-review 3053e7356 [main]`; `git status --porcelain` is empty (clean
+tracked tree at the evidence commit 3053e73567462c36dd406ba8948381845bb4737f);
+`shasum -a 256 -c w0/frozen-baseline.sha256` → 14/14 OK, i.e. every
+load-bearing production/model/policy/gate/runner/registration byte is identical
+to the admitted baseline and the active checkout was never mutated. No foreign
+worktree was touched.
