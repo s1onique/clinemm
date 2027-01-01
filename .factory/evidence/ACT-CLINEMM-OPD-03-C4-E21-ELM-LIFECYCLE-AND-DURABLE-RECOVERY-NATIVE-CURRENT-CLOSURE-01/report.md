@@ -1101,3 +1101,80 @@ The model still does NOT model persistent IO, the React presentation or the
 runtime transport; those remain refinement obligations discharged by executable
 witnesses (stated in the model header).
 
+---
+
+## Addendum A.12 — OPD03-C4-NATIVE: regeneration and host gates PASS; native subject registration/execution and strict CURRENT NOT achieved
+
+Date: 2027-01-01. Subject HEAD `4a1195ff2b68e3af2263b61ec2a4e65a9d2c7afc`.
+
+### A.12.1 Executed and PASSED
+
+**Pinned Elm regeneration, hash-bound, NOT stale.** `bash
+apps/vscode/elm/pause-authority/scripts/build-elm.sh` → `elm 0.19.2 via
+/opt/homebrew/bin/elm`, "Success! Compiled 4 modules", exit 0, artifact
+`vendor/pause-authority.js` SHA-256
+`ee174424871667b31d777bb4a49182353945ead5156c176a0e69a91a1d045921`. The tracked
+sidecar `.sha256` already records exactly that digest and `git status --short`
+shows neither the artifact nor the sidecar modified — pinned regeneration
+reproduced the committed artifact BYTE-IDENTICAL, so the binding is current and
+there is no stale artifact on this subject. `check:elm-policy-kernels`
+independently re-hashed it and reported the same digest.
+
+**All six host gates PASSED on this committed subject** (each with its own PASS
+line and exit 0): `verify:repository-hygiene` (32785 tracked paths, 0 ephemeral
+root fixtures, 0 non-portable paths); `check:elm-policy-kernels` (8 kernels
+present and hash-verified, PROVENANCE=PUBLISHED); `verify:turn-phase-contract`
+(14/14 claims PASS, 11 negative + 8 invariant witnesses PASS, 0 failed, 0 gaps);
+`verify:lifecycle-transition-contract` (4 transitions, Mermaid synchronized,
+Chart 04/01/02 projections PASS); `verify:completion-presentation-contract`
+(7/7 claims PASS, 3 negative witnesses PASS, 0 gaps);
+`check-dogfood-feature-conservation.ts` (11 runtime capability switches
+inventoried, all enabled in dogfood or explicitly justified).
+
+### A.12.2 NOT achieved — exact unmet predicates
+
+1. **No OPD-03 C4 qualification subject is registered.** The incumbent native
+   machinery (`tools/formal-verification/status/registrations.ts`) contains no
+   subject for `opd03c4`; the `tools/formal-verification/verification/` tree
+   holds only the four C4 formal artifacts (model, oracle harness, oracle rows,
+   mutant runner) and no manifest/driver/roster/admission set of the kind the
+   OPD-01 successor required.
+2. **The incumbent OPD subject can never yield CURRENT.** The only registered OPD
+   subject is `vtk-target.opd01-canonical-adversarial-gate`, and it carries
+   `binding: { kind: "none" }`. `registrations.ts` states this explicitly: it is
+   "explicitly UNBOUND: the existing single-model status adapter cannot validate
+   OPD's two-model receipt; never reported CURRENT." So the predecessor OPD
+   target is not a usable route to a strict CURRENT for OPD-03 either.
+3. **Consequently no composed receipt, no independent acceptance and no strict
+   CURRENT for OPD-03 C4.** `freshness-status.ts` reports `currentSubjectCount:
+   30` with `"CURRENT": 0` in its strict tally for the evaluated set, and
+   refuses an empty selection: `--strict` →
+   `error: --strict requires a non-empty --require selection; an empty selection
+   is not success`. There is no OPD-03 C4 subject ID to pass to `--require`.
+4. The W4 ACT-scoped successor target (A02 source admission + selected
+   executable campaign + independent receipt acceptance + status registration +
+   receipt execution on the exact clean subject) was **NOT built**.
+
+### A.12.3 Exact reopen conditions
+
+- Build and commit the versioned OPD-03 C4 successor qualification subject on the
+  incumbent `ACT_LOCAL_QUALIFICATION` + composed-receipt pattern already used by
+  `espc02`, `sdt05`, `iwad01`, `ctx01c2` and `tdi01c3` in
+  `tools/formal-verification/status/` (receipt module, composed binding kind with
+  independent acceptance, `registrations.ts` entry, composed-proof-family
+  wiring), binding: the C4 model (`1c50fa47…`) with its verified count (47), the
+  compiled oracle harness + the 78-row roster, the strict comparator
+  (`opd03-c4-correspondence.strict.test.ts`), the repair-era production inputs,
+  and the pinned Elm artifact digest `ee174424…`.
+- Execute that campaign on the exact clean committed subject, then run
+  `bun tools/formal-verification/status/freshness-status.ts --strict --require
+  <opd03c4 subject id>` and require exit 0 with literal `CURRENT` for the
+  evaluated HEAD/tree, including the execution-vs-attachment commit identity
+  reconciliation the ACT requires.
+- Then commit the sealed report and `SHA256SUMS` for that subject and re-prove
+  strict CURRENT after the evidence publication.
+
+This is unfinished work inside the authorised scope, not an external
+prerequisite, and it is reported as such: **OPD03-C4-NATIVE is NOT complete and
+NOT attested.**
+
