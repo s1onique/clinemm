@@ -284,14 +284,20 @@ const SEMANTIC_ARMS: readonly SemanticArm[] = [
 for (const arm of SEMANTIC_ARMS) {
 	const rows = new Map(base.rows)
 	for (const [k, v] of Object.entries(arm.overrides)) rows.set(k, v)
+	// CHANGED BYTE DIGEST over the doctored compiled-rows map: a semantic arm
+	// whose override did not actually change the map cannot count as a kill
+	// (this is the same vacuity guard the parser arms carry).
+	const baselineRowsSha = sha256Hex(JSON.stringify([...base.rows].sort()))
+	const mutatedRowsSha = sha256Hex(JSON.stringify([...rows].sort()))
+	const changed = mutatedRowsSha !== baselineRowsSha
 	const gate = routeMod.c6AdditiveGate({ ...base, rows })
 	const failing = gate
 		.filter((r) => !(r.bound && r.expected === r.observed))
 		.map((r) => r.id)
 	const allExpectedFailed = arm.expectFailingRows.every((id) => failing.includes(id))
-	if (!allExpectedFailed) failed += 1
+	if (!allExpectedFailed || !changed) failed += 1
 	lines.push(
-		`control=${arm.id} transform=${JSON.stringify(arm.transform)} failing_rows=${failing.length} expected_failing=${arm.expectFailingRows.join("|")} all_expected_failed=${allExpectedFailed} verdict=${allExpectedFailed ? "PASS" : "FAIL"}`,
+		`control=${arm.id} transform=${JSON.stringify(arm.transform)} baseline_rows_sha=${baselineRowsSha} mutated_rows_sha=${mutatedRowsSha} changed=${changed} overrides=${Object.keys(arm.overrides).length} failing_rows=${failing.length} expected_failing=${arm.expectFailingRows.join("|")} all_expected_failed=${allExpectedFailed} verdict=${allExpectedFailed && changed ? "PASS" : "FAIL"}`,
 	)
 }
 
