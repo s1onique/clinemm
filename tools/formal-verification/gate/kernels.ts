@@ -3640,3 +3640,57 @@ export const OPD_TARGET: OpdTargetSpec = {
 		"tools/formal-verification/gate/kernels.ts",
 	],
 };
+
+// ACT-CLINEMM-OPD-02-C7 W4 — ADDITIVE VERSIONED SUCCESSOR TARGET.
+//
+// `OPD_TARGET` above is preserved BYTE-EXACT: it still binds the frozen C5-C5
+// manifest, which on the current committed subject is RED with nine integrated
+// production-delta mismatches (adjudicated in the C7 w4 mismatch map). This
+// successor target binds the CURRENT committed bytes through the C7 successor
+// manifest + successor admission and — crucially — uses the SHARED W1b trusted
+// dispatcher (`opd02c7.trusted-invocation.ts`) through its native phase driver
+// as its external gate, so a native run actually EXECUTES the same qualifying
+// invocation rather than reading a recorded local GREEN or calling the older
+// C4 route.
+export const OPD_C7_TARGET: OpdTargetSpec = {
+	targetId: "opd02c7-canonical-adversarial-gate",
+	// The five frozen models stay byte-exact and are still verified/audited.
+	models: OPD_TARGET.models,
+	oracle: OPD_TARGET.oracle,
+	oracleSha256: OPD_TARGET.oracleSha256,
+	driver: `${OPD_HERE}/opd02c7.native-phase.ts`,
+	roster: `${OPD_HERE}/opd02c7.conserved-roster.ts`,
+	admission: `${OPD_HERE}/opd02c7.source-admission.ts`,
+	manifest: `${OPD_HERE}/opd02c7.correspondence.manifest.json`,
+	afvRoute: OPD_AFV_ROUTE,
+	afvSpecifiers: OPD_TARGET.afvSpecifiers,
+	mutantIds: OPD_TARGET.mutantIds,
+	mutantDir: OPD_TARGET.mutantDir,
+	forbidTokens: OPD_TARGET.forbidTokens,
+	expectedCorpRows: OPD_CORP_ROW_COUNT,
+	expectedSeamWitnesses: OPD_SEAM_WITNESS_COUNT,
+	externalGates: [
+		{
+			gateId: "c7-native-phase",
+			gate: `${OPD_HERE}/opd02c7.native-phase.ts`,
+			receiptName: "opd02c7-native-phase-receipt.txt",
+			markers: [
+				"OPD_C7_NATIVE_PHASE=PASS",
+				"OPD_C7_VERDICT=ADMITTED_GREEN",
+				"OPD_C7_QUALIFYING=true",
+				"OPD_C7_COMPARE_DISPATCHES=1",
+				"OPD_C7_OBSERVED_ACQUISITIONS=1",
+				"OPD_C7_FAILURES=0",
+			],
+			forbiddenKeys: ["OPD_C7_FAILURE"],
+		},
+	],
+	bindingFiles: [
+		...OPD_TARGET.bindingFiles,
+		`${OPD_HERE}/opd02c7.trusted-invocation.ts`,
+		`${OPD_HERE}/opd02c7.native-phase.ts`,
+		`${OPD_HERE}/opd02c7.source-admission.ts`,
+		`${OPD_HERE}/opd02c7.correspondence.manifest.json`,
+		`${OPD_HERE}/opd02c7.conserved-roster.ts`,
+	],
+};

@@ -77,11 +77,17 @@ import {
 	type VtkAaExternalGateSpec,
 	type VtkAaTargetSpec,
 	OPD_TARGET,
+	OPD_C7_TARGET,
 	OPD_AFV_ROUTE,
 	type OpdExternalGateSpec,
 	type OpdTargetSpec,
 } from "./kernels"
 import { validateOpdSourceManifest, OPD_MUTANT_FILE_BY_ID } from "../verification/opd01c5.source-admission"
+// ACT-CLINEMM-OPD-02-C7 W4 — thin additive successor source admission. It reuses
+// the incumbent validator VERBATIM and only extends the authority map for the C7
+// successor manifest's own newly registered C7 subjects; the incumbent validator
+// and the frozen C5-C5 manifest are untouched.
+import { validateOpdC7SourceManifest } from "../verification/opd02c7.source-admission"
 // ACT-CLINEMM-OPD-01-C5-C1 — the ONE pure (compiled-dist-free) exact identity-set
 // authority shared with the correspondence driver + the trusted AFV digest/route
 // helpers. Neither import pulls the compiled @cline dist, so the native gate can
@@ -11340,6 +11346,20 @@ export interface OpdSourceAdmissionPreflightResult {
 	readonly manifestSha256: string
 }
 
+// ACT-CLINEMM-OPD-02-C7 W4 — PER-TARGET source-admission validator selection.
+//
+// The incumbent validator remains the default for every pre-existing target
+// (including the frozen `OPD_TARGET`), so no inherited admission is weakened.
+// Only the additive C7 successor target selects the successor admission, which
+// is the incumbent validator invoked with the extended authority map.
+const OPD_MANIFEST_VALIDATOR_BY_TARGET: Readonly<Record<string, typeof validateOpdSourceManifest>> = {
+	[OPD_C7_TARGET.targetId]: validateOpdC7SourceManifest,
+}
+
+export function opdManifestValidatorFor(target: OpdTargetSpec): typeof validateOpdSourceManifest {
+	return OPD_MANIFEST_VALIDATOR_BY_TARGET[target.targetId] ?? validateOpdSourceManifest
+}
+
 export function opdSourceAdmissionPreflight(
 	target: OpdTargetSpec,
 	seam?: OpdQualifySeam,
@@ -11358,7 +11378,7 @@ export function opdSourceAdmissionPreflight(
 		}
 		manifestText = read(manifestPath)
 	}
-	const verdict = validateOpdSourceManifest(manifestText, repoRoot)
+	const verdict = opdManifestValidatorFor(target)(manifestText, repoRoot)
 	if (!verdict.ok) {
 		throw new GateFailure("OPD_A02_SOURCE_ADMISSION", verdict.reasons.join("; "))
 	}
@@ -11380,8 +11400,16 @@ export function opdUnscopedEarlySourceAdmissionPreflight(
 	return selection
 }
 
-export function qualifyOpdTarget(runDir: string, runner?: OpdGateRunner, afvRunner?: OpdAfvRunner, seam?: OpdQualifySeam): OpdQualificationSummary {
-	const target = OPD_TARGET
+export function qualifyOpdTarget(
+	runDir: string,
+	runner?: OpdGateRunner,
+	afvRunner?: OpdAfvRunner,
+	seam?: OpdQualifySeam,
+	// ACT-CLINEMM-OPD-02-C7 W4 — the target is an explicit parameter so the
+	// additive C7 successor target runs the SAME native qualification body as the
+	// frozen OPD_TARGET. The default preserves every incumbent caller byte-exactly.
+	target: OpdTargetSpec = OPD_TARGET,
+): OpdQualificationSummary {
 	// ACT-CLINEMM-OPD-01-C5-C3 — FAIL-FAST source-admission PREFLIGHT, BEFORE any
 	// costly layer. Optimisation only; the native A02 admission block below stays
 	// the real seam.
@@ -11428,7 +11456,7 @@ export function qualifyOpdTarget(runDir: string, runner?: OpdGateRunner, afvRunn
 		throw new GateFailure("OPD_A02_SOURCE_ADMISSION", `manifest is missing: ${target.manifest}`)
 	}
 	const manifestText = read(manifestPath)
-	const verdict = validateOpdSourceManifest(manifestText, ROOT)
+	const verdict = opdManifestValidatorFor(target)(manifestText, ROOT)
 	if (!verdict.ok) {
 		throw new GateFailure("OPD_A02_SOURCE_ADMISSION", verdict.reasons.join("; "))
 	}
@@ -11487,16 +11515,15 @@ export function opdScopeSelection(kernelSelector: string | null): RidScopeSelect
 	return { run: false, reason: `SCOPED_KERNEL_SELECTION_EXCLUDES_OPD:${kernelSelector}` }
 }
 
-function opdMain(): number {
+function opdMain(target: OpdTargetSpec = OPD_TARGET): number {
 	const targetId = ONLY_TARGET!
 	const work = mkdtempSync(join(tmpdir(), "vtk-opd-gate-"))
 	fmt(`OPD target qualification  mode=${ADVERSARIAL ? "adversarial" : "qualify"}  target=${targetId}`)
 	const out: string[] = []
 	try {
-		if (targetId !== OPD_TARGET.targetId) {
+		if (targetId !== target.targetId) {
 			throw new GateFailure("MANIFEST", `unknown target '${targetId}'`)
 		}
-		const target = OPD_TARGET
 		const runDir = opdRunDirOrFail()
 		fmt(`  run dir: ${runDir}`)
 		const q = qualifyOpdTarget(runDir)
@@ -11561,6 +11588,10 @@ function main(): number {
 		if (ONLY_TARGET === VTK_09_PUBLICATION_FENCING_TARGET.targetId) return vtk09Main()
 		if (ONLY_TARGET === VTK_AA_01_TARGET.targetId) return aa01Main()
 		if (ONLY_TARGET === OPD_TARGET.targetId) return opdMain()
+		// ACT-CLINEMM-OPD-02-C7 W4 — the additive successor target runs the SAME
+		// native qualification body, with the successor manifest/admission and the
+		// shared W1b dispatcher as its external gate.
+		if (ONLY_TARGET === OPD_C7_TARGET.targetId) return opdMain(OPD_C7_TARGET)
 		return ridMain()
 	}
 	const work = mkdtempSync(join(tmpdir(), "vtk03-gate-"))
