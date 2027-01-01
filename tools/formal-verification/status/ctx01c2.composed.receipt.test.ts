@@ -32,7 +32,15 @@ import {
 	SELECTIVE_CTX01_C2_EVIDENCE_ROOT,
 } from "./selective-requalify.ts";
 
-const FOREIGN_FAMILIES = ["ESPC-02", "SDT-05", "SDT-02", "IWAD-01", "TWL-TL01", "IEBC-01-C9"] as const;
+const FOREIGN_FAMILIES = [
+	"ESPC-02",
+	"SDT-05",
+	"SDT-02",
+	"IWAD-01",
+	"TWL-TL01",
+	"IEBC-01-C9",
+	"TDI-01-C3",
+] as const;
 const FOREIGN_SUBJECT_IDS = [
 	"espc02.epistemic-progress-authority",
 	"sdt05.exact-content-search",
@@ -40,6 +48,32 @@ const FOREIGN_SUBJECT_IDS = [
 	"iwad01.initial-work-allocation-determinism",
 	"twl-tl01.terminal-liveness-and-qualification-admission",
 	"iebc01.c9.composed",
+	"tdi01c3.trusted-toolchain-dependency-injection",
+] as const;
+
+// ACT-CLINEMM-CTX-01-C3 — the independently frozen EXPECTED closed union:
+// the upstream seven composed families plus the bounded CTX family. Cardinality,
+// exact membership, subject uniqueness and discriminator uniqueness are all
+// asserted against this roster rather than against the array under test.
+const EXPECTED_UNION_KINDS = [
+	"espc-composed-proof-receipt",
+	"sdt05-composed-proof-receipt",
+	"sdt02-composed-proof-receipt",
+	"iwad01-composed-proof-receipt",
+	"twl-tl01-composed-proof-receipt",
+	"iebc01-c9-composed-proof-receipt",
+	"tdi01c3-composed-proof-receipt",
+	"ctx01c2-composed-proof-receipt",
+] as const;
+const EXPECTED_UNION_SUBJECTS = [
+	"espc02.epistemic-progress-authority",
+	"sdt05.exact-content-search",
+	"sdt02.revision-safe-formatter",
+	"iwad01.initial-work-allocation-determinism",
+	"twl-tl01.terminal-liveness-and-qualification-admission",
+	"iebc01.c9.composed",
+	"tdi01c3.trusted-toolchain-dependency-injection",
+	"ctx01c2.bounded-context-accounting",
 ] as const;
 
 const emptyEvidence: Ctx01c2ComposedEvidenceView = { readText: () => null, sha256: () => null };
@@ -52,8 +86,8 @@ const parse = (text: string) =>
 	parseCtx01c2ComposedReceipt(text, { evidence: emptyEvidence, provenance: emptyProvenance });
 
 describe("CTX composed family census", () => {
-	it("adds exactly one composed family and preserves every foreign adapter", () => {
-		expect(COMPOSED_PROOF_FAMILY_ADAPTERS.length).toBe(7);
+	it("holds exactly the frozen eight-family union and preserves every foreign adapter", () => {
+		expect(COMPOSED_PROOF_FAMILY_ADAPTERS.length).toBe(8);
 		const subjects = COMPOSED_PROOF_FAMILY_ADAPTERS.map((a) => a.subjectId);
 		expect(subjects).toContain(CTX01C2_COMPOSED_SUBJECT_ID);
 		expect(new Set(subjects).size).toBe(subjects.length);
@@ -61,6 +95,12 @@ describe("CTX composed family census", () => {
 		expect(kinds).toContain(CTX01C2_COMPOSED_BINDING_KIND);
 		expect(new Set(kinds).size).toBe(kinds.length);
 		for (const id of FOREIGN_SUBJECT_IDS) expect(subjects).toContain(id);
+		// EXACT membership against the independently frozen union (not the array
+		// under test): no unknown family, no omitted foreign family, no duplicate.
+		expect([...kinds].sort()).toEqual([...EXPECTED_UNION_KINDS].sort());
+		expect([...subjects].sort()).toEqual([...EXPECTED_UNION_SUBJECTS].sort());
+		expect(new Set(kinds).size).toBe(EXPECTED_UNION_KINDS.length);
+		expect(new Set(subjects).size).toBe(EXPECTED_UNION_SUBJECTS.length);
 	});
 
 	it("dispatches the CTX binding discriminator and keeps foreign dispatch", () => {

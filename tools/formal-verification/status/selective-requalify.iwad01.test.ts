@@ -400,16 +400,17 @@ test("IWAD01-A1 exactly ONE IWAD subject is registered with the full declared sc
 			i.path.endsWith("iwad01c7.commit-identity-binding.dfy"),
 		),
 	).toBe(true);
-	// The closed adapter set holds SIX unique registered discriminator/subject pairs
-	// (ESPC-02, SDT-05, SDT-02, IWAD-01, TWL-TL01, IEBC-01-C9). The five incumbents
-	// are conserved verbatim and exactly ONE IEBC adapter was added.
-	expect(COMPOSED_PROOF_FAMILY_ADAPTERS.length).toBe(6);
+	// The closed adapter set holds EIGHT unique registered discriminator/subject
+	// pairs (ESPC-02, SDT-05, SDT-02, IWAD-01, TWL-TL01, IEBC-01-C9, TDI-01-C3,
+	// CTX-01-C2). The incumbents are conserved verbatim and each added family
+	// occupies exactly one slot.
+	expect(COMPOSED_PROOF_FAMILY_ADAPTERS.length).toBe(8);
 	expect(
 		new Set(COMPOSED_PROOF_FAMILY_ADAPTERS.map((a) => a.bindingKind)).size,
-	).toBe(6);
+	).toBe(8);
 	expect(
 		new Set(COMPOSED_PROOF_FAMILY_ADAPTERS.map((a) => a.subjectId)).size,
-	).toBe(6);
+	).toBe(8);
 	expect(
 		COMPOSED_PROOF_FAMILY_ADAPTERS.filter(
 			(a) => a.subjectId === "iebc01.c9.composed",
