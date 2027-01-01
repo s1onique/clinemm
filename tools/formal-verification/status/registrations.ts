@@ -98,6 +98,20 @@ import {
 	TDI01_C3_COMPOSED_SUBJECT_ID,
 	TDI01_C3_FINAL_PHASE_ID,
 } from "../verification/tdi01c3.composed.roster.ts";
+import { OPD02_C10_COMPOSED_BINDING_KIND } from "./opd02c10.composed.receipt.ts";
+import {
+	OPD02_C10_COMPOSED_ENTRYPOINT,
+	OPD02_C10_COMPOSED_EVIDENCE_ROOT,
+	OPD02_C10_COMPOSED_EXECUTION_OWNER_ACT_ID,
+	OPD02_C10_COMPOSED_PHASE_ROSTER,
+	OPD02_C10_COMPOSED_RECEIPT_FILENAME,
+	OPD02_C10_COMPOSED_RECEIPT_SCHEMA,
+	OPD02_C10_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	OPD02_C10_COMPOSED_SCOPE,
+	OPD02_C10_COMPOSED_SOURCE_INPUTS,
+	OPD02_C10_COMPOSED_SUBJECT_ID,
+	OPD02_C10_FINAL_PHASE_ID,
+} from "../verification/opd02c10.composed.roster.ts";
 import {
 	IEBC01_C9_COMPOSED_EVIDENCE_ROOT as IEBC01_C9_COMPOSED_EVIDENCE_ROOT_FOR_STATUS,
 	IEBC01_C9_COMPOSED_PHASE_ROSTER,
@@ -2022,6 +2036,67 @@ export const TDI01_C3_REQUIRED_PHASE_SCOPES: readonly string[] = [
 	TDI01_C3_FINAL_PHASE_ID,
 ];
 
+/**
+ * ACT-CLINEMM-OPD-02-C10 — ONE bounded native OPD02 composed qualification
+ * subject (`opd02c10.canonical-adversarial-gate`).
+ *
+ * Enrollment only. It declares the typed subject, the ORDERED phase roster, the
+ * committed whole-file input closure and the confined ACT-owned evidence root;
+ * the recorded historical disposition is NOT_QUALIFIED because no independent
+ * acceptance exists yet. CURRENT is never claimed by a registration.
+ */
+export const OPD02_C10_SUBJECT_ID = OPD02_C10_COMPOSED_SUBJECT_ID;
+export const OPD02_C10_CANONICAL_SCOPE = OPD02_C10_COMPOSED_SCOPE;
+export const OPD02_C10_COMPOSED_REQUIRED_INPUTS: readonly RequiredInput[] =
+	OPD02_C10_COMPOSED_SOURCE_INPUTS.map((s) => ({ path: s.path, role: s.role }));
+export const OPD02_C10_REQUIRED_PHASE_SCOPES: readonly string[] = [
+	...OPD02_C10_COMPOSED_PHASE_ROSTER,
+	OPD02_C10_FINAL_PHASE_ID,
+];
+
+function buildOpd02c10Registrations(): Registration[] {
+	return [
+		{
+			subjectId: OPD02_C10_SUBJECT_ID,
+			family: "OPD-02-C10",
+			kind: "ACT_LOCAL_QUALIFICATION",
+			declaredScope: OPD02_C10_CANONICAL_SCOPE,
+			historical: {
+				// No native composed acceptance exists yet and CURRENT is NOT claimed.
+				disposition: "NOT_QUALIFIED",
+				earnedLevel: null,
+				scope: OPD02_C10_CANONICAL_SCOPE,
+				evidenceRoot: OPD02_C10_COMPOSED_EVIDENCE_ROOT,
+			},
+			binding: {
+				kind: OPD02_C10_COMPOSED_BINDING_KIND,
+				receiptPath: `${OPD02_C10_COMPOSED_EVIDENCE_ROOT}/native/${OPD02_C10_COMPOSED_RECEIPT_FILENAME}`,
+				qualificationScope: OPD02_C10_CANONICAL_SCOPE,
+				requiredScopes: OPD02_C10_REQUIRED_PHASE_SCOPES,
+				requiredInputs: OPD02_C10_COMPOSED_REQUIRED_INPUTS,
+				subjectId: OPD02_C10_COMPOSED_SUBJECT_ID,
+				schema: OPD02_C10_COMPOSED_RECEIPT_SCHEMA,
+				schemaVersion: OPD02_C10_COMPOSED_RECEIPT_SCHEMA_VERSION,
+				requiredPhases: [...OPD02_C10_COMPOSED_PHASE_ROSTER],
+				finalPhaseId: OPD02_C10_FINAL_PHASE_ID,
+				executionOwnerAct: OPD02_C10_COMPOSED_EXECUTION_OWNER_ACT_ID,
+				confinedEvidenceRoot: OPD02_C10_COMPOSED_EVIDENCE_ROOT,
+			},
+			dependencies: [],
+			requalificationEntry: `bun ${OPD02_C10_COMPOSED_ENTRYPOINT}`,
+			requiredDafnyVersion: GATE_PINNED_DAFNY_VERSION,
+			requireSolverIdentity: true,
+			selectedEnvironment: `pinned-nix-flake:${GATE_FLAKE_LOCK_PATH}`,
+			readinessPrerequisites: [
+				OPD02_C10_COMPOSED_ENTRYPOINT,
+				GATE_FLAKE_NIX_PATH,
+				GATE_FLAKE_LOCK_PATH,
+				GATE_PACKAGE_JSON_PATH,
+			],
+		},
+	];
+}
+
 function buildTdi01C3Registrations(): Registration[] {
 	return [
 		{
@@ -2274,6 +2349,7 @@ export function buildRegistrations(): Registration[] {
 		...buildTdi01C3Registrations(),
 		...buildCtx01c2Registrations(),
 		...buildAlm05Registrations(),
+		...buildOpd02c10Registrations(),
 		...buildNonGateRegistrations(),
 	];
 }

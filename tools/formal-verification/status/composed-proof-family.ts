@@ -187,6 +187,23 @@ import {
 	TDI01_C3_COMPOSED_SUBJECT_ID,
 	TDI01_C3_FINAL_PHASE_ID,
 } from "../verification/tdi01c3.composed.roster.ts";
+import {
+	OPD02_C10_COMPOSED_PHASE_ROSTER,
+	OPD02_C10_COMPOSED_RECEIPT_SCHEMA,
+	OPD02_C10_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	OPD02_C10_COMPOSED_SCOPE,
+	OPD02_C10_COMPOSED_SOURCE_INPUTS,
+	OPD02_C10_COMPOSED_SUBJECT_ID,
+	OPD02_C10_COMPOSED_EXECUTION_OWNER_ACT_ID,
+	OPD02_C10_COMPOSED_EVIDENCE_ROOT,
+	OPD02_C10_COMPOSED_ENTRYPOINT,
+	OPD02_C10_COMPOSED_RECEIPT_FILENAME,
+	OPD02_C10_FINAL_PHASE_ID,
+} from "../verification/opd02c10.composed.roster.ts";
+import {
+	OPD02_C10_COMPOSED_BINDING_KIND,
+	parseOpd02C10ComposedReceipt,
+} from "./opd02c10.composed.receipt.ts";
 
 /** Evidence view shared by both composed families (identical shape). */
 export interface ComposedProofEvidenceView {
@@ -1297,7 +1314,38 @@ const OPD03_C8_ADAPTER: ComposedProofFamilyAdapter = {
 	},
 };
 
-/** The EXACT closed set of known composed families (ten, never more). */
+/**
+ * ACT-CLINEMM-OPD-02-C10 — the bounded OPD02 composed-proof family adapter.
+ *
+ * NARROW: one typed subject (`opd02c10.canonical-adversarial-gate`), one frozen
+ * ORDERED phase roster, one committed whole-file source-input closure and the
+ * family's own confined ACT-owned evidence root. Its parser recomputes every
+ * digest, byte count and roster count from the confined persisted artefacts and
+ * the evaluated snapshot; it never trusts a self-asserted verdict.
+ */
+const OPD02_C10_ADAPTER: ComposedProofFamilyAdapter = {
+	bindingKind: OPD02_C10_COMPOSED_BINDING_KIND,
+	subjectId: OPD02_C10_COMPOSED_SUBJECT_ID,
+	scope: OPD02_C10_COMPOSED_SCOPE,
+	schema: OPD02_C10_COMPOSED_RECEIPT_SCHEMA,
+	schemaVersion: OPD02_C10_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	phaseRoster: OPD02_C10_COMPOSED_PHASE_ROSTER,
+	finalPhaseId: OPD02_C10_FINAL_PHASE_ID,
+	requiredPhaseScopes: [...OPD02_C10_COMPOSED_PHASE_ROSTER, OPD02_C10_FINAL_PHASE_ID],
+	requiredInputs: OPD02_C10_COMPOSED_SOURCE_INPUTS.map((s) => ({
+		path: s.path,
+		role: s.role,
+	})),
+	entrypoint: OPD02_C10_COMPOSED_ENTRYPOINT,
+	receiptFilename: OPD02_C10_COMPOSED_RECEIPT_FILENAME,
+	notIndexedReasonCode: "OPD02C10_BINDING_ACCEPTANCE_NOT_INDEXED",
+	custodyCodePrefix: "OPD02C10",
+	executionOwnerAct: OPD02_C10_COMPOSED_EXECUTION_OWNER_ACT_ID,
+	confinedEvidenceRoot: OPD02_C10_COMPOSED_EVIDENCE_ROOT,
+	parseReceipt: (text, options) => parseOpd02C10ComposedReceipt(text, options),
+};
+
+/** The EXACT closed set of known composed families (eleven, never more). */
 export const COMPOSED_PROOF_FAMILY_ADAPTERS: readonly ComposedProofFamilyAdapter[] =
 	[
 		ESPC02_ADAPTER,
@@ -1310,6 +1358,7 @@ export const COMPOSED_PROOF_FAMILY_ADAPTERS: readonly ComposedProofFamilyAdapter
 		CTX01C2_ADAPTER,
 		ALM05_ADAPTER,
 		OPD03_C8_ADAPTER,
+		OPD02_C10_ADAPTER,
 	];
 
 /** Dispatch by the registered binding discriminator; unknown kind -> null. */
