@@ -1,0 +1,22 @@
+# OPD-03 C4 native subject - committed whole-file closure:
+1c50fa47419b89746e462ab5e586dd93e5b09ae3822b6929adc405c901e5a46e  tools/formal-verification/verification/opd03c4.lifecycle-authority.dfy
+5f449f90718796d070c1a3cce7673f9ed8dc66fd35f3ccac73076ba22985d890  tools/formal-verification/verification/opd03c4.compiled-oracle.harness.dfy
+fc22bea07737cd2a91ecb21b720c0fb1978f84236c781daa420221cb5a9824bf  tools/formal-verification/verification/opd03c4.oracle-rows.txt
+7b8c52c03a32db92f425b6af561c13157fff2704ad1d9db08be074ea08f82cb3  tools/formal-verification/verification/opd03c4.mutants.ts
+d3a415cefab7d6219e78ff55a727eb282adeebc54b8822e956219eee74960e41  apps/vscode/src/sdk/__tests__/opd03-c4-correspondence.strict.test.ts
+01375dd843cc8106f333de7a193153a37176f9c746c33d846e3aeb49e5425b00  apps/vscode/src/sdk/__tests__/opd03-c4-e21.transient-availability.test.ts
+25a15925558999645386d2dc8b1142e80af78ca024bf849f14ef0174d6ee2d1c  apps/vscode/src/sdk/__tests__/opd03-c4-r2-lifecycle-authority.test.ts
+4d6bf942f7ab0b913214fadb502af27dbec43a49e8cb57758121796494d9ff59  apps/vscode/src/sdk/__tests__/opd03-c4-r3-durable-monotone-budget.test.ts
+da3fdb1f0c4169fe8cefecca21a87398e40424e7474b8c8d61adb35e4e944fd4  apps/vscode/src/sdk/__tests__/opd03-c4-e19.retained-receipt-path-c.test.ts
+e7d38249ffbaf7a89e9897c931aeaf02d41815017b7933a4e25765b6a74f57bd  apps/vscode/elm/pause-authority/src/Domain.elm
+19ef44eb49f88d633e3ee4a504fd97dda7c295f3dafa3dae34b7690f62fae3de  apps/vscode/elm/pause-authority/src/Policy.elm
+5cebb55273a055e86b1e756c74b85df948097e355699620beab4d78d7d6d6008  apps/vscode/elm/pause-authority/src/Codec.elm
+68ac6a26f181f6b40bb35ed4e5c71f17ba9a100616780d36c30da4acb8c300bc  apps/vscode/elm/pause-authority/src/Main.elm
+a23c1408ac028218c66e47c8a6951b7c63714bfb8933f1d27016d27d0b91fb54  apps/vscode/elm/pause-authority/elm.json
+d2e0b1f78240d5954f5e39d4d89b9fd77ab75dc8e0d1f2f1ce3e685cb4209ae8  apps/vscode/elm/pause-authority/vendor/pause-authority.js.sha256
+a18283a899ae4584acd3810af7a4034143a31cc55599930dfff43663ef7a476e  apps/vscode/src/sdk/pause-authority-elm.ts
+7fbd0142010773677653897a272bf3e79ea4b330578981be7c4f14ffa560c242  apps/vscode/src/sdk/sdk-session-event-coordinator.ts
+
+# Evidence file hashes (this directory, excluding MANIFEST.txt):
+8c24ab43cc98735e278eb4babb7591fbdc4bf36b672c56b0049362a3598bbd31  verification.log
+1297ed1d58ce6568d145ee3414e65dd7ed8f4a23cac0004b9c6dbb7dc729577e  terminal-report.md

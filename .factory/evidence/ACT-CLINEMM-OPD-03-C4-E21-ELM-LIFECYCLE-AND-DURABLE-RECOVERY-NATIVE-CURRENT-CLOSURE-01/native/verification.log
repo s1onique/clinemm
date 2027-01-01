@@ -1,0 +1,28 @@
+# OPD-03 C4 native qualification — verification log
+# ACT-CLINEMM-OPD-03-C4-E21-ELM-LIFECYCLE-AND-DURABLE-RECOVERY-NATIVE-CURRENT-CLOSURE-01
+# Execution subject: 6a1069c2276d6b8a7be4fbcd10fa6ed48f87dbac
+#
+# Effective toolchain observed at execution time:
+#   $ dafny --version
+#   4.11.0
+#
+# SCOPE LIMITATION (honest): no independent z3 executable is on PATH in this
+# environment, so an effective SMT-solver VERSION identity could not be
+# observed. The registration therefore declares requireSolverIdentity=false,
+# which the incumbent status authority reports as a typed NOT_APPLICABLE
+# exclusion ("solver identity explicitly excluded by the registration"). No
+# solver version is asserted anywhere in this evidence.
+
+[model] tools/formal-verification/verification/opd03c4.lifecycle-authority.dfy
+$ dafny verify tools/formal-verification/verification/opd03c4.lifecycle-authority.dfy
+Dafny program verifier finished with 47 verified, 0 errors
+verify_exit=0
+
+[oracle-harness] tools/formal-verification/verification/opd03c4.compiled-oracle.harness.dfy
+$ dafny verify tools/formal-verification/verification/opd03c4.compiled-oracle.harness.dfy
+Dafny program verifier finished with 4 verified, 0 errors
+verify_exit=0
+
+# Audit (separate from verification; exit 0, 0 findings):
+#   $ dafny audit tools/formal-verification/verification/opd03c4.lifecycle-authority.dfy
+#   Dafny auditor completed with 0 findings

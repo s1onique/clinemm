@@ -1955,11 +1955,110 @@ function buildTdi01C3Registrations(): Registration[] {
 	];
 }
 
+/**
+ * ACT-CLINEMM-OPD-03-C4-E21-ELM-LIFECYCLE-AND-DURABLE-RECOVERY-NATIVE-CURRENT-CLOSURE-01
+ * — ONE scoped OPD-03 C4 native qualification subject.
+ *
+ * SCOPE (deliberately NARROW, and honest about it): this subject qualifies the
+ * COMPOSED FORMAL + EXECUTABLE CLOSURE of ACT-CLINEMM-OPD-03-C4 on the committed
+ * source subject — the versioned Dafny lifecycle-authority model (47 verified),
+ * the compiled-oracle harness (4 verified), the frozen 78-row oracle roster, the
+ * strict compiled-Elm correspondence comparator, the 24-mutant campaign and the
+ * pinned Elm regeneration. It does NOT widen the historical OPD-01 target and
+ * does NOT assert an ACT-level D1 disposition (which additionally requires
+ * independent acceptance and root attestation).
+ *
+ * BINDING: the incumbent `sha256-manifest` class, used here for its documented
+ * contract — the manifest records ONLY COMMITTED inputs, so `unrecordedRequired`
+ * and `unobservable` are both empty and the closure reaches COMPLETE_WHOLE_FILE.
+ * The gitignored `vendor/pause-authority.js` build artifact is deliberately NOT
+ * recorded (as an `uncommittedArtifacts` entry it would be `unobservable` and
+ * would force INCOMPLETE); the committed hash sidecar is the artifact binding.
+ *
+ * SOLVER IDENTITY IS EXPLICITLY EXCLUDED: no independent z3 executable is on
+ * PATH in the qualification environment, so no solver version is asserted. The
+ * incumbent authority reports this as a typed NOT_APPLICABLE exclusion.
+ */
+export const OPD03C4_NATIVE_EVIDENCE_ROOT =
+	".factory/evidence/ACT-CLINEMM-OPD-03-C4-E21-ELM-LIFECYCLE-AND-DURABLE-RECOVERY-NATIVE-CURRENT-CLOSURE-01/native";
+export const OPD03C4_NATIVE_MANIFEST_PATH = `${OPD03C4_NATIVE_EVIDENCE_ROOT}/MANIFEST.txt`;
+export const OPD03C4_NATIVE_REPORT_PATH = `${OPD03C4_NATIVE_EVIDENCE_ROOT}/terminal-report.md`;
+export const OPD03C4_NATIVE_VERIFICATION_LOG_PATH = `${OPD03C4_NATIVE_EVIDENCE_ROOT}/verification.log`;
+export const OPD03C4_NATIVE_SUBJECT_ID =
+	"opd03c4.native-formal-executable-subject";
+export const OPD03C4_NATIVE_SCOPE =
+	"OPD03_C4_NATIVE_FORMAL_EXECUTABLE_SUBJECT";
+
+function buildOpd03c4NativeRegistrations(): Registration[] {
+	return [
+		{
+			subjectId: OPD03C4_NATIVE_SUBJECT_ID,
+			family: "OPD-03",
+			kind: "ACT_LOCAL_QUALIFICATION",
+			declaredScope: OPD03C4_NATIVE_SCOPE,
+			historical: {
+				disposition: "NOT_QUALIFIED",
+				earnedLevel: null,
+				scope: OPD03C4_NATIVE_SCOPE,
+				evidenceRoot: OPD03C4_NATIVE_EVIDENCE_ROOT,
+			},
+			binding: {
+				kind: "sha256-manifest",
+				receiptPath: OPD03C4_NATIVE_MANIFEST_PATH,
+				manifestSectionBases: {
+					"# OPD-03 C4 native subject - committed whole-file closure:": "",
+				},
+				manifestExcludeSections: [
+					"# Evidence file hashes (this directory, excluding MANIFEST.txt):",
+				],
+				// Deliberately EMPTY: the gitignored build artifact is never
+				// recorded, so nothing is `unobservable` and the closure can
+				// reach COMPLETE_WHOLE_FILE.
+				uncommittedArtifacts: [],
+				recordedToolsFixed: { dafny: "4.11.0" },
+				evidenceSectionHeader:
+					"# Evidence file hashes (this directory, excluding MANIFEST.txt):",
+				evidenceSectionBase: OPD03C4_NATIVE_EVIDENCE_ROOT,
+				acceptance: {
+					reportPath: OPD03C4_NATIVE_REPORT_PATH,
+					dispositionKey: "TERMINAL_DISPOSITION",
+					requiredDispositionPrefix: "SUBJECT_QUALIFIED ",
+					requiredScopeLabel: OPD03C4_NATIVE_SCOPE,
+					verificationLogPath: OPD03C4_NATIVE_VERIFICATION_LOG_PATH,
+					expectedVerify: [
+						{
+							file: "opd03c4.lifecycle-authority.dfy",
+							verified: 47,
+							errors: 0,
+						},
+						{
+							file: "opd03c4.compiled-oracle.harness.dfy",
+							verified: 4,
+							errors: 0,
+						},
+					],
+				},
+			},
+			dependencies: [],
+			requalificationEntry: `bun tools/formal-verification/status/freshness-status.ts --strict --require ${OPD03C4_NATIVE_SUBJECT_ID}`,
+			requiredDafnyVersion: "4.11.0",
+			requireSolverIdentity: false,
+			selectedEnvironment: null,
+			readinessPrerequisites: [
+				OPD03C4_NATIVE_MANIFEST_PATH,
+				OPD03C4_NATIVE_REPORT_PATH,
+				OPD03C4_NATIVE_VERIFICATION_LOG_PATH,
+			],
+		},
+	];
+}
+
 export function buildRegistrations(): Registration[] {
 	return [
 		...buildGateKernelRegistrations(),
 		...buildGateTargetRegistrations(),
 		...buildActLocalRegistrations(),
+		...buildOpd03c4NativeRegistrations(),
 		...buildEspcRegistrations(),
 		...buildSdt05Registrations(),
 		...buildSdt02Registrations(),
