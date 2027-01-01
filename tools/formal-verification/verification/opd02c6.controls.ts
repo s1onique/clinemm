@@ -194,6 +194,65 @@ for (const arm of PARSER_ARMS) {
 	)
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// ISOLATED NON-QUALIFYING SEMANTIC COMPARATOR CONTROLS.
+//
+// These drive the ACTUAL additive gate (the same function the qualifying route
+// calls) with a DOCTORED compiled-expectations map, so a valid-shaped WRONG
+// compiled expected value must reach the ACTUAL intended comparator RED at the
+// corresponding row. They are explicitly NON-QUALIFYING: no receipt is minted.
+// ─────────────────────────────────────────────────────────────────────────────
+lines.push("# stage=C6-semantic-comparator-controls")
+
+interface SemanticArm {
+	readonly id: string
+	readonly transform: string
+	readonly overrides: Record<string, string>
+	readonly expectFailingRows: readonly string[]
+}
+
+const SEMANTIC_ARMS: readonly SemanticArm[] = [
+	{
+		id: "C6-CTL-10-wrong-compiled-token",
+		transform: "replace C6T_TOKEN_W426 with a valid-shaped WRONG admitted token",
+		overrides: { C6T_TOKEN_W426: "twl_control_plane_bound_exhausted:WRONG_EXECUTION_QUANTUM" },
+		expectFailingRows: [
+			"C4-03-committed-detail-exact-w426",
+			"C4-10-selected-detail-exact",
+			"C6-MODEL-LEN-W426",
+		],
+	},
+	{
+		id: "C6-CTL-11-wrong-compiled-ceiling",
+		transform: "replace C6T_CEILING 64 with 999 (valid-shaped wrong ceiling)",
+		overrides: { C6T_CEILING: "999" },
+		expectFailingRows: ["C4-21-overlong-nonmember-elided"],
+	},
+	{
+		id: "C6-CTL-12-wrong-compiled-fault-tag",
+		transform: "replace the compiled P5 mismatch fault tag with a different valid tag",
+		overrides: {
+			C6T_P5_MISMATCH:
+				"Opd02PauseAuthority.PauseDiagnosis.DiagnosisIntegrityFault(Opd02PauseAuthority.PauseIntegrityFault.UnrecognizedProducerToken)",
+		},
+		expectFailingRows: ["C4-12-mismatch-fault-typed"],
+	},
+]
+
+for (const arm of SEMANTIC_ARMS) {
+	const rows = new Map(base.rows)
+	for (const [k, v] of Object.entries(arm.overrides)) rows.set(k, v)
+	const gate = routeMod.c6AdditiveGate({ ...base, rows })
+	const failing = gate
+		.filter((r) => !(r.bound && r.expected === r.observed))
+		.map((r) => r.id)
+	const allExpectedFailed = arm.expectFailingRows.every((id) => failing.includes(id))
+	if (!allExpectedFailed) failed += 1
+	lines.push(
+		`control=${arm.id} transform=${JSON.stringify(arm.transform)} failing_rows=${failing.length} expected_failing=${arm.expectFailingRows.join("|")} all_expected_failed=${allExpectedFailed} verdict=${allExpectedFailed ? "PASS" : "FAIL"}`,
+	)
+}
+
 for (const l of lines) console.log(l)
 console.log(
 	`CONTROLS executed=${ARMS.length + PARSER_ARMS.length} dispatcher_arms=${ARMS.length} parser_arms=${PARSER_ARMS.length} failed=${failed}`,

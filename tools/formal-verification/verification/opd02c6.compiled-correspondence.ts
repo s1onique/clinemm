@@ -356,7 +356,7 @@ interface C6Row {
  * A row whose compiled key is absent is reported as PENDING (never a pass), so
  * the denominator can never be inflated.
  */
-function c6AdditiveGate(exp: CompiledExpectations): readonly C6Row[] {
+export function c6AdditiveGate(exp: CompiledExpectations): readonly C6Row[] {
 	const rows: C6Row[] = []
 	const compiled = (key: string): string | undefined => exp.rows.get(key)
 	const push = (
