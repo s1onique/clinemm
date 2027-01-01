@@ -1179,29 +1179,47 @@ purposely failing test there). It is replaced in
 recorded RED note carrying the exact observed output and the reopen condition,
 and the suite is back to **14/14 GREEN** on the committed subject.
 
-### Cause NOT yet established — the decisive next experiment
+### CAUSE ESTABLISHED by an executed discriminator (not a hypothesis)
 
-This is a **leading hypothesis only**, not a repair basis (the ACT forbids
-repairing a leading hypothesis). Two candidate causes:
+The identical witness was re-run with diagnostics explicitly OFF
+(`setModelBehaviorTraceEnabled(false)` + `_resetModelBehaviorTrace()`), same
+adverse field, same real runtime/adapter/translator/coordinator/tracker:
 
-1. the strict closed decoder rejects `applicationOutcome: "requested"`, so
-   `turnAppliedStopRecord()` is `undefined`, and `buildPauseAuthorityFacts`
-   falls back to RETAINED DIAGNOSTIC SNAPSHOTS (which still record an applied
-   stop) — that would make this an **I10** defect (diagnostic-derived
-   authority) surfacing as an I03 symptom; or
-2. the decoder accepts `"requested"` and the resolver maps it to evidence the
-   kernel reads as `applied`, which would be a pure I03 mapping defect.
+| Diagnostic tracing | disposition | cause |
+| --- | --- | --- |
+| **ON** (this harness's default) | `blocked` | `completion_hold_dead_end` → **dead-end credit** |
+| **OFF** | `internal_execution_error` | `no_matching_applied_terminal` → **correct fault** |
 
-DECISIVE EXPERIMENT for the next session: re-run the identical witness with
-diagnostics explicitly OFF (`setModelBehaviorTraceEnabled(false)` +
-`_resetModelBehaviorTrace()`). If the outcome becomes a fault /
-`internal_execution_error`, the cause is the diagnostic fallback (I10); if it
-stays `blocked`, the cause is the I03 mapping. Only then repair the receiving
-boundary.
+```
+[E03-PROBE-OFF] writes: [{"phase":"terminal_non_success",
+  "terminalOutcome":{"kind":"terminal_non_success",
+    "disposition":"internal_execution_error",
+    "cause":"no_matching_applied_terminal",
+    "occurrence":"run_6VsfW1tU"}}]   final phase: terminal_non_success
+```
+
+**THE SAME OPERATIONAL INPUT YIELDS DIFFERENT LIFECYCLE DECISIONS DEPENDING ON
+WHETHER DIAGNOSTIC TRACING IS ENABLED.** The applied-stop authority on this
+route is being supplied by **RETAINED DIAGNOSTIC SNAPSHOTS**: when the strict
+operational applied-stop record is rejected, `buildPauseAuthorityFacts` falls
+back to the retained snapshots and the snapshots authorise the cause.
+
+That is an **I10 violation** ("Diagnostic records … snapshots and optional
+logging never grant action, applied-stop, terminal or success authority"), and
+it surfaces as the I03 symptom. It is exactly the class of defect this ACT
+exists to eliminate: the trace-independence established for the E01 route does
+**not** hold on this requested-only route.
+
+(The temporary probe used to run the discriminator was removed again before
+commit; the suite is back to **14/14 GREEN** and the tree clean. Commit
+`92b22b2ba4d507b9a4dbeb0f3037cd65954aca76`, tree
+`e946fa46899ff24efabe9e60c338bf441f59fe90`.)
 
 Reopen condition: move this witness into an excluded red-only file, confirm the
-RED, establish the cause with the discriminator above, then repair so that a
-non-applied outcome yields **no** completion-dead-end credit.
+RED, then repair the receiving boundary so that a non-applied outcome yields
+**no** completion-dead-end credit AND so that no certificate of applied-stop /
+terminal authority can come from a retained diagnostic snapshot on this (or any)
+route.
 
 **This finding is a P0 for the ACT** (weakened termination authority: the
 applied-stop requirement of I03 is not enforced at the receiving boundary).
