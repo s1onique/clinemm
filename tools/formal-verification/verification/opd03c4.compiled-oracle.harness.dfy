@@ -93,10 +93,28 @@ module Opd03C4OracleHarness {
     else KernelExecutionFailure
   }
 
-  // 8 diagnoses (Applied accepted, Applied other, and all SIX integrity
-  // faults including KernelExecutionFailure) x 6 host-fact profiles
-  // = 48 frozen rows. Every expected value is the verified model's own
-  // `Decide` output.
+  // ── the PRODUCTION-SHAPED inputs: provenance -> derived diagnosis ──
+  function ProvenanceTag(p: Provenance): string {
+    match p
+    case PRequestedOnly => "requested_only"
+    case PAppliedCommitted(o) => if o == 0 then "applied_committed:occurrence0" else "applied_committed:occurrence1"
+    case PMissing => "missing"
+    case PAmbiguous => "ambiguous"
+  }
+
+  function ProvenanceAt(i: nat): Provenance {
+    if i == 0 then PRequestedOnly
+    else if i == 1 then PAppliedCommitted(0)
+    else if i == 2 then PAppliedCommitted(1)
+    else if i == 3 then PMissing
+    else PAmbiguous
+  }
+
+  // BLOCK A — 8 diagnoses x 6 host-fact profiles = 48 frozen rows.
+  // BLOCK B — 5 provenances x 6 host-fact profiles = 30 frozen rows, where the
+  // kernel request's accepted occurrence is the host fact's accepted
+  // occurrence and the diagnosis is DERIVED by the model, not assumed.
+  // Total 78 rows. Every expected value is the verified model's own output.
   method Main() {
     var i := 0;
     while i < 8 {
@@ -104,10 +122,22 @@ module Opd03C4OracleHarness {
       while k < 6 {
         var d := DiagnosisAt(i);
         var h := Profile(k);
-        print DiagnosisTag(d), " || ", FactsTag(h), " => ", EffectTag(Decide(d, h)), "\n";
+        print "diagnosis:", DiagnosisTag(d), " || ", FactsTag(h), " => ", EffectTag(Decide(d, h)), "\n";
         k := k + 1;
       }
       i := i + 1;
+    }
+    var j := 0;
+    while j < 5 {
+      var m := 0;
+      while m < 6 {
+        var hf := Profile(m);
+        var req := KernelRequest(hf.acceptedOccurrence, ProvenanceAt(j));
+        print "provenance:", ProvenanceTag(req.provenance), " || ", FactsTag(hf), " => ",
+          EffectTag(Decide(DeriveDiagnosis(req), hf)), "\n";
+        m := m + 1;
+      }
+      j := j + 1;
     }
   }
 }
