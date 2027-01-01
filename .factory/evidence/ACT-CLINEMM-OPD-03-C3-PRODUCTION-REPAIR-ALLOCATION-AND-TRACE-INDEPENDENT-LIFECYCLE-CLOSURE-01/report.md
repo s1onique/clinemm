@@ -1229,3 +1229,90 @@ applied-stop requirement of I03 is not enforced at the receiving boundary).
 
 
 
+
+## S5 addendum, part 8 — E03/I10 REPAIR DELIVERED, E03 GREEN
+
+Commit **`258c3fd1dac9443e0cd6af6d48a9b1f29d58c097`** (tree
+`6810743c074e7996a04a2310388bad66ed6ff842`), working tree clean.
+
+### The production repair
+
+`apps/vscode/src/sdk/turn-abort-origin.ts` → `buildPauseAuthorityFacts`.
+
+The function previously fell through to `lookupSnapshotsForOccurrence` (the
+RETAINED DIAGNOSTIC SNAPSHOTS) whenever the operational applied-stop fact was
+absent, and rebuilt `unique` applied evidence from them. Because snapshots
+exist only while diagnostic tracing is enabled, that made the lifecycle
+decision depend on the diagnostic setting — the executed discriminator in part
+7. The fallback is removed: an absent operational fact is now the FAIL-CLOSED
+closed evidence state `{ state: "none" }`.
+
+The now-unused helper `readDeclaredDecisionFacts` was deleted with it (it was
+referenced only from that fallback and would otherwise be an unused-symbol
+typecheck failure). The comment left in place records the invariant and the
+discriminator so the fallback cannot be silently reintroduced.
+
+Why the operational fact is absent in the E03 case: the strict closed decoder
+`readAppliedStopRecord` (`message-translator.ts:252`) accepts
+`applicationOutcome` ONLY as `applied` or `not_applied`, so a `requested`-only
+stop is REJECTED — correct — and the evidence must then fail closed rather
+than be reconstructed from diagnostics.
+
+### The E03 witness is now a real, passing test
+
+`apps/vscode/src/sdk/__tests__/task-work-ledger.completion-hold-dead-end05.host-lifecycle.test.ts`
+— "OPD-03 C3 E03 — a REQUESTED-ONLY stop earns no completion-dead-end credit".
+It takes the runtime's OWN terminal event from the SAME real run (same report,
+same blocker, same owner) and downgrades the applied-stop record to
+`applicationOutcome: "requested"`, then drives the real adapter, translator,
+coordinator and tracker.
+
+Observed GREEN, verbatim:
+
+```
+[E03] writes: [{"phase":"terminal_non_success","writerId":"session-event-turn-complete-terminal-non-success","terminalOutcome":{"kind":"terminal_non_success","disposition":"internal_execution_error","cause":"no_matching_applied_terminal","occurrence":"run_89VuvuT6"}}] final phase: terminal_non_success
+✓ task-work-ledger.completion-hold-dead-end05.host-lifecycle.test.ts (15 tests)
+Tests  15 passed (15)
+```
+
+### Before vs after — the repair changes the relevant behaviour
+
+| | disposition | cause |
+| --- | --- | --- |
+| **BEFORE** | `blocked` | `completion_hold_dead_end` (dead-end credit — I03 violation) |
+| **AFTER** | `internal_execution_error` | `no_matching_applied_terminal` (honest fail-closed) |
+
+Asserted: no `"disposition":"blocked"`, no `completion_hold_dead_end`,
+YES `internal_execution_error`, YES `no_matching_applied_terminal`, no
+`completed`, no `resumable`. A genuine APPLIED stop still resolves through the
+operational fact — E01 (diagnostics ON) remains GREEN inside the same 15/15
+suite, so the trace-independent path is preserved, not bypassed.
+
+### Gates executed on the repaired subject (all PASS)
+
+| Command | Result |
+| --- | --- |
+| `bun run verify:turn-phase-contract` | PASS — 14 eligible claims, 14 executable PASS, 0 failed, 0 gaps |
+| `bun run verify:lifecycle-transition-contract` | PASS — 4 transitions Mermaid synchronized; Chart 04/01/02 projections PASS |
+| `bun run verify:completion-presentation-contract` | PASS — 7 claims, 7 PASS; NEG-01/02/03 controls PASS |
+| `apps/vscode` `bun run check-types` | exit 0 (protos regenerated in place; tree still clean) |
+
+### Residual owed inside this item (honest)
+
+1. The repair **invalidates the predecessor source-bound CQ subjects** that
+   reference `turn-abort-origin.ts` — `opd01c5.source-admission.ts` plus the
+   `opd01c3c1/3c2/3c3/3c8` and `opd01c5c1/5c2/5c3/5c4/5c5` correspondence
+   manifests, the `opd01c3c*` formal-verify harnesses,
+   `opd02c1.compiled-correspondence`, `iwad01.composed.roster`. They must be
+   recorded **STALE/UNKNOWN** and honestly rebound — never relabelled CURRENT.
+   **NOT yet done.**
+2. The remaining E01–E26 rows and the affected incumbent conservation suites
+   have **not** been re-run on this exact repaired subject; only the
+   host-lifecycle suite, the three contract verifiers and the typecheck were.
+3. **E21** remains NOT_EXECUTED; **W3** (`OPD03-C3-FORMAL`) and **W4**
+   (`OPD03-C3-NATIVE`) remain NOT_EXECUTED.
+4. This addendum itself has not yet been folded into the final digest.
+
+`OPD03-C3-REPAIR` remains **NOT attested**; disposition **D2 PARTIAL**. The
+E03/I10 P0 is closed as REPAIRED; the predicates above are the open residual.
+
