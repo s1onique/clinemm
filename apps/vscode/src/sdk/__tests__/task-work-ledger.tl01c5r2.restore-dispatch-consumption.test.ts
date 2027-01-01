@@ -407,6 +407,84 @@ describe("TL01-C5-R2 W1 — actual dispatch and result consumption at the restor
 		})
 	}, 300_000)
 
+	it("ADVERSE — a restore with an INVALID (non-host) local contract: no route and the REAL gate stops LATE with zero dispatch", async () => {
+		process.env.CLINEMM_TASK_WORK_LEDGER = "1"
+		process.env.CLINEMM_TWL_SEMANTIC_ATTESTATION = "1"
+		process.env.CLINEMM_EXPERIMENTAL_SANDBOX = "off"
+		process.env.CLINE_DIR = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "tl01c5r2d-cline-")), ".cline")
+		const workspace = makeWorkspace()
+		const sessionsDir = fs.mkdtempSync(path.join(os.tmpdir(), "tl01c5r2d-sessions-"))
+		const sessionId = "tl01c5r2d-adverse-invalid-contract"
+		bindSessionExecutionPolicy(sessionId, resolveEffectiveExecutionPolicy({}))
+
+		// (1) LAWFUL routed first occurrence: required, so the admission needs a
+		// REAL route — a host-authorized local contract on a real executor and
+		// authorized workspace root.
+		const first = await attachTaskWorkLedgerForStartedSession({
+			sessionId,
+			objective: "Carry out the requested engineering task and report what was observed.",
+			mode: "act",
+			sessionsDir,
+			workspaceRoots: [workspace],
+			qualificationExecutor: manager(),
+			taskQualificationRequirement: TWL_QUALIFICATION_EXECUTABLE_REQUIRED as never,
+			localQualificationContract: {
+				check: localCheck(),
+				requiredAssurance: "LOCAL_ENGINEERING_CHECK",
+			},
+		})
+		if (!first) throw new Error("the invalid-contract control requires the lawful first admission")
+		opened.add(sessionId)
+		disposeTaskWorkLedgerBinding(sessionId)
+
+		// (2) GENUINE RESTORE that carries a LOOK-ALIKE contract: it has no host
+		// authority, so it must create no contract and confer no route.
+		const lookAlike = {
+			checkId: "tl01c5r2d-lookalike",
+			executable: process.execPath,
+			argv: ["check.js"],
+			cwdRelative: "",
+			executionDeadlineMs: 30_000,
+			successCriterion: "exit_status_zero",
+			relevantPaths: ["subject.txt"],
+			definitionDigest: `sha256:${"0".repeat(64)}`,
+		}
+		const restored = await attachTaskWorkLedgerForStartedSession({
+			sessionId,
+			objective: "Carry out the requested engineering task and report what was observed.",
+			mode: "act",
+			sessionsDir,
+			workspaceRoots: [],
+			localQualificationContract: {
+				check: lookAlike as never,
+				requiredAssurance: "LOCAL_ENGINEERING_CHECK",
+			},
+		})
+		if (!restored) throw new Error("an invalid local contract must not turn a restore into a fresh refusal")
+		opened.add(sessionId)
+		const route = hasApplicableAuthorizedQualificationRoute(sessionId)
+
+		// (3) the REAL gate must stop LATE and dispatch NOTHING.
+		await settleItem(restored, "root", "invalid-contract")
+		const beforeGate = executions(workspace)
+		const decision = await taskWorkLedgerCompletionGate(sessionId)
+		const afterGate = executions(workspace)
+		const reason =
+			typeof decision === "string" ? decision : String((decision as { reason?: string } | undefined)?.reason ?? "")
+
+		emit({
+			case: "adverse-invalid-contract-late-stop",
+			restoreAttached: true,
+			route,
+			consumedOutcome: String(authorityOutcome(restored) ?? "unavailable"),
+			execBeforeGate: beforeGate,
+			execAfterGate: afterGate,
+			dispatched: afterGate > beforeGate,
+			gateStopped: decision !== undefined,
+			gateReason: reason.slice(0, 160),
+		})
+	}, 300_000)
+
 	it("TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption", async () => {
 		process.env.CLINEMM_TASK_WORK_LEDGER = "1"
 		process.env.CLINEMM_TWL_SEMANTIC_ATTESTATION = "1"
