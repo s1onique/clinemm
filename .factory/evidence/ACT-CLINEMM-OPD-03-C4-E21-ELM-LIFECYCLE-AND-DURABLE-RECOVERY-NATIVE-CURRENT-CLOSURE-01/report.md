@@ -803,3 +803,117 @@ while the command itself reported exit code 0 and the verifier's own output. The
 same diagnostic attaches to the incumbent `opd02` model, so it is environmental
 rather than model-specific. It is recorded here as unresolved, not suppressed.
 
+## A.9 — FORMAL continue: compiled oracle roster (78 rows) and the strict Elm comparator
+
+Sections A.1–A.8 are preserved byte-for-byte. This addendum records work done
+after them.
+
+### A.9.1 Model extended to 37 obligations and the production input contract
+
+The model now verifies **37 obligations, 0 errors**, and `dafny audit` reports
+**0 findings** over the two-file include closure
+(`opd03c4.lifecycle-authority.dfy` + `opd03c4.compiled-oracle.harness.dfy`).
+Model SHA-256:
+`c5c42eaa7e506fa7fc002c0e43da876b909a13dcc1aae76a4aa1d6072268f9ed`;
+harness SHA-256:
+`5f449f90718796d070c1a3cce7673f9ed8dc66fd35f3ccac73076ba22985d890`.
+
+The added layer is a **provenance→diagnosis derivation** (`DeriveDiagnosis`,
+`KernelRequest`). The previous model input was a ready-made `Diagnosis`, which
+is NOT the production contract: production supplies *provenance* (the writer
+identity plus the identity-bound applied-stop evidence state), and the kernel
+derives the diagnosis. The derivation layer makes the model's input space the
+production one, and proves that a requested-only or foreign provenance never
+establishes an applied stop.
+
+### A.9.2 Compiled oracle roster: 78 rows, re-frozen
+
+`opd03c4.compiled-oracle.harness.dfy` was extended and RUN through
+`dafny build --target:js` + node v26.0.0. It emits **78 rows**:
+
+- **Block A — 48 rows**: the six I11 diagnosis constructors plus
+  applied/accepted/other, crossed with six operational profiles;
+- **Block B — 30 rows (new)**: the production-shaped provenance variants
+  (`requested_only`, `applied_committed:occurrence0`,
+  `applied_committed:occurrence1`, `missing`, `ambiguous`) crossed with the
+  same profiles.
+
+Observed semantics of the new block (from raw stdout, not asserted from the
+model source):
+
+- `requested_only` **never** reaches a terminal claim in any profile — it yields
+  `fail_closed`, `admit_reconciliation` or `admit_actionable_pause` only
+  (executable E03);
+- `applied_committed:occurrence0` yields `publish_terminal:blocked`,
+  `publish_terminal:partially_delivered` (only when the delivery fact is
+  present), `hold_finalization` (held + active owner) and `fail_closed` under
+  the foreign profile;
+- `applied_committed:occurrence1` is a non-matching occurrence EXCEPT in the
+  one profile where the accepted occurrence is occurrence1;
+- an independent `operatorPause` authority survives an unrelated diagnostic
+  (I05/I11) — it is not the fault that grants pause.
+
+The 48-row manifest was STALE after the extension; it was regenerated from the
+executed output (not hand-extended) and re-frozen at 78 rows, SHA-256
+`fc22bea07737cd2a91ecb21b720c0fb1978f84236c781daa420221cb5a9824bf`
+(commit `ef184eef5`). The previous 48-row hash is superseded.
+
+### A.9.3 Strict comparator: drives the REAL compiled Elm
+
+`apps/vscode/src/sdk/__tests__/opd03-c4-correspondence.strict.test.ts`
+(commit `a45cf15f8`, SHA-256
+`d3a415cefab7d6219e78ff55a727eb282adeebc54b8822e956219eee74960e41`)
+executes **11/11 tests pass** against the REAL production bridge
+`decideOpd03Lifecycle`, which loads the REAL compiled Elm `pause-authority`
+worker through its ports (the vitest stderr shows the Elm worker compiling).
+
+It compares the **complete** closed typed output as ONE structure — diagnosis,
+lifecycle, effect, detail and `failClosed` — with `toEqual`. No lossy
+normalization, no tolerated mismatch.
+
+**30 frozen rows**, all matching exactly: A applied completion dead end (5),
+B applied bounded-recovery latch (2), C the I11 faults individually (8),
+D independently actionable operator authorities (9), E holds (3), F legacy
+restore (2), G applied unrecognized reason (1).
+
+**Seven adverse comparator controls**, each perturbing ONE component and
+asserting rejection: semantic value perturbation; wrong outcome detail;
+swapped identity (two distinct faults are not interchangeable); duplicated row
+(roster integrity); injected comparator input; malformed/stale artifact
+(unavailable kernel path fails closed to `kernel_execution_failure`, never a
+positive outcome); plus the `KernelExecutionFailure` sealed row and a CONTROL
+row proving the harness is sound (`failClosed=false` on a real decision).
+
+### A.9.4 Divergence found and how it is resolved (not suppressed)
+
+The production closed terminal-outcome vocabulary has **NO partial-delivery
+constructor**: Elm `TerminalOutcome` is exactly `TerminalBlocked` and
+`TerminalInternalExecutionError`. The Dafny model emits
+`publish_terminal:partially_delivered` when its `delivery` input is set, and
+production has no `delivery` input at all.
+
+Resolution, stated precisely: I04 permits `Blocked` when delivery facts are
+unavailable ("If delivery facts are unavailable, conservatively use blocked /
+non-success with an honest limitation"). Production never supplies a delivery
+fact, so it conservatively uses `blocked`. The `partially_delivered` branch is
+therefore **specification-reachable but production-unreachable by a
+conservative choice I04 explicitly sanctions** — a lawful refinement in the
+safe direction, not an unresolved mismatch. A dedicated test asserts the
+observed terminal outcomes are exactly `{blocked, internal_execution_error}`
+and that `partially_delivered` is absent, so the gap is VISIBLE in the
+executable record rather than hidden.
+
+Limitation carried forward: this refinement argument is prose plus an executed
+assertion; it is not yet a machine-checked refinement relation. It is reported
+as an honest correspondence limitation, not as a discharged obligation.
+
+### A.9.5 STILL NOT EXECUTED (FORMAL remains PARTIAL)
+
+- the 24 frozen semantic mutants M01–M24 (isolated copies, exact hash restore,
+  clean baseline re-run);
+- model coverage of E22 fencing/residual, E23 foreign-result vs independent
+  drain, E26 pause-admission census, and a concrete finite-deadline binding;
+- **OPD03-C4-NATIVE**: entirely NOT_EXECUTED.
+
+FORMAL is PARTIAL and is NOT attested. No `CURRENT` claim is made.
+
