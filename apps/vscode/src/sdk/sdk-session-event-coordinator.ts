@@ -1532,7 +1532,8 @@ export class SdkSessionEventCoordinator {
 			readonly disposition: "blocked" | "internal_execution_error"
 			readonly occurrence?: string
 		},
-		event: CoreSessionEvent,
+		event: CoreSessionEvent | undefined,
+		sessionId?: string,
 	): void {
 		// REPORT-ONCE: keyed by the accepted occurrence identity, never by a
 		// recency window. A duplicate/late terminal event is a no-op here.
@@ -1547,6 +1548,16 @@ export class SdkSessionEventCoordinator {
 			outcome.disposition === "internal_execution_error"
 				? "Finished — this task stopped with an internal execution error. Anything already produced is preserved above. Resume is not available for this task; start a new task to continue."
 				: "Finished — this task did not complete. The work is blocked and cannot continue automatically. Anything already produced is preserved above. Resume is not available for this task; start a new task to continue."
+		// The DELEGATED release route (the deferred-Q5 completion barrier) has no
+		// originating session event in scope. The presentation row still needs a
+		// carrier for the session-event listeners, so use a minimal status
+		// carrier naming the SAME producing session. The carrier names a session
+		// and NOTHING else: it grants no work authority, establishes no applied
+		// stop and authorizes no lifecycle transition.
+		const carrier: CoreSessionEvent = event ?? {
+			type: "status",
+			payload: { sessionId: sessionId ?? "unbound-session", status: "terminal_non_success" },
+		}
 		this.options.messages.appendAndEmit(
 			[
 				{
@@ -1557,7 +1568,7 @@ export class SdkSessionEventCoordinator {
 					partial: false,
 				},
 			],
-			event,
+			carrier,
 		)
 	}
 
@@ -3104,6 +3115,18 @@ export class SdkSessionEventCoordinator {
 						cause,
 						...(marker.interruptionOccurrence !== undefined ? { occurrence: marker.interruptionOccurrence } : {}),
 					},
+				)
+				// I06: the deterministic, plain-language completion envelope for
+				// this delegated release route (report-once per occurrence). The
+				// route has no originating session event, so the carrier names the
+				// SAME producing session and nothing else.
+				this.publishTerminalCompletionEnvelope(
+					{
+						disposition: isExhaustedFault ? "internal_execution_error" : "blocked",
+						...(marker.interruptionOccurrence !== undefined ? { occurrence: marker.interruptionOccurrence } : {}),
+					},
+					undefined,
+					activeSession.sessionId,
 				)
 			} else {
 				Logger.warn(
