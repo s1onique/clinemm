@@ -34,7 +34,7 @@ import {
 import { MouseEvent, memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useSize } from "react-use"
 import { isOptionsAskActive } from "@/components/chat/chat-view/shared/buttonConfig"
-import { canRestoreWorkspaceFromMessage } from "@/components/chat/chat-view/utils/messageUtils"
+import { canRestoreWorkspaceFromMessage, getPolicyRefusedStatusLabel } from "@/components/chat/chat-view/utils/messageUtils"
 import { OptionsButtons } from "@/components/chat/OptionsButtons"
 import { CloudProvisioningRow } from "@/components/cloud/CloudProvisioningRow"
 import { WithCopyButton } from "@/components/common/CopyButton"
@@ -531,6 +531,15 @@ export const ChatRowContent = memo(
 		}
 
 		if (tool) {
+			// ACT-CLINEMM-ALM-05-C3 (R1): consume the host-owned TRUSTED
+			// `policyRefused` marker on the actual production tool-result row.
+			// The classification comes ONLY from the marker the translator
+			// stamped from the strictly-decoded typed refusal (through
+			// `getPolicyRefusedStatusLabel`); it is never inferred from the
+			// free-text error body, output or model text. Absent marker (a
+			// genuine operator decline, a tool failure, a cancellation, a
+			// success) leaves the incumbent presentation untouched.
+			const policyRefusedLabel = getPolicyRefusedStatusLabel(message)
 			const colorMap = {
 				red: "var(--vscode-errorForeground)",
 				yellow: "var(--vscode-editorWarning-foreground)",
@@ -548,30 +557,56 @@ export const ChatRowContent = memo(
 				/>
 			)
 
-			switch (tool.tool) {
-				case "editedExistingFile":
-					const content = tool?.content || ""
-					const isApplyingPatch = content?.startsWith("%%bash") && !content.endsWith("*** End Patch\nEOF")
-					const editToolTitle = isApplyingPatch
-						? "Cline is creating patches to edit this file:"
-						: "Cline wants to edit this file:"
-					return (
-						<div>
-							<div className={HEADER_CLASSNAMES}>
-								<PencilIcon className="size-2" />
-								{tool.operationIsLocatedInWorkspace === false &&
-									toolIcon("sign-out", "yellow", -90, "This file is outside of your workspace")}
-								<span style={{ fontWeight: "bold" }}>{editToolTitle}</span>
+			// ACT-CLINEMM-ALM-05-C3 (R1): the incumbent per-tool body is
+			// UNCHANGED. The only added behaviour is that a row carrying the
+			// host-owned trusted `policyRefused` marker also renders the
+			// "Policy refused" status label (below). A genuine operator
+			// decline, a tool failure, a cancellation and a success carry no
+			// marker and render exactly as before — no relabel, no new action.
+			const renderToolRow = () => {
+				switch (tool.tool) {
+					case "editedExistingFile":
+						const content = tool?.content || ""
+						const isApplyingPatch = content?.startsWith("%%bash") && !content.endsWith("*** End Patch\nEOF")
+						const editToolTitle = isApplyingPatch
+							? "Cline is creating patches to edit this file:"
+							: "Cline wants to edit this file:"
+						return (
+							<div>
+								<div className={HEADER_CLASSNAMES}>
+									<PencilIcon className="size-2" />
+									{tool.operationIsLocatedInWorkspace === false &&
+										toolIcon("sign-out", "yellow", -90, "This file is outside of your workspace")}
+									<span style={{ fontWeight: "bold" }}>{editToolTitle}</span>
+								</div>
+								{backgroundEditEnabled && tool.path && (tool.diff || tool.content) ? (
+									<DiffEditRow
+										canOpenFile={!currentCloudTask}
+										isLoading={message.partial}
+										patch={tool.diff || tool.content!}
+										path={tool.path}
+										startLineNumbers={tool.startLineNumbers}
+									/>
+								) : (
+									<CodeAccordian
+										// isLoading={message.partial}
+										code={tool.content}
+										isExpanded={isExpanded}
+										onToggleExpand={handleToggle}
+										path={tool.path!}
+									/>
+								)}
 							</div>
-							{backgroundEditEnabled && tool.path && (tool.diff || tool.content) ? (
-								<DiffEditRow
-									canOpenFile={!currentCloudTask}
-									isLoading={message.partial}
-									patch={tool.diff || tool.content!}
-									path={tool.path}
-									startLineNumbers={tool.startLineNumbers}
-								/>
-							) : (
+						)
+					case "fileDeleted":
+						return (
+							<div>
+								<div className={HEADER_CLASSNAMES}>
+									<SquareMinusIcon className="size-2" />
+									{tool.operationIsLocatedInWorkspace === false &&
+										toolIcon("sign-out", "yellow", -90, "This file is outside of your workspace")}
+									<span style={{ fontWeight: "bold" }}>Cline wants to delete this file:</span>
+								</div>
 								<CodeAccordian
 									// isLoading={message.partial}
 									code={tool.content}
@@ -579,283 +614,286 @@ export const ChatRowContent = memo(
 									onToggleExpand={handleToggle}
 									path={tool.path!}
 								/>
-							)}
-						</div>
-					)
-				case "fileDeleted":
-					return (
-						<div>
-							<div className={HEADER_CLASSNAMES}>
-								<SquareMinusIcon className="size-2" />
-								{tool.operationIsLocatedInWorkspace === false &&
-									toolIcon("sign-out", "yellow", -90, "This file is outside of your workspace")}
-								<span style={{ fontWeight: "bold" }}>Cline wants to delete this file:</span>
 							</div>
-							<CodeAccordian
-								// isLoading={message.partial}
-								code={tool.content}
-								isExpanded={isExpanded}
-								onToggleExpand={handleToggle}
-								path={tool.path!}
-							/>
-						</div>
-					)
-				case "newFileCreated":
-					return (
-						<div>
-							<div className={HEADER_CLASSNAMES}>
-								<FilePlus2Icon className="size-2" />
-								{tool.operationIsLocatedInWorkspace === false &&
-									toolIcon("sign-out", "yellow", -90, "This file is outside of your workspace")}
-								<span className="font-bold">Cline wants to create a new file:</span>
+						)
+					case "newFileCreated":
+						return (
+							<div>
+								<div className={HEADER_CLASSNAMES}>
+									<FilePlus2Icon className="size-2" />
+									{tool.operationIsLocatedInWorkspace === false &&
+										toolIcon("sign-out", "yellow", -90, "This file is outside of your workspace")}
+									<span className="font-bold">Cline wants to create a new file:</span>
+								</div>
+								{backgroundEditEnabled && tool.path && tool.content ? (
+									<DiffEditRow
+										canOpenFile={!currentCloudTask}
+										patch={tool.content}
+										path={tool.path}
+										startLineNumbers={tool.startLineNumbers}
+									/>
+								) : (
+									<CodeAccordian
+										code={tool.content!}
+										isExpanded={isExpanded}
+										isLoading={message.partial}
+										onToggleExpand={handleToggle}
+										path={tool.path!}
+									/>
+								)}
 							</div>
-							{backgroundEditEnabled && tool.path && tool.content ? (
-								<DiffEditRow
-									canOpenFile={!currentCloudTask}
-									patch={tool.content}
-									path={tool.path}
-									startLineNumbers={tool.startLineNumbers}
-								/>
-							) : (
+						)
+					case "readFile":
+						const isImage = isImageFile(tool.path || "")
+						return (
+							<div>
+								<div className={HEADER_CLASSNAMES}>
+									{isImage ? <ImageUpIcon className="size-2" /> : <FileCode2Icon className="size-2" />}
+									{tool.operationIsLocatedInWorkspace === false &&
+										toolIcon("sign-out", "yellow", -90, "This file is outside of your workspace")}
+									<span className="font-bold">Cline wants to read this file:</span>
+								</div>
+								<div className="bg-code rounded-sm overflow-hidden border border-editor-group-border">
+									<div
+										className={cn(
+											"text-description flex items-center cursor-pointer select-none py-2 px-2.5",
+											{
+												"cursor-default select-text": isImage,
+											},
+										)}
+										onClick={() => {
+											if (!isImage) {
+												FileServiceClient.openFile(StringRequest.create({ value: tool.content })).catch(
+													(err) => console.error("Failed to open file:", err),
+												)
+											}
+										}}>
+										{tool.path?.startsWith(".") && <span>.</span>}
+										{tool.path && !tool.path.startsWith(".") && <span>/</span>}
+										<span className="ph-no-capture whitespace-nowrap overflow-hidden text-ellipsis mr-2 text-left [direction: rtl]">
+											{`${cleanPathPrefix(tool.path ?? "")}\u200E`}
+											{tool.readLineStart != null ? (
+												<span className="opacity-80">
+													{" "}
+													({tool.readLineStart}
+													{tool.readLineEnd != null ? `-${tool.readLineEnd}` : "+"})
+												</span>
+											) : null}
+										</span>
+										<div className="grow" />
+										{!isImage && <SquareArrowOutUpRightIcon className="size-2" />}
+									</div>
+								</div>
+							</div>
+						)
+					case "listFilesTopLevel":
+						return (
+							<div>
+								<div className={HEADER_CLASSNAMES}>
+									{toolIcon("folder-opened")}
+									{tool.operationIsLocatedInWorkspace === false &&
+										toolIcon("sign-out", "yellow", -90, "This is outside of your workspace")}
+									<span style={{ fontWeight: "bold" }}>
+										{message.type === "ask"
+											? "Cline wants to view the top level files in this directory:"
+											: "Cline viewed the top level files in this directory:"}
+									</span>
+								</div>
 								<CodeAccordian
 									code={tool.content!}
 									isExpanded={isExpanded}
-									isLoading={message.partial}
+									language="shell-session"
 									onToggleExpand={handleToggle}
 									path={tool.path!}
 								/>
-							)}
-						</div>
-					)
-				case "readFile":
-					const isImage = isImageFile(tool.path || "")
-					return (
-						<div>
-							<div className={HEADER_CLASSNAMES}>
-								{isImage ? <ImageUpIcon className="size-2" /> : <FileCode2Icon className="size-2" />}
-								{tool.operationIsLocatedInWorkspace === false &&
-									toolIcon("sign-out", "yellow", -90, "This file is outside of your workspace")}
-								<span className="font-bold">Cline wants to read this file:</span>
 							</div>
-							<div className="bg-code rounded-sm overflow-hidden border border-editor-group-border">
-								<div
-									className={cn("text-description flex items-center cursor-pointer select-none py-2 px-2.5", {
-										"cursor-default select-text": isImage,
-									})}
-									onClick={() => {
-										if (!isImage) {
-											FileServiceClient.openFile(StringRequest.create({ value: tool.content })).catch(
-												(err) => console.error("Failed to open file:", err),
-											)
-										}
-									}}>
-									{tool.path?.startsWith(".") && <span>.</span>}
-									{tool.path && !tool.path.startsWith(".") && <span>/</span>}
-									<span className="ph-no-capture whitespace-nowrap overflow-hidden text-ellipsis mr-2 text-left [direction: rtl]">
-										{`${cleanPathPrefix(tool.path ?? "")}\u200E`}
-										{tool.readLineStart != null ? (
-											<span className="opacity-80">
-												{" "}
-												({tool.readLineStart}
-												{tool.readLineEnd != null ? `-${tool.readLineEnd}` : "+"})
-											</span>
-										) : null}
+						)
+					case "listFilesRecursive":
+						return (
+							<div>
+								<div className={HEADER_CLASSNAMES}>
+									{toolIcon("folder-opened")}
+									{tool.operationIsLocatedInWorkspace === false &&
+										toolIcon("sign-out", "yellow", -90, "This is outside of your workspace")}
+									<span style={{ fontWeight: "bold" }}>
+										{message.type === "ask"
+											? "Cline wants to recursively view all files in this directory:"
+											: "Cline recursively viewed all files in this directory:"}
 									</span>
-									<div className="grow" />
-									{!isImage && <SquareArrowOutUpRightIcon className="size-2" />}
+								</div>
+								<CodeAccordian
+									code={tool.content!}
+									isExpanded={isExpanded}
+									language="shell-session"
+									onToggleExpand={handleToggle}
+									path={tool.path!}
+								/>
+							</div>
+						)
+					case "listCodeDefinitionNames":
+						return (
+							<div>
+								<div className={HEADER_CLASSNAMES}>
+									{toolIcon("file-code")}
+									{tool.operationIsLocatedInWorkspace === false &&
+										toolIcon("sign-out", "yellow", -90, "This file is outside of your workspace")}
+									<span style={{ fontWeight: "bold" }}>
+										{message.type === "ask"
+											? "Cline wants to view source code definition names used in this directory:"
+											: "Cline viewed source code definition names used in this directory:"}
+									</span>
+								</div>
+								<CodeAccordian
+									code={tool.content!}
+									isExpanded={isExpanded}
+									onToggleExpand={handleToggle}
+									path={tool.path!}
+								/>
+							</div>
+						)
+					case "searchFiles":
+						return (
+							<div>
+								<div className={HEADER_CLASSNAMES}>
+									{toolIcon("search")}
+									{tool.operationIsLocatedInWorkspace === false &&
+										toolIcon("sign-out", "yellow", -90, "This is outside of your workspace")}
+									<span className="font-bold">
+										Cline wants to search this directory for <code className="break-all">{tool.regex}</code>:
+									</span>
+								</div>
+								<SearchResultsDisplay
+									content={tool.content!}
+									filePattern={tool.filePattern}
+									isExpanded={isExpanded}
+									onToggleExpand={handleToggle}
+									path={tool.path!}
+								/>
+							</div>
+						)
+					case "summarizeTask":
+						return (
+							<div>
+								<div className={HEADER_CLASSNAMES}>
+									<FoldVerticalIcon className="size-2" />
+									<span className="font-bold">Cline is condensing the conversation:</span>
+								</div>
+								<div className="bg-code overflow-hidden border border-editor-group-border rounded-[3px]">
+									<div
+										aria-label={isExpanded ? "Collapse summary" : "Expand summary"}
+										className="text-description py-2 px-2.5 cursor-pointer select-none"
+										onClick={handleToggle}
+										onKeyDown={(e) => {
+											if (e.key === "Enter" || e.key === " ") {
+												e.preventDefault()
+												e.stopPropagation()
+												handleToggle()
+											}
+										}}>
+										{isExpanded ? (
+											<div>
+												<div className="flex items-center mb-2">
+													<span className="font-bold mr-1">Summary:</span>
+													<div className="grow" />
+													<ChevronDownIcon className="my-0.5 shrink-0 size-4" />
+												</div>
+												<span className="ph-no-capture break-words whitespace-pre-wrap">
+													{tool.content}
+												</span>
+											</div>
+										) : (
+											<div className="flex items-center">
+												<span className="ph-no-capture whitespace-nowrap overflow-hidden text-ellipsis text-left flex-1 mr-2 [direction:rtl]">
+													{`${tool.content}\u200E`}
+												</span>
+												<ChevronRightIcon className="my-0.5 shrink-0 size-4" />
+											</div>
+										)}
+									</div>
 								</div>
 							</div>
-						</div>
-					)
-				case "listFilesTopLevel":
-					return (
-						<div>
-							<div className={HEADER_CLASSNAMES}>
-								{toolIcon("folder-opened")}
-								{tool.operationIsLocatedInWorkspace === false &&
-									toolIcon("sign-out", "yellow", -90, "This is outside of your workspace")}
-								<span style={{ fontWeight: "bold" }}>
-									{message.type === "ask"
-										? "Cline wants to view the top level files in this directory:"
-										: "Cline viewed the top level files in this directory:"}
-								</span>
-							</div>
-							<CodeAccordian
-								code={tool.content!}
-								isExpanded={isExpanded}
-								language="shell-session"
-								onToggleExpand={handleToggle}
-								path={tool.path!}
-							/>
-						</div>
-					)
-				case "listFilesRecursive":
-					return (
-						<div>
-							<div className={HEADER_CLASSNAMES}>
-								{toolIcon("folder-opened")}
-								{tool.operationIsLocatedInWorkspace === false &&
-									toolIcon("sign-out", "yellow", -90, "This is outside of your workspace")}
-								<span style={{ fontWeight: "bold" }}>
-									{message.type === "ask"
-										? "Cline wants to recursively view all files in this directory:"
-										: "Cline recursively viewed all files in this directory:"}
-								</span>
-							</div>
-							<CodeAccordian
-								code={tool.content!}
-								isExpanded={isExpanded}
-								language="shell-session"
-								onToggleExpand={handleToggle}
-								path={tool.path!}
-							/>
-						</div>
-					)
-				case "listCodeDefinitionNames":
-					return (
-						<div>
-							<div className={HEADER_CLASSNAMES}>
-								{toolIcon("file-code")}
-								{tool.operationIsLocatedInWorkspace === false &&
-									toolIcon("sign-out", "yellow", -90, "This file is outside of your workspace")}
-								<span style={{ fontWeight: "bold" }}>
-									{message.type === "ask"
-										? "Cline wants to view source code definition names used in this directory:"
-										: "Cline viewed source code definition names used in this directory:"}
-								</span>
-							</div>
-							<CodeAccordian
-								code={tool.content!}
-								isExpanded={isExpanded}
-								onToggleExpand={handleToggle}
-								path={tool.path!}
-							/>
-						</div>
-					)
-				case "searchFiles":
-					return (
-						<div>
-							<div className={HEADER_CLASSNAMES}>
-								{toolIcon("search")}
-								{tool.operationIsLocatedInWorkspace === false &&
-									toolIcon("sign-out", "yellow", -90, "This is outside of your workspace")}
-								<span className="font-bold">
-									Cline wants to search this directory for <code className="break-all">{tool.regex}</code>:
-								</span>
-							</div>
-							<SearchResultsDisplay
-								content={tool.content!}
-								filePattern={tool.filePattern}
-								isExpanded={isExpanded}
-								onToggleExpand={handleToggle}
-								path={tool.path!}
-							/>
-						</div>
-					)
-				case "summarizeTask":
-					return (
-						<div>
-							<div className={HEADER_CLASSNAMES}>
-								<FoldVerticalIcon className="size-2" />
-								<span className="font-bold">Cline is condensing the conversation:</span>
-							</div>
-							<div className="bg-code overflow-hidden border border-editor-group-border rounded-[3px]">
+						)
+					case "webFetch":
+						return (
+							<div>
+								<div className={HEADER_CLASSNAMES}>
+									<Link2Icon className="size-2" />
+									{tool.operationIsLocatedInWorkspace === false &&
+										toolIcon("sign-out", "yellow", -90, "This URL is external")}
+									<span className="font-bold">
+										{message.type === "ask"
+											? "Cline wants to fetch content from this URL:"
+											: "Cline fetched content from this URL:"}
+									</span>
+								</div>
 								<div
-									aria-label={isExpanded ? "Collapse summary" : "Expand summary"}
-									className="text-description py-2 px-2.5 cursor-pointer select-none"
-									onClick={handleToggle}
-									onKeyDown={(e) => {
-										if (e.key === "Enter" || e.key === " ") {
-											e.preventDefault()
-											e.stopPropagation()
-											handleToggle()
+									className="bg-code rounded-xs overflow-hidden border border-editor-group-border py-2 px-2.5 cursor-pointer select-none"
+									onClick={() => {
+										// Open the URL in the default browser using gRPC
+										if (tool.path) {
+											UiServiceClient.openUrl(StringRequest.create({ value: tool.path })).catch((err) => {
+												console.error("Failed to open URL:", err)
+											})
 										}
 									}}>
-									{isExpanded ? (
-										<div>
-											<div className="flex items-center mb-2">
-												<span className="font-bold mr-1">Summary:</span>
-												<div className="grow" />
-												<ChevronDownIcon className="my-0.5 shrink-0 size-4" />
-											</div>
-											<span className="ph-no-capture break-words whitespace-pre-wrap">{tool.content}</span>
-										</div>
-									) : (
-										<div className="flex items-center">
-											<span className="ph-no-capture whitespace-nowrap overflow-hidden text-ellipsis text-left flex-1 mr-2 [direction:rtl]">
-												{`${tool.content}\u200E`}
-											</span>
-											<ChevronRightIcon className="my-0.5 shrink-0 size-4" />
-										</div>
-									)}
+									<span className="ph-no-capture whitespace-nowrap overflow-hidden text-ellipsis mr-2 [direction:rtl] text-left text-link underline">
+										{`${tool.path}\u200E`}
+									</span>
 								</div>
 							</div>
-						</div>
-					)
-				case "webFetch":
-					return (
-						<div>
-							<div className={HEADER_CLASSNAMES}>
-								<Link2Icon className="size-2" />
-								{tool.operationIsLocatedInWorkspace === false &&
-									toolIcon("sign-out", "yellow", -90, "This URL is external")}
-								<span className="font-bold">
-									{message.type === "ask"
-										? "Cline wants to fetch content from this URL:"
-										: "Cline fetched content from this URL:"}
-								</span>
+						)
+					case "webSearch":
+						return (
+							<div>
+								<div className={HEADER_CLASSNAMES}>
+									<SearchIcon className="size-2 rotate-90" />
+									{tool.operationIsLocatedInWorkspace === false &&
+										toolIcon("sign-out", "yellow", -90, "This search is external")}
+									<span className="font-bold">
+										{message.type === "ask"
+											? "Cline wants to search the web for:"
+											: "Cline searched the web for:"}
+									</span>
+								</div>
+								<div className="bg-code border border-editor-group-border overflow-hidden rounded-xs select-text py-[9px] px-2.5">
+									<span className="ph-no-capture whitespace-nowrap overflow-hidden text-ellipsis mr-2 text-left [direction:rtl]">
+										{`${tool.path}\u200E`}
+									</span>
+								</div>
 							</div>
-							<div
-								className="bg-code rounded-xs overflow-hidden border border-editor-group-border py-2 px-2.5 cursor-pointer select-none"
-								onClick={() => {
-									// Open the URL in the default browser using gRPC
-									if (tool.path) {
-										UiServiceClient.openUrl(StringRequest.create({ value: tool.path })).catch((err) => {
-											console.error("Failed to open URL:", err)
-										})
-									}
-								}}>
-								<span className="ph-no-capture whitespace-nowrap overflow-hidden text-ellipsis mr-2 [direction:rtl] text-left text-link underline">
-									{`${tool.path}\u200E`}
-								</span>
+						)
+					case "useSkill":
+						return (
+							<div>
+								<div className={HEADER_CLASSNAMES}>
+									<LightbulbIcon className="size-2" />
+									<span className="font-bold">Cline loaded the skill:</span>
+								</div>
+								<div className="bg-code border border-editor-group-border overflow-hidden rounded-xs py-[9px] px-2.5">
+									<span className="ph-no-capture font-medium">{tool.path}</span>
+								</div>
 							</div>
-						</div>
-					)
-				case "webSearch":
-					return (
-						<div>
-							<div className={HEADER_CLASSNAMES}>
-								<SearchIcon className="size-2 rotate-90" />
-								{tool.operationIsLocatedInWorkspace === false &&
-									toolIcon("sign-out", "yellow", -90, "This search is external")}
-								<span className="font-bold">
-									{message.type === "ask"
-										? "Cline wants to search the web for:"
-										: "Cline searched the web for:"}
-								</span>
-							</div>
-							<div className="bg-code border border-editor-group-border overflow-hidden rounded-xs select-text py-[9px] px-2.5">
-								<span className="ph-no-capture whitespace-nowrap overflow-hidden text-ellipsis mr-2 text-left [direction:rtl]">
-									{`${tool.path}\u200E`}
-								</span>
-							</div>
-						</div>
-					)
-				case "useSkill":
-					return (
-						<div>
-							<div className={HEADER_CLASSNAMES}>
-								<LightbulbIcon className="size-2" />
-								<span className="font-bold">Cline loaded the skill:</span>
-							</div>
-							<div className="bg-code border border-editor-group-border overflow-hidden rounded-xs py-[9px] px-2.5">
-								<span className="ph-no-capture font-medium">{tool.path}</span>
-							</div>
-						</div>
-					)
-				default:
-					return <InvisibleSpacer />
+						)
+					default:
+						return <InvisibleSpacer />
+				}
 			}
+
+			const toolRow = renderToolRow()
+			if (!policyRefusedLabel) {
+				return toolRow
+			}
+			// Trusted policy refusal: surface the classification as its own
+			// neutral status line, preserving the (unchanged) tool detail.
+			// This opens no approval interaction and adds no action button.
+			return (
+				<div>
+					<div className={HEADER_CLASSNAMES} data-testid="policy-refused-status">
+						<span className="font-bold text-foreground">{policyRefusedLabel}</span>
+					</div>
+					{toolRow}
+				</div>
+			)
 		}
 
 		// Reset output expansion state when command stops (completes or is cancelled)
