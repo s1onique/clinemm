@@ -16,6 +16,7 @@
 // It reads the roster and the streams; it never rewrites either.
 //
 // Usage: bun twl-tl01.e-roster-check.ts [--roster <json>] [--receipt <json>] [--out <json>]
+import { createHash } from "node:crypto"
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 
 type Family = {
@@ -132,11 +133,76 @@ if (new Set(ids).size !== ids.length) failures.push("ROSTER_DUPLICATE_FAMILY")
 for (const id of expectedIds) if (!ids.includes(id)) failures.push(`ROSTER_MISSING_FAMILY:${id}`)
 for (const id of ids) if (!expectedIds.includes(id)) failures.push(`ROSTER_EXTRA_FAMILY:${id}`)
 
+// ---- E01-E18 SUBKEY BINDING (W3) -------------------------------------------
+//
+// A family's `connected` list of FILE PATHS is not proof of connected
+// execution. Every family must bind at least one SUBKEY naming a FULL test id
+// that was ACTUALLY executed and PASSED in a genuine vitest JSON runner
+// receipt, and the subkey file must have been built from THAT receipt (sha256).
+// Path-only coverage, skipped/failed subcases, a wrong or missing test id, a
+// mismatched source file, a tampered count and a stale receipt all fail.
+type Subkey = { testId: string; file: string; status: string; assertion: string; observed: string }
+type Subkeys = {
+	boundReceiptSha256: string
+	runnerTotalTests: number
+	runnerPassedTests: number
+	runnerFailedTests: number
+	families: Record<string, Subkey[]>
+}
+const subkeysPath = optArg("subkeys")
+const runnerReceiptPath = optArg("runner-receipt")
+const subkeysByFamily = new Map<string, Subkey[]>()
+const runnerById = new Map<string, { file: string; status: string }>()
+let runnerReceiptSha = ""
+if (subkeysPath === undefined || !existsSync(subkeysPath)) {
+	failures.push(`SUBKEYS_INPUT_MISSING:${String(subkeysPath)}`)
+} else if (runnerReceiptPath === undefined || !existsSync(runnerReceiptPath)) {
+	failures.push(`RUNNER_RECEIPT_MISSING:${String(runnerReceiptPath)}`)
+} else {
+	const subkeys = JSON.parse(readFileSync(subkeysPath, "utf8")) as Subkeys
+	const rawReceipt = readFileSync(runnerReceiptPath)
+	const r = JSON.parse(rawReceipt.toString("utf8")) as {
+		numTotalTests: number
+		numPassedTests: number
+		numFailedTests: number
+		testResults: Array<{ name: string; assertionResults: Array<{ fullName: string; status: string }> }>
+	}
+	let counted = 0
+	let passed = 0
+	const outcomeLines: string[] = []
+	for (const tr of r.testResults) {
+		const file = tr.name.split("/").pop() ?? tr.name
+		for (const a of tr.assertionResults) {
+			counted += 1
+			if (a.status === "passed") passed += 1
+			outcomeLines.push(`${file}\u0000${a.fullName}\u0000${a.status}`)
+			runnerById.set(a.fullName, { file, status: a.status })
+		}
+	}
+	// The binding is over the deterministic test-OUTCOME ROSTER, not the raw
+	// receipt bytes: a vitest JSON carries timestamps, so raw-byte binding would
+	// make a FRESH identical run read as stale.
+	outcomeLines.sort()
+	runnerReceiptSha = createHash("sha256").update(outcomeLines.join("\n")).digest("hex")
+	if (subkeys.boundReceiptSha256 !== runnerReceiptSha) {
+		failures.push(`RUNNER_RECEIPT_STALE:bound=${subkeys.boundReceiptSha256}:given=${runnerReceiptSha}`)
+	}
+	// Tampered counts: the receipt's declared totals must equal what its own
+	// assertion results actually say.
+	if (counted !== r.numTotalTests) failures.push(`RUNNER_COUNT_TAMPER:total=${r.numTotalTests}:actual=${counted}`)
+	if (passed !== r.numPassedTests) failures.push(`RUNNER_COUNT_TAMPER:passed=${r.numPassedTests}:actual=${passed}`)
+	if (passed !== r.numTotalTests) failures.push(`RUNNER_NOT_ALL_PASSED:${passed}/${r.numTotalTests}`)
+	if (counted !== subkeys.runnerTotalTests) failures.push(`RUNNER_TOTAL_DRIFT:subkeys=${subkeys.runnerTotalTests}:receipt=${counted}`)
+	for (const [famId, list] of Object.entries(subkeys.families)) subkeysByFamily.set(famId, list)
+}
+
 // ---- per-family resolution against BOTH streams -----------------------------
 let modeledTotal = 0
 let modeledResolved = 0
 let admissionTotal = 0
 let admissionResolved = 0
+let subkeyTotal = 0
+let subkeyBound = 0
 for (const fam of roster.families) {
 	const familyFailures: string[] = []
 	// Unmodeled properties must be carried by a real connected witness.
@@ -188,14 +254,47 @@ for (const fam of roster.families) {
 			if (agree) admissionResolved += 1
 		}
 	}
+	// ---- E01-E18 SUBKEY: real executed runner evidence for this family --------
+	const boundSubkeys: string[] = []
+	const bound = subkeysByFamily.get(fam.id) ?? []
+	if (subkeysByFamily.size > 0) {
+		if (bound.length === 0) {
+			// A family carried only by file paths is PATH-ONLY PSEUDO COVERAGE.
+			familyFailures.push(fam.connected.length > 0 ? "PATH_ONLY_PSEUDO_COVERAGE" : "SUBKEY_MISSING")
+		}
+		for (const sk of bound) {
+			const hit = runnerById.get(sk.testId)
+			if (hit === undefined) {
+				familyFailures.push(`SUBKEY_TEST_NOT_FOUND:${sk.testId}`)
+				continue
+			}
+			if (hit.status !== "passed") familyFailures.push(`SUBKEY_NOT_PASSED:${sk.testId}:${hit.status}`)
+			if (hit.file !== sk.file) familyFailures.push(`SUBKEY_FILE_MISMATCH:${sk.testId}:${hit.file}!=${sk.file}`)
+			if (sk.assertion.trim().length === 0) familyFailures.push(`SUBKEY_ASSERTION_MISSING:${sk.testId}`)
+			if (sk.observed.trim().length === 0) familyFailures.push(`SUBKEY_OBSERVED_MISSING:${sk.testId}`)
+			if (hit.status === "passed" && hit.file === sk.file && sk.assertion.trim().length > 0 && sk.observed.trim().length > 0) {
+				boundSubkeys.push(sk.testId)
+			}
+		}
+	}
+	subkeyTotal += bound.length
+	subkeyBound += boundSubkeys.length
 	for (const f of familyFailures) failures.push(`${fam.id}:${f}`)
 	familyResults.push({
 		id: fam.id,
 		modeledKeys: fam.modeledKeys.length,
 		connectedWitnesses: fam.connected.length,
+		subkeys: bound.length,
+		subkeysBound: boundSubkeys.length,
 		ok: familyFailures.length === 0,
 		failures: familyFailures,
 	})
+}
+
+// ---- subkey family coverage: every E01..E18 must carry a bound subkey -------
+if (subkeysByFamily.size > 0) {
+	for (const id of expectedIds) if (!subkeysByFamily.has(id)) failures.push(`SUBKEY_FAMILY_MISSING:${id}`)
+	for (const id of subkeysByFamily.keys()) if (!expectedIds.includes(id)) failures.push(`SUBKEY_EXTRA_FAMILY:${id}`)
 }
 
 // ---- stream exactness (no missing/extra/duplicate rows) ---------------------
@@ -239,6 +338,11 @@ const result = {
 	families: roster.families.length,
 	modeledKeys: modeledTotal,
 	modeledResolved,
+	subkeyFile: subkeysPath ?? null,
+	runnerReceipt: runnerReceiptPath ?? null,
+	runnerReceiptSha256: runnerReceiptSha,
+	subkeys: subkeyTotal,
+	subkeysBound: subkeyBound,
 	oracleDenominator: oracle.total,
 	producerDenominator: producer.total,
 	controlsRequired: receipt.summary.controlsRequired,
