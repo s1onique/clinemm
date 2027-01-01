@@ -1,0 +1,113 @@
+{
+ "total": 10,
+ "rejected": 10,
+ "results": [
+  {
+   "name": "path-only-e01",
+   "expect": "PATH_ONLY_PSEUDO_COVERAGE",
+   "exit": 1,
+   "rejected": true,
+   "hit": true,
+   "failures": [
+    "E01:PATH_ONLY_PSEUDO_COVERAGE"
+   ]
+  },
+  {
+   "name": "missing-family-e07",
+   "expect": "SUBKEY_FAMILY_MISSING:E07",
+   "exit": 1,
+   "rejected": true,
+   "hit": true,
+   "failures": [
+    "E07:PATH_ONLY_PSEUDO_COVERAGE",
+    "SUBKEY_FAMILY_MISSING:E07"
+   ]
+  },
+  {
+   "name": "wrong-test-id",
+   "expect": "SUBKEY_TEST_NOT_FOUND",
+   "exit": 1,
+   "rejected": true,
+   "hit": true,
+   "failures": [
+    "E01:SUBKEY_TEST_NOT_FOUND:some file > a test that never ran"
+   ]
+  },
+  {
+   "name": "wrong-source-file",
+   "expect": "SUBKEY_FILE_MISMATCH",
+   "exit": 1,
+   "rejected": true,
+   "hit": true,
+   "failures": [
+    "E03:SUBKEY_FILE_MISMATCH:TL01 causal discriminator — one variable at a time (R02/R05) R02 — registry present + dispatch LAWFUL: the same settled state advertises a REAL producer route and does NOT terminate:task-work-ledger.tl01-qualification-admission-liveness01.test.ts!=not-the-real-file.test.ts"
+   ]
+  },
+  {
+   "name": "failed-subcase",
+   "expect": "SUBKEY_NOT_PASSED",
+   "exit": 1,
+   "rejected": true,
+   "hit": true,
+   "failures": [
+    "RUNNER_NOT_ALL_PASSED:105/106",
+    "E06:SUBKEY_NOT_PASSED:DEV-04 W1/W3 — the normal-session product path PROVISIONED: the registered binding carries an authorized executable route and a genuine PASS settles:failed"
+   ]
+  },
+  {
+   "name": "skipped-subcase",
+   "expect": "SUBKEY_NOT_PASSED",
+   "exit": 1,
+   "rejected": true,
+   "hit": true,
+   "failures": [
+    "RUNNER_NOT_ALL_PASSED:105/106",
+    "E12:SUBKEY_NOT_PASSED:W4 — THE COMPOSED RUNTIME QUALIFICATION LIFECYCLE A — a LEGITIMATE POSITIVE qualification reaches the ACTUAL successful terminal status:pending"
+   ]
+  },
+  {
+   "name": "stale-receipt",
+   "expect": "RUNNER_RECEIPT_STALE",
+   "exit": 1,
+   "rejected": true,
+   "hit": true,
+   "failures": [
+    "RUNNER_RECEIPT_STALE:bound=121947178e7da8e10e9a02764424f7a52f1ea4cc06138db5f0a66cf01431b133:given=e976f116880c1b06a6fe9449556d600d3e4d7d5048b77bc3334e2d0114a023b5",
+    "E01:SUBKEY_TEST_NOT_FOUND:TL01 R01 — settled-but-nonterminal qualification deadlock REQUIRED + executor registered, no predicate: the REAL runtime ends the run truthfully (no infinite hold)"
+   ]
+  },
+  {
+   "name": "unrelated-assertion",
+   "expect": "SUBKEY_ASSERTION_MISSING",
+   "exit": 1,
+   "rejected": true,
+   "hit": true,
+   "failures": [
+    "E18:SUBKEY_ASSERTION_MISSING:W3 — fail-closed behaviour and legacy compatibility C11: TWL unavailable, ORDINARY task → admission preserved"
+   ]
+  },
+  {
+   "name": "tampered-counts",
+   "expect": "RUNNER_COUNT_TAMPER",
+   "exit": 1,
+   "rejected": true,
+   "hit": true,
+   "failures": [
+    "RUNNER_COUNT_TAMPER:total=107:actual=106",
+    "RUNNER_NOT_ALL_PASSED:106/107"
+   ]
+  },
+  {
+   "name": "missing-modeled-key",
+   "expect": "ORACLE_ROW_MISSING",
+   "exit": 1,
+   "rejected": true,
+   "hit": true,
+   "failures": [
+    "E12:ORACLE_ROW_MISSING:hold=false;req=required;exec=true;route=true;obs=pass;unk=false",
+    "ORACLE_ROWCOUNT:287",
+    "PRODUCER_KEY_NOT_IN_ORACLE:hold=false;req=required;exec=true;route=true;obs=pass;unk=false"
+   ]
+  }
+ ]
+}

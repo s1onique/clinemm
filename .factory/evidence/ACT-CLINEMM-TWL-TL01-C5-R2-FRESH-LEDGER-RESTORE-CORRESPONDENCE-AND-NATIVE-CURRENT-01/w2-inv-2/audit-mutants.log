@@ -1,0 +1,12 @@
+clinemm formal-verification shell
+  dafny: /nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny (4.11.0)
+  z3   : /nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3 (Z3 version 4.16.0 - 64 bit)
+  node : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node (v22.22.3)
+  npm  : /nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/npm (10.9.8)
+VERIFY|model|verified=65|errors=0|ok=true
+VERIFY|harness|verified=2|errors=0|ok=true
+DAFNY_AUDIT|model|findings=0|subject_sha256=81ea122a336713df663d92370360f7f759562b5f59a5e609efc42ab439183534|dafny=4.11.0|ok=true
+DAFNY_AUDIT|harness|findings=0|subject_sha256=67d0d43b4a980fdfabb81fca4f88cc9e96c100f19b05cf809fe75f3801b29763|dafny=4.11.0|ok=true
+AUDIT|findings=0|ok=true
+AUDIT_RUNNER_EXIT=0
+MUTANTS_EXIT=0

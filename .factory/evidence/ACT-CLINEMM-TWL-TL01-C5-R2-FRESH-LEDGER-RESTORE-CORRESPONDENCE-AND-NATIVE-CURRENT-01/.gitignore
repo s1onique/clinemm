@@ -1,2 +1,3 @@
 xdg-cache/
 *.log.tmp
+tmp/
