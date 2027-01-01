@@ -20,13 +20,13 @@ import { CTX01C5_C1_MODEL_ROSTER } from "./ctx01c5.model-segments.ts";
 
 const REPO = process.cwd();
 
-describe("CTX01-C9 — fresh C9 execution identity (C8 and C7 sealed historical)", () => {
-	it("reads the SINGLE fresh C9 ACT owner, its own confined evidence root and the frozen subject/scope", () => {
-		// ACT-CLINEMM-CTX-01-C9 (S01): the writer, the plan, the manifests, the
-		// receiving validator and the selector share ONE fresh execution identity,
-		// rebound once from the sealed C8 root to the fresh C9 root.
+describe("CTX01-C10 — fresh C10 execution identity (C9, C8 and C7 sealed historical)", () => {
+	it("reads the SINGLE fresh C10 ACT owner, its own confined evidence root and the frozen subject/scope", () => {
+		// ACT-CLINEMM-CTX-01-C10 (R01/R02): the writer, the plan, the manifests,
+		// the receiving validator and the selector share ONE fresh execution
+		// identity, rebound once from the sealed C9 root to the fresh C10 root.
 		expect(ctx01c6ExecutionOwnerAct()).toBe(
-			"ACT-CLINEMM-CTX-01-C9-BOUNDED-HISTORICAL-SUPERSESSION-AND-NATIVE-CURRENT-CLOSURE-01",
+			"ACT-CLINEMM-CTX-01-C10-C1-WITNESS-CAUSALITY-AND-NATIVE-CURRENT-CLOSURE-01",
 		);
 		expect(ctx01c6EvidenceRoot()).toBe(
 			`.factory/evidence/${ctx01c6ExecutionOwnerAct()}`,

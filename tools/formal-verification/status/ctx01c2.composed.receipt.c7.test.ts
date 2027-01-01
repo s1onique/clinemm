@@ -62,13 +62,14 @@ const C8_OWNER_ACT =
 	"ACT-CLINEMM-CTX-01-C8-EMPTY-DIAGNOSTIC-ARTIFACT-AND-NATIVE-CURRENT-CLOSURE-01";
 const C8_EVIDENCE_ROOT = `.factory/evidence/${C8_OWNER_ACT}`;
 /**
- * ACT-CLINEMM-CTX-01-C9 (S01): the SINGLE fresh execution identity is rebound
- * once from the sealed C8 root to the fresh C9 root. The writer, the plan, the
- * manifests, the receiving validator and the selector all read it through the
- * same identity constants, so this fixture owner follows automatically.
+ * ACT-CLINEMM-CTX-01-C10 (R01/R02): the SINGLE fresh execution identity is
+ * rebound once from the sealed C9 root to the fresh C10 root. The writer, the
+ * plan, the manifests, the receiving validator and the selector all read it
+ * through the same identity constants, so this fixture owner follows
+ * automatically.
  */
 const C9_OWNER_ACT =
-	"ACT-CLINEMM-CTX-01-C9-BOUNDED-HISTORICAL-SUPERSESSION-AND-NATIVE-CURRENT-CLOSURE-01";
+	"ACT-CLINEMM-CTX-01-C10-C1-WITNESS-CAUSALITY-AND-NATIVE-CURRENT-CLOSURE-01";
 const C9_EVIDENCE_ROOT = `.factory/evidence/${C9_OWNER_ACT}`;
 const C6_OWNER_ACT =
 	"ACT-CLINEMM-CTX-01-C6-EXECUTABLE-SEGMENT-EVIDENCE-AND-NATIVE-CURRENT-CLOSURE-01";
