@@ -1,0 +1,35 @@
+# ALM-05 C9 original mutant M07 (RefusalNoAutomaticRetry)
+# dafny verify M07.dfy
+# exit=4
+.factory/evidence/ACT-CLINEMM-ALM-05-C9-EVIDENCE-PROVENANCE-AND-EXECUTABLE-NATIVE-CURRENT-CLOSURE-01/w6/formal-mutants/mutant-work/M07.dfy(301,0): Error: a postcondition could not be proved on this return path
+    |
+301 | {
+    | ^
+
+.factory/evidence/ACT-CLINEMM-ALM-05-C9-EVIDENCE-PROVENANCE-AND-EXECUTABLE-NATIVE-CURRENT-CLOSURE-01/w6/formal-mutants/mutant-work/M07.dfy(300,10): Related location: this is the postcondition that could not be proved
+    |
+300 |   ensures !RecoveryFor(c, indispensableBlocked).retrySameAction
+    |           ^
+
+.factory/evidence/ACT-CLINEMM-ALM-05-C9-EVIDENCE-PROVENANCE-AND-EXECUTABLE-NATIVE-CURRENT-CLOSURE-01/w6/formal-mutants/mutant-work/M07.dfy(308,0): Error: a postcondition could not be proved on this return path
+    |
+308 | {
+    | ^
+
+.factory/evidence/ACT-CLINEMM-ALM-05-C9-EVIDENCE-PROVENANCE-AND-EXECUTABLE-NATIVE-CURRENT-CLOSURE-01/w6/formal-mutants/mutant-work/M07.dfy(307,52): Related location: this is the postcondition that could not be proved
+    |
+307 |   ensures RecoveryAttempts(c, indispensableBlocked) == 0
+    |                                                     ^^
+
+.factory/evidence/ACT-CLINEMM-ALM-05-C9-EVIDENCE-PROVENANCE-AND-EXECUTABLE-NATIVE-CURRENT-CLOSURE-01/w6/formal-mutants/mutant-work/M07.dfy(399,0): Error: a postcondition could not be proved on this return path
+    |
+399 | {
+    | ^
+
+.factory/evidence/ACT-CLINEMM-ALM-05-C9-EVIDENCE-PROVENANCE-AND-EXECUTABLE-NATIVE-CURRENT-CLOSURE-01/w6/formal-mutants/mutant-work/M07.dfy(398,10): Related location: this is the postcondition that could not be proved
+    |
+398 |   ensures !RecoveryFor(c, true).retrySameAction
+    |           ^
+
+
+Dafny program verifier finished with 30 verified, 3 errors
