@@ -21,6 +21,7 @@
  * (attemptsForPurpose > 1), so a second same-purpose occurrence is a genuine
  * terminal refusal — nothing is synthesized.
  */
+import { readFileSync } from "node:fs"
 import { resolve as resolveNodePath } from "node:path"
 import { AgentRuntime } from "@cline/agents"
 import type { CoreSessionEvent } from "@cline/core"
@@ -279,6 +280,18 @@ describe("ACT-CLINEMM-ALM-05-C6 (W2a) / Q01 genuine host decision", () => {
 		expect(row).toBeDefined()
 		expect(row?.policyRefused).toBe(true)
 		expect(row?.commandExecutionDisposition).toBe("rejected_before_execution")
+		// BIND the produced row to the shared artifact the REAL renderer witness
+		// consumes (timestamp normalization explicitly limited to `ts`).
+		const fixture = JSON.parse(
+			readFileSync(
+				resolveNodePath(
+					__dirname,
+					"../../../webview-ui/src/components/chat/__tests__/alm05c6.genuine-host-decision-refused-row.json",
+				),
+				"utf8",
+			),
+		) as Record<string, unknown>
+		expect({ ...row, ts: 0 }).toEqual({ ...fixture, ts: 0 })
 	})
 
 	it("an in-workspace neighbour on the SAME real gate is admitted, executes and delivers", async () => {
