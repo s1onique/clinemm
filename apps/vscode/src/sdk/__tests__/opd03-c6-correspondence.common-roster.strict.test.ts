@@ -22,6 +22,7 @@
  * domain cannot realize is recorded with its CLASS and a machine-checkable
  * count; `mapped + divergent === 78` is asserted.
  */
+import { createHash } from "node:crypto"
 import { readFileSync } from "node:fs"
 import { resolve as resolveNodePath } from "node:path"
 import { afterEach, describe, expect, it } from "vitest"
@@ -30,6 +31,7 @@ import {
 	type LifecycleDecision,
 	type LifecycleHostFacts,
 	type PauseAuthorityFacts,
+	resolvePauseAuthorityKernelPath,
 	setPauseAuthorityKernelPath,
 } from "../pause-authority-elm"
 import { ROWS as C4_ROWS } from "./opd03-c4-correspondence.strict.test"
@@ -682,6 +684,12 @@ describe("ACT-CLINEMM-OPD-03-C6 predecessor overlap — the 30 production rows a
 		expect(rows.length).toBe(102)
 		expect(rows.filter((r) => r.block === "A").length).toBe(60)
 		expect(rows.filter((r) => r.block === "B").length).toBe(42)
+		// ORDER is contractual, not incidental: the harness emits block A
+		// (10 diagnoses x 6 profiles) and only then block B (7 provenances x 6).
+		// The frozen roster must preserve that enumeration order.
+		expect(rows.findIndex((r) => r.block === "B")).toBe(60)
+		expect(rows.slice(60).every((r) => r.block === "B")).toBe(true)
+		expect(rows.slice(0, 60).every((r) => r.block === "A")).toBe(true)
 		const keys = rows.map((r) => `${r.inputTag}||${r.factsTag}`)
 		expect(new Set(keys).size).toBe(keys.length)
 		// The applied cause axis is really present: both causes on the
@@ -774,6 +782,20 @@ describe("ACT-CLINEMM-OPD-03-C6 predecessor overlap — the 30 production rows a
 		expect(executed).toBe(30)
 		// And the loaded Elm reproduces the frozen expectation exactly.
 		expect(mismatched).toEqual([])
+	})
+
+	// ==================================================================
+	// LOADED ARTIFACT BINDING — the bytes the bridge actually loads.
+	// ==================================================================
+	// The roster is only bound to the kernel if the artifact the production
+	// bridge resolves is the REGENERATED one. A tracked .sha256 sidecar is not
+	// evidence of this: the digest is computed from the bytes actually loaded.
+	it("EXECUTABLE BINDING — the resolved loaded artifact is the regenerated Elm digest", () => {
+		const kernelPath = resolvePauseAuthorityKernelPath()
+		const digest = createHash("sha256").update(readFileSync(kernelPath)).digest("hex")
+		// eslint-disable-next-line no-console
+		console.log("C6_LOADED_ELF_DIGEST " + JSON.stringify({ kernelPath, digest }))
+		expect(digest).toBe("ee174424871667b31d777bb4a49182353945ead5156c176a0e69a91a1d045921")
 	})
 
 	it("EXECUTABLE BINDING — a substituted/missing kernel artifact fails closed, not silently", () => {
