@@ -1,0 +1,13 @@
+{
+  "oracleCompiledSha256": "0fbc35dc5bc0e5e82479d51beb432d6e85347bf5835d66bd5a55112f517698ab",
+  "oracleCompiledMatchesCommitted": true,
+  "comparedRows": 150,
+  "mismatchCount": 0,
+  "controlsRejected": 17,
+  "controlsRequired": 17,
+  "oracleDenominator": 288,
+  "producerDenominator": 150,
+  "reachableDenominator": 150,
+  "ok": true,
+  "deterministic": true
+}
