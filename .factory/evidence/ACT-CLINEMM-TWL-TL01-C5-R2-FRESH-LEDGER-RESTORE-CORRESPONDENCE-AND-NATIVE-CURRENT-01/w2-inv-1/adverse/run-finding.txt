@@ -1,0 +1,24 @@
+VERIFY|model|verified=1|errors=0|ok=true
+VERIFY|harness|verified=1|errors=0|ok=true
+DAFNY_AUDIT|model|findings=1|subject_sha256=879a72a5e2a773c87b649db1189e71adf5ca53d5b3b1e5f5fafde3fa8c1ca0d2|dafny=4.11.0|ok=false
+DAFNY_AUDIT|harness|findings=1|subject_sha256=879a72a5e2a773c87b649db1189e71adf5ca53d5b3b1e5f5fafde3fa8c1ca0d2|dafny=4.11.0|ok=false
+FINDING|model: forbidden construct 'assume'
+FINDING|harness: forbidden construct 'assume'
+FINDING|model: missing F01 theorem family
+FINDING|model: missing F02 theorem family
+FINDING|model: missing F03 theorem family
+FINDING|model: missing F04 theorem family
+FINDING|model: missing F05 theorem family
+FINDING|model: missing F06 theorem family
+FINDING|model: missing F07 theorem family
+FINDING|model: missing witness W_RedShapedDeadEnd
+FINDING|model: missing witness W_CurrentPassing
+FINDING|model: missing witness W_RecoverableRoute
+FINDING|model: missing witness W_Pending
+FINDING|model: missing witness W_Unknown
+FINDING|model: missing witness W_NoQualificationRequirement
+FINDING|model: missing witness W_StaleNoRoute
+FINDING|harness: missing TL01_TOTAL denominator
+FINDING|model: dafny audit not clean (auditor reported 1 finding(s))
+FINDING|harness: dafny audit not clean (auditor reported 1 finding(s))
+AUDIT|findings=19|ok=false

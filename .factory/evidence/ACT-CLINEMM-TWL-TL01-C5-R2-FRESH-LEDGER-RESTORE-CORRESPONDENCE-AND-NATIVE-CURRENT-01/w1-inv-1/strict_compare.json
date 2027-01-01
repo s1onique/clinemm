@@ -1,0 +1,211 @@
+{
+ "oracle": 64,
+ "producer": 64,
+ "mismatchCount": 12,
+ "mismatches": [
+  {
+   "key": "occ=restore;req=not_required;exec=false;ws=false;demo=false;local=true",
+   "oracle": [
+    "route=false",
+    "admission=admitted",
+    "stage=dispatched",
+    "reason=",
+    "requirement_after=not_required"
+   ],
+   "producer": [
+    "route=true",
+    "admission=admitted",
+    "stage=dispatched",
+    "reason=",
+    "requirement_after=not_required"
+   ]
+  },
+  {
+   "key": "occ=restore;req=not_required;exec=false;ws=false;demo=true;local=true",
+   "oracle": [
+    "route=false",
+    "admission=admitted",
+    "stage=dispatched",
+    "reason=",
+    "requirement_after=not_required"
+   ],
+   "producer": [
+    "route=true",
+    "admission=admitted",
+    "stage=dispatched",
+    "reason=",
+    "requirement_after=not_required"
+   ]
+  },
+  {
+   "key": "occ=restore;req=not_required;exec=false;ws=true;demo=false;local=true",
+   "oracle": [
+    "route=false",
+    "admission=admitted",
+    "stage=dispatched",
+    "reason=",
+    "requirement_after=not_required"
+   ],
+   "producer": [
+    "route=true",
+    "admission=admitted",
+    "stage=dispatched",
+    "reason=",
+    "requirement_after=not_required"
+   ]
+  },
+  {
+   "key": "occ=restore;req=not_required;exec=false;ws=true;demo=true;local=true",
+   "oracle": [
+    "route=false",
+    "admission=admitted",
+    "stage=dispatched",
+    "reason=",
+    "requirement_after=not_required"
+   ],
+   "producer": [
+    "route=true",
+    "admission=admitted",
+    "stage=dispatched",
+    "reason=",
+    "requirement_after=not_required"
+   ]
+  },
+  {
+   "key": "occ=restore;req=not_required;exec=true;ws=false;demo=false;local=true",
+   "oracle": [
+    "route=false",
+    "admission=admitted",
+    "stage=dispatched",
+    "reason=",
+    "requirement_after=not_required"
+   ],
+   "producer": [
+    "route=true",
+    "admission=admitted",
+    "stage=dispatched",
+    "reason=",
+    "requirement_after=not_required"
+   ]
+  },
+  {
+   "key": "occ=restore;req=not_required;exec=true;ws=false;demo=true;local=true",
+   "oracle": [
+    "route=false",
+    "admission=admitted",
+    "stage=dispatched",
+    "reason=",
+    "requirement_after=not_required"
+   ],
+   "producer": [
+    "route=true",
+    "admission=admitted",
+    "stage=dispatched",
+    "reason=",
+    "requirement_after=not_required"
+   ]
+  },
+  {
+   "key": "occ=restore;req=required;exec=false;ws=false;demo=false;local=true",
+   "oracle": [
+    "route=false",
+    "admission=admitted",
+    "stage=dispatched",
+    "reason=",
+    "requirement_after=required"
+   ],
+   "producer": [
+    "route=true",
+    "admission=admitted",
+    "stage=dispatched",
+    "reason=",
+    "requirement_after=required"
+   ]
+  },
+  {
+   "key": "occ=restore;req=required;exec=false;ws=false;demo=true;local=true",
+   "oracle": [
+    "route=false",
+    "admission=admitted",
+    "stage=dispatched",
+    "reason=",
+    "requirement_after=required"
+   ],
+   "producer": [
+    "route=true",
+    "admission=admitted",
+    "stage=dispatched",
+    "reason=",
+    "requirement_after=required"
+   ]
+  },
+  {
+   "key": "occ=restore;req=required;exec=false;ws=true;demo=false;local=true",
+   "oracle": [
+    "route=false",
+    "admission=admitted",
+    "stage=dispatched",
+    "reason=",
+    "requirement_after=required"
+   ],
+   "producer": [
+    "route=true",
+    "admission=admitted",
+    "stage=dispatched",
+    "reason=",
+    "requirement_after=required"
+   ]
+  },
+  {
+   "key": "occ=restore;req=required;exec=false;ws=true;demo=true;local=true",
+   "oracle": [
+    "route=false",
+    "admission=admitted",
+    "stage=dispatched",
+    "reason=",
+    "requirement_after=required"
+   ],
+   "producer": [
+    "route=true",
+    "admission=admitted",
+    "stage=dispatched",
+    "reason=",
+    "requirement_after=required"
+   ]
+  },
+  {
+   "key": "occ=restore;req=required;exec=true;ws=false;demo=false;local=true",
+   "oracle": [
+    "route=false",
+    "admission=admitted",
+    "stage=dispatched",
+    "reason=",
+    "requirement_after=required"
+   ],
+   "producer": [
+    "route=true",
+    "admission=admitted",
+    "stage=dispatched",
+    "reason=",
+    "requirement_after=required"
+   ]
+  },
+  {
+   "key": "occ=restore;req=required;exec=true;ws=false;demo=true;local=true",
+   "oracle": [
+    "route=false",
+    "admission=admitted",
+    "stage=dispatched",
+    "reason=",
+    "requirement_after=required"
+   ],
+   "producer": [
+    "route=true",
+    "admission=admitted",
+    "stage=dispatched",
+    "reason=",
+    "requirement_after=required"
+   ]
+  }
+ ]
+}

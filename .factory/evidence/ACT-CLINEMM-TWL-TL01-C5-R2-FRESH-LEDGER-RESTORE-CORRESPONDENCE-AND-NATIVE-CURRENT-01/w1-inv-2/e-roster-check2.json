@@ -1,0 +1,142 @@
+{
+  "roster": "tools/formal-verification/verification/twl-tl01.e-roster.json",
+  "oracle": ".factory/evidence/ACT-CLINEMM-TWL-TL01-C5-R2-FRESH-LEDGER-RESTORE-CORRESPONDENCE-AND-NATIVE-CURRENT-01/w1-inv-2/oracle-rows.fresh2.txt",
+  "producer": ".factory/evidence/ACT-CLINEMM-TWL-TL01-C5-R2-FRESH-LEDGER-RESTORE-CORRESPONDENCE-AND-NATIVE-CURRENT-01/w1-inv-2/producer-rows.fresh3.txt",
+  "families": 18,
+  "modeledKeys": 19,
+  "modeledResolved": 19,
+  "oracleDenominator": 288,
+  "producerDenominator": 150,
+  "controlsRequired": 17,
+  "controlsRejected": 17,
+  "familyResults": [
+    {
+      "id": "E01",
+      "modeledKeys": 1,
+      "connectedWitnesses": 1,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E02",
+      "modeledKeys": 1,
+      "connectedWitnesses": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E03",
+      "modeledKeys": 1,
+      "connectedWitnesses": 1,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E04",
+      "modeledKeys": 1,
+      "connectedWitnesses": 1,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E05",
+      "modeledKeys": 1,
+      "connectedWitnesses": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E06",
+      "modeledKeys": 1,
+      "connectedWitnesses": 1,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E07",
+      "modeledKeys": 1,
+      "connectedWitnesses": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E08",
+      "modeledKeys": 0,
+      "connectedWitnesses": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E09",
+      "modeledKeys": 2,
+      "connectedWitnesses": 1,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E10",
+      "modeledKeys": 4,
+      "connectedWitnesses": 1,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E11",
+      "modeledKeys": 1,
+      "connectedWitnesses": 1,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E12",
+      "modeledKeys": 1,
+      "connectedWitnesses": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E13",
+      "modeledKeys": 0,
+      "connectedWitnesses": 1,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E14",
+      "modeledKeys": 2,
+      "connectedWitnesses": 1,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E15",
+      "modeledKeys": 1,
+      "connectedWitnesses": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E16",
+      "modeledKeys": 0,
+      "connectedWitnesses": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E17",
+      "modeledKeys": 0,
+      "connectedWitnesses": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E18",
+      "modeledKeys": 1,
+      "connectedWitnesses": 1,
+      "ok": true,
+      "failures": []
+    }
+  ],
+  "failures": [],
+  "ok": true
+}

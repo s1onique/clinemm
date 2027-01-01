@@ -1,0 +1,26 @@
+{
+ "runner": "twl-tl01.audit.mjs",
+ "dafnyVersion": "4.11.0",
+ "audits": [
+  {
+   "label": "model",
+   "subject": "tools/formal-verification/verification/twl-tl01.terminal-liveness-and-qualification-admission.dfy",
+   "subjectSha256": "81ea122a336713df663d92370360f7f759562b5f59a5e609efc42ab439183534",
+   "findings": 0,
+   "ok": true,
+   "why": null,
+   "dafnyVersion": "4.11.0"
+  },
+  {
+   "label": "harness",
+   "subject": "tools/formal-verification/verification/twl-tl01.oracle-harness.dfy",
+   "subjectSha256": "67d0d43b4a980fdfabb81fca4f88cc9e96c100f19b05cf809fe75f3801b29763",
+   "findings": 0,
+   "ok": true,
+   "why": null,
+   "dafnyVersion": "4.11.0"
+  }
+ ],
+ "findings": [],
+ "ok": true
+}

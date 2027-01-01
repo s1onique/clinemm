@@ -1,0 +1,188 @@
+{
+  "roster": "tools/formal-verification/verification/twl-tl01.e-roster.json",
+  "oracle": ".factory/evidence/ACT-CLINEMM-TWL-TL01-C5-R2-FRESH-LEDGER-RESTORE-CORRESPONDENCE-AND-NATIVE-CURRENT-01/w3-inv-1/oracle-rows.txt",
+  "producer": ".factory/evidence/ACT-CLINEMM-TWL-TL01-C5-R2-FRESH-LEDGER-RESTORE-CORRESPONDENCE-AND-NATIVE-CURRENT-01/w3-inv-1/producer-rows.txt",
+  "families": 18,
+  "modeledKeys": 19,
+  "modeledResolved": 19,
+  "subkeyFile": ".factory/evidence/ACT-CLINEMM-TWL-TL01-C5-R2-FRESH-LEDGER-RESTORE-CORRESPONDENCE-AND-NATIVE-CURRENT-01/w3-inv-1/adverse-e/skipped-subcase.subkeys.json",
+  "runnerReceipt": ".factory/evidence/ACT-CLINEMM-TWL-TL01-C5-R2-FRESH-LEDGER-RESTORE-CORRESPONDENCE-AND-NATIVE-CURRENT-01/w3-inv-1/adverse-e/skipped-subcase.receipt.json",
+  "runnerReceiptSha256": "2c1915dcec99845eceece502e538c6f087c31e7bd5df1d8ca16f778b3153982f",
+  "subkeys": 35,
+  "subkeysBound": 34,
+  "oracleDenominator": 288,
+  "producerDenominator": 150,
+  "controlsRequired": 17,
+  "controlsRejected": 17,
+  "familyResults": [
+    {
+      "id": "E01",
+      "modeledKeys": 1,
+      "connectedWitnesses": 1,
+      "subkeys": 2,
+      "subkeysBound": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E02",
+      "modeledKeys": 1,
+      "connectedWitnesses": 2,
+      "subkeys": 2,
+      "subkeysBound": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E03",
+      "modeledKeys": 1,
+      "connectedWitnesses": 1,
+      "subkeys": 2,
+      "subkeysBound": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E04",
+      "modeledKeys": 1,
+      "connectedWitnesses": 1,
+      "subkeys": 2,
+      "subkeysBound": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E05",
+      "modeledKeys": 1,
+      "connectedWitnesses": 2,
+      "subkeys": 2,
+      "subkeysBound": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E06",
+      "modeledKeys": 1,
+      "connectedWitnesses": 1,
+      "subkeys": 1,
+      "subkeysBound": 1,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E07",
+      "modeledKeys": 1,
+      "connectedWitnesses": 2,
+      "subkeys": 2,
+      "subkeysBound": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E08",
+      "modeledKeys": 0,
+      "connectedWitnesses": 2,
+      "subkeys": 2,
+      "subkeysBound": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E09",
+      "modeledKeys": 2,
+      "connectedWitnesses": 1,
+      "subkeys": 2,
+      "subkeysBound": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E10",
+      "modeledKeys": 4,
+      "connectedWitnesses": 1,
+      "subkeys": 2,
+      "subkeysBound": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E11",
+      "modeledKeys": 1,
+      "connectedWitnesses": 1,
+      "subkeys": 2,
+      "subkeysBound": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E12",
+      "modeledKeys": 1,
+      "connectedWitnesses": 2,
+      "subkeys": 1,
+      "subkeysBound": 0,
+      "ok": false,
+      "failures": [
+        "SUBKEY_NOT_PASSED:W4 — THE COMPOSED RUNTIME QUALIFICATION LIFECYCLE A — a LEGITIMATE POSITIVE qualification reaches the ACTUAL successful terminal status:pending"
+      ]
+    },
+    {
+      "id": "E13",
+      "modeledKeys": 0,
+      "connectedWitnesses": 1,
+      "subkeys": 2,
+      "subkeysBound": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E14",
+      "modeledKeys": 2,
+      "connectedWitnesses": 1,
+      "subkeys": 2,
+      "subkeysBound": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E15",
+      "modeledKeys": 1,
+      "connectedWitnesses": 2,
+      "subkeys": 2,
+      "subkeysBound": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E16",
+      "modeledKeys": 0,
+      "connectedWitnesses": 2,
+      "subkeys": 3,
+      "subkeysBound": 3,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E17",
+      "modeledKeys": 0,
+      "connectedWitnesses": 2,
+      "subkeys": 2,
+      "subkeysBound": 2,
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "E18",
+      "modeledKeys": 1,
+      "connectedWitnesses": 1,
+      "subkeys": 2,
+      "subkeysBound": 2,
+      "ok": true,
+      "failures": []
+    }
+  ],
+  "failures": [
+    "RUNNER_NOT_ALL_PASSED:105/106",
+    "E12:SUBKEY_NOT_PASSED:W4 — THE COMPOSED RUNTIME QUALIFICATION LIFECYCLE A — a LEGITIMATE POSITIVE qualification reaches the ACTUAL successful terminal status:pending"
+  ],
+  "ok": false
+}

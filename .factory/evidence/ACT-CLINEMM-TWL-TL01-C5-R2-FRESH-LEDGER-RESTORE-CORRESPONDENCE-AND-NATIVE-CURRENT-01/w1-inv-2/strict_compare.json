@@ -1,0 +1,10 @@
+{
+  "oracleRows": 96,
+  "producerRows": 96,
+  "duplicates": {
+    "oracle": 0,
+    "producer": 0
+  },
+  "compared": 96,
+  "mismatches": []
+}

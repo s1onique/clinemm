@@ -1,0 +1,17 @@
+[0m[1m43 |[0m [0m[35mfunction[0m stripComments(src) {
+[0m[1m44 |[0m 	[0m[35mreturn[0m src[0m[3m[1m.replace[0m(/\/\/[^\n]*/g, [0m[32m""[0m)[0m[3m[1m.replace[0m(/\/\*[\s\S]*?\*\[0m[2m//g, "")[0m
+[0m[1m45 |[0m }
+[0m[1m46 |[0m 
+[0m[1m47 |[0m [0m[35mfunction[0m scanForbidden(label, path) {
+[0m[1m48 |[0m 	[0m[35mconst[0m raw = readFileSync(path, [0m[32m"utf8"[0m)
+                  [31m[1m^[0m
+[0m[31mENOENT[0m[2m:[0m [1mno such file or directory, open '.factory/evidence/ACT-CLINEMM-TWL-TL01-C5-R2-FRESH-LEDGER-RESTORE-CORRESPONDENCE-AND-NATIVE-CURRENT-01/w2-inv-1/adverse/missing.dfy'[0m
+    path[0m[2m:[0m [0m[32m".factory/evidence/ACT-CLINEMM-TWL-TL01-C5-R2-FRESH-LEDGER-RESTORE-CORRESPONDENCE-AND-NATIVE-CURRENT-01/w2-inv-1/adverse/missing.dfy"[0m[0m[2m,[0m
+ syscall[0m[2m:[0m [0m[32m"open"[0m[0m[2m,[0m
+   errno[0m[2m:[0m [0m[33m-2[0m[0m[2m,[0m
+    code[0m[2m:[0m [32m"ENOENT"[0m
+
+[0m      [2mat [0m[0m[1m[3mscanForbidden[0m[2m ([0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/[0m[36mtools/formal-verification/verification/twl-tl01.audit.mjs[0m[2m:[0m[33m48[0m[2m:[33m14[0m[2m)[0m
+[0m      [2mat [0m[0m[36m[2m/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/[0m[36mtools/formal-verification/verification/twl-tl01.audit.mjs[0m[2m:[0m[33m61[0m[2m:[33m15[0m
+[0m
+[2mBun v1.3.14 (macOS arm64)[0m

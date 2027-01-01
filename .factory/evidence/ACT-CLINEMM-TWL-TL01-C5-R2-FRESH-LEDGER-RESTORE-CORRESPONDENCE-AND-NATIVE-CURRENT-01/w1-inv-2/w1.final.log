@@ -1,0 +1,355 @@
+(node:93558) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:93635) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:93634) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+TL01C5R2|case=key;req=required;exec=false;ws=false;demo=false;firstAdmitted=true;firstRoute=true;afterDisposeRoute=false;afterDisposeExec=true;afterDisposeWs=true;restoredAttached=true;reqExec=false;reqWs=false;effExec=true;effWs=true;route=true;refusal=durable_ledger_present
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+TL01C5R2|case=key;req=required;exec=false;ws=false;demo=true;firstAdmitted=true;firstRoute=true;afterDisposeRoute=false;afterDisposeExec=true;afterDisposeWs=true;restoredAttached=true;reqExec=false;reqWs=false;effExec=true;effWs=true;route=true;refusal=durable_ledger_present
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+TL01C5R2|case=key;req=required;exec=false;ws=true;demo=false;firstAdmitted=true;firstRoute=true;afterDisposeRoute=false;afterDisposeExec=true;afterDisposeWs=true;restoredAttached=true;reqExec=false;reqWs=true;effExec=true;effWs=true;route=true;refusal=durable_ledger_present
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > REQUIRED restore with inherited route: the real completion gate dispatches the check and consumes the result
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+TL01C5R2|case=key;req=required;exec=false;ws=true;demo=true;firstAdmitted=true;firstRoute=true;afterDisposeRoute=false;afterDisposeExec=true;afterDisposeWs=true;restoredAttached=true;reqExec=false;reqWs=true;effExec=true;effWs=true;route=true;refusal=durable_ledger_present
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > REQUIRED restore with inherited route: the real completion gate dispatches the check and consumes the result
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+TL01C5R2|case=key;req=required;exec=true;ws=false;demo=false;firstAdmitted=true;firstRoute=true;afterDisposeRoute=false;afterDisposeExec=true;afterDisposeWs=true;restoredAttached=true;reqExec=true;reqWs=false;effExec=true;effWs=true;route=true;refusal=durable_ledger_present
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+TL01C5R2|case=key;req=required;exec=true;ws=false;demo=true;firstAdmitted=true;firstRoute=true;afterDisposeRoute=false;afterDisposeExec=true;afterDisposeWs=true;restoredAttached=true;reqExec=true;reqWs=false;effExec=true;effWs=true;route=true;refusal=durable_ledger_present
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+TL01C5R2|case=key;req=not_required;exec=false;ws=false;demo=false;firstAdmitted=true;firstRoute=false;afterDisposeRoute=false;afterDisposeExec=true;afterDisposeWs=true;restoredAttached=true;reqExec=false;reqWs=false;effExec=true;effWs=true;route=true;refusal=durable_ledger_present
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+TL01C5R2|case=key;req=not_required;exec=false;ws=false;demo=true;firstAdmitted=true;firstRoute=false;afterDisposeRoute=false;afterDisposeExec=true;afterDisposeWs=true;restoredAttached=true;reqExec=false;reqWs=false;effExec=true;effWs=true;route=true;refusal=durable_ledger_present
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+TL01C5R2|case=key;req=not_required;exec=false;ws=true;demo=false;firstAdmitted=true;firstRoute=false;afterDisposeRoute=false;afterDisposeExec=true;afterDisposeWs=true;restoredAttached=true;reqExec=false;reqWs=true;effExec=true;effWs=true;route=true;refusal=durable_ledger_present
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+TL01C5R2|case=key;req=not_required;exec=false;ws=true;demo=true;firstAdmitted=true;firstRoute=false;afterDisposeRoute=false;afterDisposeExec=true;afterDisposeWs=true;restoredAttached=true;reqExec=false;reqWs=true;effExec=true;effWs=true;route=true;refusal=durable_ledger_present
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+TL01C5R2|case=key;req=not_required;exec=true;ws=false;demo=false;firstAdmitted=true;firstRoute=false;afterDisposeRoute=false;afterDisposeExec=true;afterDisposeWs=true;restoredAttached=true;reqExec=true;reqWs=false;effExec=true;effWs=true;route=true;refusal=durable_ledger_present
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+TL01C5R2|case=key;req=not_required;exec=true;ws=false;demo=true;firstAdmitted=true;firstRoute=false;afterDisposeRoute=false;afterDisposeExec=true;afterDisposeWs=true;restoredAttached=true;reqExec=true;reqWs=false;effExec=true;effWs=true;route=true;refusal=durable_ledger_present
+TL01C5R2|case=key-total;rows=12
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > retires the effective executor and observes whether the retained registration still claims a route
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > retires the effective executor and observes whether the retained registration still claims a route
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > retires the effective executor and observes whether the retained registration still claims a route
+TL01C5R2|case=adverse-retired-executor;restoredAttached=true;effExec=true;effWs=true;route=true
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > uses a foreign session id: no inherited authority crosses sessions
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > uses a foreign session id: no inherited authority crosses sessions
+TL01C5R2|case=adverse-foreign-session;ownerRouteAfterDispose=false;foreignEffExec=false;foreignEffWs=false;foreignRoute=false
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > rejects a look-alike local contract without host authority at the restore boundary
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > REQUIRED restore with inherited route: the real completion gate dispatches the check and consumes the result
+TL01C5R2D|case=required-restore-dispatch;firstAttached=true;firstRoute=true;afterDisposeRoute=false;restoredAttached=true;restoreRoute=true;execBeforeFirst=0;execBeforeGate=0;execAfterGate=1;dispatched=true;consumedOutcome=pass;settleOutcome=attestRefused:attestation_evidence_unresolved:root;gatePermitted=false;gateText=[TASK WORK LEDGER] Completion is HELD (hold_parent_completion). The durable ledger still owes work: verified=0 attested=
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > rejects a look-alike local contract without host authority at the restore boundary
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > rejects a look-alike local contract without host authority at the restore boundary
+TL01C5R2|case=adverse-lookalike-contract;restoredAttached=true;effExec=true;effWs=true;route=false
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > absent effective workspace authorization: a session whose first occurrence registered no workspace root claims no route
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > absent effective workspace authorization: a session whose first occurrence registered no workspace root claims no route
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > absent effective workspace authorization: a session whose first occurrence registered no workspace root claims no route
+TL01C5R2|case=adverse-absent-workspace;firstAdmitted=true;restoredAttached=true;effExec=true;effWs=false;route=false
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > CONTROL — NOT_REQUIRED restore: the real completion gate dispatches NOTHING
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > retired executor usability discriminator CONTROL: a LIVE manager executes the same command
+TL01C5R2|case=live-manager-usability-control;outcome=returned state=exited exitCode=0 stdout="LIVE"
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > CONTROL — NOT_REQUIRED restore: the real completion gate dispatches NOTHING
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > CONTROL — NOT_REQUIRED restore: the real completion gate dispatches NOTHING
+TL01C5R2D|case=notrequired-restore-dispatch;restoreRoute=true;settleOutcome=attestRefused:attestation_evidence_unresolved:root;execBeforeGate=0;execAfterGate=0;dispatched=false
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > retired executor usability discriminator: can a disposed CommandJobManager still execute?
+TL01C5R2|case=disposed-manager-usability;outcome=returned state=exited exitCode=0 stdout="DISPOSED"
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > stale/foreign root: a restore that requests a DIFFERENT workspace root with no executor supplied
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > stale/foreign root: a restore that requests a DIFFERENT workspace root with no executor supplied
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > stale/foreign root: a restore that requests a DIFFERENT workspace root with no executor supplied
+TL01C5R2|case=adverse-stale-root;restoredAttached=true;requestedRoot=otherWorkspace;effRootIsRetainedFirstRoot=true;effRootIsRequestedOtherRoot=false;effExec=true;route=true
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > PRODUCTION SHAPE: a restore that supplies BOTH a new executor and a new workspace root adopts the requested root
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > PRODUCTION SHAPE: a restore that supplies BOTH a new executor and a new workspace root adopts the requested root
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > PRODUCTION SHAPE: a restore that supplies BOTH a new executor and a new workspace root adopts the requested root
+TL01C5R2|case=adverse-stale-root-production-shape;restoredAttached=true;effRootIsRetainedFirstRoot=false;effRootIsRequestedOtherRoot=true;route=true
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > absent effective executor: a session that NEVER registered an executor claims no route, even with a valid local contract
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > ADVERSE — a RESTORED session with NO usable route stops LATE and truthfully (never a false fresh refusal)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > absent effective executor: a session that NEVER registered an executor claims no route, even with a valid local contract
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > absent effective executor: a session that NEVER registered an executor claims no route, even with a valid local contract
+TL01C5R2|case=adverse-absent-executor;firstAdmitted=true;restoredAttached=true;effExec=false;effWs=false;route=false
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > cold restore with no prior occurrence has no inherited authority
+TL01C5R2|case=adverse-cold-restore;restoredAttached=false;effExec=false;effWs=false;route=false;refusal=executable_qualification_required_without_applicable_authorized_route
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > ADVERSE — a RESTORED session with NO usable route stops LATE and truthfully (never a false fresh refusal)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > ADVERSE — a RESTORED session with NO usable route stops LATE and truthfully (never a false fresh refusal)
+TL01C5R2D|case=adverse-restore-no-route-late-stop;firstRoute=true;restoreAttached=true;restoreRoute=false;execBeforeGate=0;execAfterGate=0;dispatched=false;gateStopped=true;gateReason=[TASK WORK LEDGER] Completion is HELD (hold_parent_completion). The durable ledger still owes work: verified=0 attested=0 outstanding=1 blocked=0. Remaining man
+
+ ✓ src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts (11 tests) 746ms
+     ✓ drives each of the twelve keys through first occurrence, actual dispose and genuine restore  317ms
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > ADVERSE — COLD restore (a fresh host process): the durable ledger survives, every in-memory registration does not
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > ADVERSE — COLD restore (a fresh host process): the durable ledger survives, every in-memory registration does not
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > ADVERSE — COLD restore (a fresh host process): the durable ledger survives, every in-memory registration does not
+TL01C5R2D|case=adverse-cold-restore-required;processARoute=true;coldExecutor=false;coldWorkspace=false;coldRouteBeforeAttach=false;coldAttached=true;coldRouteAfterAttach=false;coldRefusal=durable_ledger_present;settleOutcome=attestRefused:attestation_evidence_unresolved:root;execBeforeGate=0;execAfterGate=0;dispatched=false;gateStopped=true;gateReason=[TASK WORK LEDGER] Completion is HELD (hold_parent_completion). The durable ledger still owes work: verified=0 attested=0 outstanding=1 blocked=0. Remaining man
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > ADVERSE — a restore with an INVALID (non-host) local contract: no route and the REAL gate stops LATE with zero dispatch
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > ADVERSE — a restore with an INVALID (non-host) local contract: no route and the REAL gate stops LATE with zero dispatch
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > ADVERSE — a restore with an INVALID (non-host) local contract: no route and the REAL gate stops LATE with zero dispatch
+TL01C5R2D|case=adverse-invalid-contract-late-stop;restoreAttached=true;route=false;consumedOutcome=unavailable;execBeforeGate=0;execAfterGate=0;dispatched=false;gateStopped=true;gateReason=[TASK WORK LEDGER] Completion is HELD (hold_parent_completion). The durable ledger still owes work: verified=0 attested=0 outstanding=1 blocked=0. Remaining man
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+TL01C5R2D|case=key-dispatch;req=required;exec=false;ws=false;demo=false;firstRoute=true;restoreRoute=true;execBeforeGate=0;execAfterGate=1;dispatched=true;consumedOutcome=pass;settleOutcome=attestRefused:attestation_evidence_unresolved:root;gatePermitted=false
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+TL01C5R2D|case=key-dispatch;req=required;exec=false;ws=false;demo=true;firstRoute=true;restoreRoute=true;execBeforeGate=0;execAfterGate=1;dispatched=true;consumedOutcome=pass;settleOutcome=attestRefused:attestation_evidence_unresolved:root;gatePermitted=false
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+TL01C5R2D|case=key-dispatch;req=required;exec=false;ws=true;demo=false;firstRoute=true;restoreRoute=true;execBeforeGate=0;execAfterGate=1;dispatched=true;consumedOutcome=pass;settleOutcome=attestRefused:attestation_evidence_unresolved:root;gatePermitted=false
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+TL01C5R2D|case=key-dispatch;req=required;exec=false;ws=true;demo=true;firstRoute=true;restoreRoute=true;execBeforeGate=0;execAfterGate=1;dispatched=true;consumedOutcome=pass;settleOutcome=attestRefused:attestation_evidence_unresolved:root;gatePermitted=false
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+TL01C5R2D|case=key-dispatch;req=required;exec=true;ws=false;demo=false;firstRoute=true;restoreRoute=true;execBeforeGate=0;execAfterGate=1;dispatched=true;consumedOutcome=pass;settleOutcome=attestRefused:attestation_evidence_unresolved:root;gatePermitted=false
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+TL01C5R2D|case=key-dispatch;req=required;exec=true;ws=false;demo=true;firstRoute=true;restoreRoute=true;execBeforeGate=0;execAfterGate=1;dispatched=true;consumedOutcome=pass;settleOutcome=attestRefused:attestation_evidence_unresolved:root;gatePermitted=false
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+TL01C5R2D|case=key-dispatch;req=not_required;exec=false;ws=false;demo=false;firstRoute=false;restoreRoute=true;execBeforeGate=0;execAfterGate=0;dispatched=false;consumedOutcome=unavailable;settleOutcome=attestRefused:attestation_evidence_unresolved:root;gatePermitted=false
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+TL01C5R2D|case=key-dispatch;req=not_required;exec=false;ws=false;demo=true;firstRoute=false;restoreRoute=true;execBeforeGate=0;execAfterGate=0;dispatched=false;consumedOutcome=unavailable;settleOutcome=attestRefused:attestation_evidence_unresolved:root;gatePermitted=false
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+TL01C5R2D|case=key-dispatch;req=not_required;exec=false;ws=true;demo=false;firstRoute=false;restoreRoute=true;execBeforeGate=0;execAfterGate=0;dispatched=false;consumedOutcome=unavailable;settleOutcome=attestRefused:attestation_evidence_unresolved:root;gatePermitted=false
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+TL01C5R2D|case=key-dispatch;req=not_required;exec=false;ws=true;demo=true;firstRoute=false;restoreRoute=true;execBeforeGate=0;execAfterGate=0;dispatched=false;consumedOutcome=unavailable;settleOutcome=attestRefused:attestation_evidence_unresolved:root;gatePermitted=false
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+TL01C5R2D|case=key-dispatch;req=not_required;exec=true;ws=false;demo=false;firstRoute=false;restoreRoute=true;execBeforeGate=0;execAfterGate=0;dispatched=false;consumedOutcome=unavailable;settleOutcome=attestRefused:attestation_evidence_unresolved:root;gatePermitted=false
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption
+TL01C5R2D|case=key-dispatch;req=not_required;exec=true;ws=false;demo=true;firstRoute=false;restoreRoute=true;execBeforeGate=0;execAfterGate=0;dispatched=false;consumedOutcome=unavailable;settleOutcome=attestRefused:attestation_evidence_unresolved:root;gatePermitted=false
+TL01C5R2D|case=key-dispatch-total;rows=12
+
+ ✓ src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts (6 tests) 3209ms
+     ✓ REQUIRED restore with inherited route: the real completion gate dispatches the check and consumes the result  388ms
+     ✓ TWELVE KEYS — each original C3 key gets its OWN real dispatch counter and result consumption  2121ms
+
+ Test Files  2 passed (2)
+      Tests  17 passed (17)
+   Start at  11:07:52
+   Duration  9.30s (transform 8.35s, setup 10.09s, import 1.33s, tests 3.95s, environment 0ms)
+

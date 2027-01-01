@@ -1,0 +1,121 @@
+(node:28384) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:28441) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28438) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28443) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28440) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28437) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28442) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28439) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.truthful-qualification-termination01.eqi02c1.test.ts > W3 — THE TRUTHFUL NON-QUALIFIED TERMINATION (F04) > the REAL completion gate applies a TERMINATING decision when the qualification is unproven
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-recovery-liveness01.eqi03c1.test.ts > EQI-03-C1 W3 — RECOVERY LIVENESS > W3.4 — an ACTUAL predicate failure can be repaired and freshly qualified
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-same-invocation01.eqi03c1.w2.test.ts > EQI-03-C1 W2 — SAME-INVOCATION RECOVERY > P1 — a PENDING authorized invocation's OWN result is consumed
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.truthful-qualification-termination01.eqi02c1.test.ts > W3 — THE TRUTHFUL NON-QUALIFIED TERMINATION (F04) > the dead-end decision CONSUMES the qualification hold even when no obligation is blocked
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.truthful-qualification-termination01.eqi02c1.test.ts > W3 — THE TRUTHFUL NON-QUALIFIED TERMINATION (F04) > the qualification termination survives the DEAD-END POLICY being disabled
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.truthful-qualification-termination01.eqi02c1.test.ts > W3 — THE TRUTHFUL NON-QUALIFIED TERMINATION (F04) > the MODEL cannot downgrade the qualification authority
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.truthful-qualification-termination01.eqi02c1.test.ts (5 tests) 569ms
+stderr | src/sdk/__tests__/task-work-ledger.normal-session-provisioning.dev04.w1w3.test.ts > DEV-04 W1/W3 — the normal-session product path > PROVISIONED: the registered binding carries an authorized executable route and a genuine PASS settles
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-same-invocation01.eqi03c1.w2.test.ts > EQI-03-C1 W2 — SAME-INVOCATION RECOVERY > P3 — an UNAVAILABLE execution route terminates truthfully and advertises no repair
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-same-invocation01.eqi03c1.w2.test.ts > EQI-03-C1 W2 — SAME-INVOCATION RECOVERY > P3 — an UNAVAILABLE execution route terminates truthfully and advertises no repair
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.executable-qualification-same-invocation01.eqi03c1.w2.test.ts (2 tests) 1613ms
+     ✓ P1 — a PENDING authorized invocation's OWN result is consumed  1529ms
+stderr | src/sdk/__tests__/task-work-ledger.normal-session-provisioning.dev04.w1w3.test.ts > DEV-04 W1/W3 — the normal-session product path > FAIL THEN REPAIR: a genuine FAIL settles nothing, and a repaired subject under the same oracle passes
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.truthful-qualification-termination02.runtime-consumer.eqi02c1.test.ts > W2 — THE COMPOSED PRODUCTION-PATH QUALIFICATION TERMINATION > the REAL runtime CONSUMES the gate decision and ACTUALLY terminates
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-runtime-composition01.eqi03.test.ts > W4 — THE COMPOSED RUNTIME QUALIFICATION LIFECYCLE > A — a LEGITIMATE POSITIVE qualification reaches the ACTUAL successful terminal status
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.truthful-qualification-termination02.runtime-consumer.eqi02c1.test.ts > W2 — THE COMPOSED PRODUCTION-PATH QUALIFICATION TERMINATION > the REAL runtime CONSUMES the gate decision and ACTUALLY terminates
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.truthful-qualification-termination02.runtime-consumer.eqi02c1.test.ts > W2 — THE COMPOSED PRODUCTION-PATH QUALIFICATION TERMINATION > a LEGACY session (no qualification authority) is UNCHANGED: no unintended completion transition
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.truthful-qualification-termination02.runtime-consumer.eqi02c1.test.ts (3 tests) 287ms
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-recovery-liveness01.eqi03c1.test.ts > EQI-03-C1 W3 — RECOVERY LIVENESS > W3.5 — a PENDING observation is not read as a terminal failure
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-runtime-composition01.eqi03.test.ts > W4 — THE COMPOSED RUNTIME QUALIFICATION LIFECYCLE > B — an ACTUAL predicate failure is repaired and then reaches QUALIFIED runtime completion
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.normal-session-provisioning.dev04.w1w3.test.ts > DEV-04 W3/W4 — authority, admission and fail-closed boundaries > CONSERVED: an ordinary task with NO host-authorized check composes NO executable authority
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.twl-tac01-c4.durable-restore.c4.test.ts > R01b-2 — durable restore: fresh start vs restore, fail-closed invalid restore > LIFECYCLE-1: the REAL attach commits the mandatory spec from a restored scope and NOTHING from an invalid one
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.twl-tac01-c4.durable-restore.c4.test.ts > R01b-2 — durable restore: fresh start vs restore, fail-closed invalid restore > LIFECYCLE-1: the REAL attach commits the mandatory spec from a restored scope and NOTHING from an invalid one
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.normal-session-provisioning.dev04.w1w3.test.ts > DEV-04 W3/W4 — authority, admission and fail-closed boundaries > REFUSED: the MODEL cannot create executable authority through the ledger tool
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.twl-tac01-c4.durable-restore.c4.test.ts (7 tests) 179ms
+ ✓ src/sdk/__tests__/task-work-ledger.normal-session-provisioning.dev04.w1w3.test.ts (5 tests) 3262ms
+     ✓ PROVISIONED: the registered binding carries an authorized executable route and a genuine PASS settles  1529ms
+     ✓ FAIL THEN REPAIR: a genuine FAIL settles nothing, and a repaired subject under the same oracle passes  1302ms
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-runtime-composition01.eqi03.test.ts > W4 — THE COMPOSED RUNTIME QUALIFICATION LIFECYCLE > C — a REPAIRABLE qualification failure permits productive continuation, not premature termination
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-recovery-liveness01.eqi03c1.test.ts > EQI-03-C1 W3 — RECOVERY LIVENESS > W3.6 — a session with NO authorized execution route has NO recovery route
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-recovery-liveness01.eqi03c1.test.ts > EQI-03-C1 W3 — RECOVERY LIVENESS > W3.6 — a session with NO authorized execution route has NO recovery route
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.executable-qualification-recovery-liveness01.eqi03c1.test.ts (3 tests) 8749ms
+     ✓ W3.4 — an ACTUAL predicate failure can be repaired and freshly qualified  2498ms
+     ✓ W3.5 — a PENDING observation is not read as a terminal failure  6210ms
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-runtime-composition01.eqi03.test.ts > W4 — THE COMPOSED RUNTIME QUALIFICATION LIFECYCLE > D — a GENUINE dead end (no authorized producer) terminates TRUTHFULLY with the qualification unproven
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-runtime-composition01.eqi03.test.ts > W4 — THE COMPOSED RUNTIME QUALIFICATION LIFECYCLE > D — a GENUINE dead end (no authorized producer) terminates TRUTHFULLY with the qualification unproven
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.executable-qualification-runtime-composition01.eqi03.test.ts > W4 — THE COMPOSED RUNTIME QUALIFICATION LIFECYCLE > E — a LEGACY task (no qualification requirement) keeps the EXACT incumbent outcome
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.executable-qualification-runtime-composition01.eqi03.test.ts (5 tests) 86931ms
+     ✓ A — a LEGITIMATE POSITIVE qualification reaches the ACTUAL successful terminal status  1130ms
+     ✓ B — an ACTUAL predicate failure is repaired and then reaches QUALIFIED runtime completion  4259ms
+     ✓ C — a REPAIRABLE qualification failure permits productive continuation, not premature termination  81308ms
+
+ Test Files  7 passed (7)
+      Tests  30 passed (30)
+   Start at  11:13:59
+   Duration  99.01s (transform 42.69s, setup 57.26s, import 18.26s, tests 101.59s, environment 1ms)
+

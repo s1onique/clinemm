@@ -1,0 +1,320 @@
+{
+ "act": "ACT-CLINEMM-TWL-TL01-C5-R2-FRESH-LEDGER-RESTORE-CORRESPONDENCE-AND-NATIVE-CURRENT-01",
+ "phase": "W1",
+ "witnessLog": "witness.rerun2.log",
+ "dispatchLog": "dispatch.coldgate.log",
+ "records": [
+  {
+   "key": "req=not_required;exec=false;ws=false;demo=false;local=true;occ=restore",
+   "requested": {
+    "exec": false,
+    "ws": false
+   },
+   "effective": {
+    "exec": true,
+    "ws": true
+   },
+   "firstAdmitted": true,
+   "firstRoute": false,
+   "afterDisposeRoute": false,
+   "afterDisposeExec": true,
+   "afterDisposeWs": true,
+   "restoredAttached": true,
+   "route": true,
+   "refusal": "durable_ledger_present",
+   "dispatch": {
+    "execBefore": 0,
+    "execAfter": 0,
+    "dispatched": false,
+    "consumedOutcome": "unavailable",
+    "gatePermitted": false
+   }
+  },
+  {
+   "key": "req=not_required;exec=false;ws=false;demo=true;local=true;occ=restore",
+   "requested": {
+    "exec": false,
+    "ws": false
+   },
+   "effective": {
+    "exec": true,
+    "ws": true
+   },
+   "firstAdmitted": true,
+   "firstRoute": false,
+   "afterDisposeRoute": false,
+   "afterDisposeExec": true,
+   "afterDisposeWs": true,
+   "restoredAttached": true,
+   "route": true,
+   "refusal": "durable_ledger_present",
+   "dispatch": {
+    "execBefore": 0,
+    "execAfter": 0,
+    "dispatched": false,
+    "consumedOutcome": "unavailable",
+    "gatePermitted": false
+   }
+  },
+  {
+   "key": "req=not_required;exec=false;ws=true;demo=false;local=true;occ=restore",
+   "requested": {
+    "exec": false,
+    "ws": true
+   },
+   "effective": {
+    "exec": true,
+    "ws": true
+   },
+   "firstAdmitted": true,
+   "firstRoute": false,
+   "afterDisposeRoute": false,
+   "afterDisposeExec": true,
+   "afterDisposeWs": true,
+   "restoredAttached": true,
+   "route": true,
+   "refusal": "durable_ledger_present",
+   "dispatch": {
+    "execBefore": 0,
+    "execAfter": 0,
+    "dispatched": false,
+    "consumedOutcome": "unavailable",
+    "gatePermitted": false
+   }
+  },
+  {
+   "key": "req=not_required;exec=false;ws=true;demo=true;local=true;occ=restore",
+   "requested": {
+    "exec": false,
+    "ws": true
+   },
+   "effective": {
+    "exec": true,
+    "ws": true
+   },
+   "firstAdmitted": true,
+   "firstRoute": false,
+   "afterDisposeRoute": false,
+   "afterDisposeExec": true,
+   "afterDisposeWs": true,
+   "restoredAttached": true,
+   "route": true,
+   "refusal": "durable_ledger_present",
+   "dispatch": {
+    "execBefore": 0,
+    "execAfter": 0,
+    "dispatched": false,
+    "consumedOutcome": "unavailable",
+    "gatePermitted": false
+   }
+  },
+  {
+   "key": "req=not_required;exec=true;ws=false;demo=false;local=true;occ=restore",
+   "requested": {
+    "exec": true,
+    "ws": false
+   },
+   "effective": {
+    "exec": true,
+    "ws": true
+   },
+   "firstAdmitted": true,
+   "firstRoute": false,
+   "afterDisposeRoute": false,
+   "afterDisposeExec": true,
+   "afterDisposeWs": true,
+   "restoredAttached": true,
+   "route": true,
+   "refusal": "durable_ledger_present",
+   "dispatch": {
+    "execBefore": 0,
+    "execAfter": 0,
+    "dispatched": false,
+    "consumedOutcome": "unavailable",
+    "gatePermitted": false
+   }
+  },
+  {
+   "key": "req=not_required;exec=true;ws=false;demo=true;local=true;occ=restore",
+   "requested": {
+    "exec": true,
+    "ws": false
+   },
+   "effective": {
+    "exec": true,
+    "ws": true
+   },
+   "firstAdmitted": true,
+   "firstRoute": false,
+   "afterDisposeRoute": false,
+   "afterDisposeExec": true,
+   "afterDisposeWs": true,
+   "restoredAttached": true,
+   "route": true,
+   "refusal": "durable_ledger_present",
+   "dispatch": {
+    "execBefore": 0,
+    "execAfter": 0,
+    "dispatched": false,
+    "consumedOutcome": "unavailable",
+    "gatePermitted": false
+   }
+  },
+  {
+   "key": "req=required;exec=false;ws=false;demo=false;local=true;occ=restore",
+   "requested": {
+    "exec": false,
+    "ws": false
+   },
+   "effective": {
+    "exec": true,
+    "ws": true
+   },
+   "firstAdmitted": true,
+   "firstRoute": true,
+   "afterDisposeRoute": false,
+   "afterDisposeExec": true,
+   "afterDisposeWs": true,
+   "restoredAttached": true,
+   "route": true,
+   "refusal": "durable_ledger_present",
+   "dispatch": {
+    "execBefore": 0,
+    "execAfter": 1,
+    "dispatched": true,
+    "consumedOutcome": "pass",
+    "gatePermitted": false
+   }
+  },
+  {
+   "key": "req=required;exec=false;ws=false;demo=true;local=true;occ=restore",
+   "requested": {
+    "exec": false,
+    "ws": false
+   },
+   "effective": {
+    "exec": true,
+    "ws": true
+   },
+   "firstAdmitted": true,
+   "firstRoute": true,
+   "afterDisposeRoute": false,
+   "afterDisposeExec": true,
+   "afterDisposeWs": true,
+   "restoredAttached": true,
+   "route": true,
+   "refusal": "durable_ledger_present",
+   "dispatch": {
+    "execBefore": 0,
+    "execAfter": 1,
+    "dispatched": true,
+    "consumedOutcome": "pass",
+    "gatePermitted": false
+   }
+  },
+  {
+   "key": "req=required;exec=false;ws=true;demo=false;local=true;occ=restore",
+   "requested": {
+    "exec": false,
+    "ws": true
+   },
+   "effective": {
+    "exec": true,
+    "ws": true
+   },
+   "firstAdmitted": true,
+   "firstRoute": true,
+   "afterDisposeRoute": false,
+   "afterDisposeExec": true,
+   "afterDisposeWs": true,
+   "restoredAttached": true,
+   "route": true,
+   "refusal": "durable_ledger_present",
+   "dispatch": {
+    "execBefore": 0,
+    "execAfter": 1,
+    "dispatched": true,
+    "consumedOutcome": "pass",
+    "gatePermitted": false
+   }
+  },
+  {
+   "key": "req=required;exec=false;ws=true;demo=true;local=true;occ=restore",
+   "requested": {
+    "exec": false,
+    "ws": true
+   },
+   "effective": {
+    "exec": true,
+    "ws": true
+   },
+   "firstAdmitted": true,
+   "firstRoute": true,
+   "afterDisposeRoute": false,
+   "afterDisposeExec": true,
+   "afterDisposeWs": true,
+   "restoredAttached": true,
+   "route": true,
+   "refusal": "durable_ledger_present",
+   "dispatch": {
+    "execBefore": 0,
+    "execAfter": 1,
+    "dispatched": true,
+    "consumedOutcome": "pass",
+    "gatePermitted": false
+   }
+  },
+  {
+   "key": "req=required;exec=true;ws=false;demo=false;local=true;occ=restore",
+   "requested": {
+    "exec": true,
+    "ws": false
+   },
+   "effective": {
+    "exec": true,
+    "ws": true
+   },
+   "firstAdmitted": true,
+   "firstRoute": true,
+   "afterDisposeRoute": false,
+   "afterDisposeExec": true,
+   "afterDisposeWs": true,
+   "restoredAttached": true,
+   "route": true,
+   "refusal": "durable_ledger_present",
+   "dispatch": {
+    "execBefore": 0,
+    "execAfter": 1,
+    "dispatched": true,
+    "consumedOutcome": "pass",
+    "gatePermitted": false
+   }
+  },
+  {
+   "key": "req=required;exec=true;ws=false;demo=true;local=true;occ=restore",
+   "requested": {
+    "exec": true,
+    "ws": false
+   },
+   "effective": {
+    "exec": true,
+    "ws": true
+   },
+   "firstAdmitted": true,
+   "firstRoute": true,
+   "afterDisposeRoute": false,
+   "afterDisposeExec": true,
+   "afterDisposeWs": true,
+   "restoredAttached": true,
+   "route": true,
+   "refusal": "durable_ledger_present",
+   "dispatch": {
+    "execBefore": 0,
+    "execAfter": 1,
+    "dispatched": true,
+    "consumedOutcome": "pass",
+    "gatePermitted": false
+   }
+  }
+ ]
+}

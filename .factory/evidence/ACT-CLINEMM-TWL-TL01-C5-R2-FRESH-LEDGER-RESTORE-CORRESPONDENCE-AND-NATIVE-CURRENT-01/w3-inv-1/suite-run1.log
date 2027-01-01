@@ -1,0 +1,959 @@
+(node:25454) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:25520) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25518) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25522) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25519) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25521) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25517) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/sdk/__tests__/task-work-ledger.local-qualification-selection01.lqra01.w4.test.ts (3 tests) 7ms
+stderr | src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts > TL01 R01 — settled-but-nonterminal qualification deadlock > REQUIRED + executor registered but NO applicable predicate must terminate truthfully, not hold forever
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts > W1 — the capability/requirement conflation and its baselines > W1.1/W1.2 RED: the incumbent channel can only make an ORDINARY task MANDATORY
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per REACHABLE tuple, computed by the REAL observer and decision
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts > TL01 R01 — settled-but-nonterminal qualification deadlock > REQUIRED + executor registered but NO applicable predicate must terminate truthfully, not hold forever
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts > W1 — the capability/requirement conflation and its baselines > W1.4 baseline: an ordinary task with NO requirement and NO capability is unchanged
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per REACHABLE tuple, computed by the REAL observer and decision
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts > W1 — the capability/requirement conflation and its baselines > W1.3 baseline: a MANDATORY task with missing evidence stays UNPROVEN
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts > W2.7/W3 — capability available WITHOUT a mandatory requirement > C02: capability available, ordinary task → committed NOT REQUIRED
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per REACHABLE tuple, computed by the REAL observer and decision
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts > TL01 R01 — settled-but-nonterminal qualification deadlock > REQUIRED + executor registered, no predicate: the REAL runtime ends the run truthfully (no infinite hold)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts > W2.7/W3 — capability available WITHOUT a mandatory requirement > C03: capability available + INDEPENDENT host task requirement → committed REQUIRED
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per REACHABLE tuple, computed by the REAL observer and decision
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts > TL01 R01 — settled-but-nonterminal qualification deadlock > REQUIRED + executor registered, no predicate: the REAL runtime ends the run truthfully (no infinite hold)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts > W3 — fail-closed behaviour and legacy compatibility > C13: the demonstration profile alone grants NOTHING to an ordinary task
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per REACHABLE tuple, computed by the REAL observer and decision
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts > W3 — isolation, durable conservation and model authority > C15: two tasks under the SAME capability configuration stay ISOLATED
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts > W3 — isolation, durable conservation and model authority > C15: two tasks under the SAME capability configuration stay ISOLATED
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts > TL01 causal discriminator — one variable at a time (R02/R05) > R02 — registry present + dispatch LAWFUL: the same settled state advertises a REAL producer route and does NOT terminate
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts > W3 — isolation, durable conservation and model authority > C17: a RESTORED mandatory task is not downgraded by a capability change
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.local-qualification-connected-recovery01.lqra01.w2.test.ts > LQRA-01 W2 — connected FAIL -> repair -> PASS -> completion > RECOVERY: a failed mandatory check is truthfully reported, lawfully repaired and then qualified
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per REACHABLE tuple, computed by the REAL observer and decision
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts > TL01 causal discriminator — one variable at a time (R02/R05) > R05 — no requirement: qualification recovery does not exist and ordinary completion is untouched
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts > W3 — isolation, durable conservation and model authority > C17: a RESTORED mandatory task is not downgraded by a capability change
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts > W3 — isolation, durable conservation and model authority > C14: model input cannot establish, remove or weaken the task requirement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts > W3 — isolation, durable conservation and model authority > C14: model input cannot establish, remove or weaken the task requirement
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts (12 tests) 627ms
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per REACHABLE tuple, computed by the REAL observer and decision
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts > TL01 causal discriminator — admission and observation class (R03/R04) > R04 — an observation CLASS decides the hold: pending HOLDS, unavailable TERMINATES, on the same settled state
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts > TL01 causal discriminator — admission and observation class (R03/R04) > R04 — an observation CLASS decides the hold: pending HOLDS, unavailable TERMINATES, on the same settled state
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per REACHABLE tuple, computed by the REAL observer and decision
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts > TL01 causal discriminator — admission and observation class (R03/R04) > R04 — an observation CLASS decides the hold: pending HOLDS, unavailable TERMINATES, on the same settled state
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per REACHABLE tuple, computed by the REAL observer and decision
+TL01P_ROWS_BEGIN
+TL01P|hold=false;req=required;exec=false;route=false;obs=pass;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=false;route=false;obs=pass;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=false;route=false;obs=fail;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=false;route=false;obs=fail;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=false;route=false;obs=unavailable;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=false;route=false;obs=unavailable;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=false;route=false;obs=none;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=false;route=false;obs=none;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=false;route=false;obs=attested;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=false;route=false;obs=attested;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=false;route=false;obs=stale;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=false;route=false;obs=stale;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=false;route=false;obs=wrong_subject;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=false;route=false;obs=wrong_subject;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=false;route=false;obs=untrusted;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=false;route=false;obs=untrusted;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=true;route=false;obs=pass;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=true;route=false;obs=pass;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=true;route=false;obs=fail;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=true;route=false;obs=fail;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=true;route=false;obs=pending;unk=false|decision=incumbent|reason=|producer=false|pending=true|repair=false
+TL01P|hold=false;req=required;exec=true;route=false;obs=pending;unk=true|decision=incumbent|reason=|producer=false|pending=true|repair=false
+TL01P|hold=false;req=required;exec=true;route=false;obs=unavailable;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=true;route=false;obs=unavailable;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=true;route=false;obs=none;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=true;route=false;obs=none;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=true;route=false;obs=attested;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=true;route=false;obs=attested;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=true;route=false;obs=stale;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=true;route=false;obs=stale;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=true;route=false;obs=wrong_subject;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=true;route=false;obs=wrong_subject;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=true;route=false;obs=untrusted;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=true;route=false;obs=untrusted;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=true;route=true;obs=pass;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=true;route=true;obs=pass;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=required;exec=true;route=true;obs=fail;unk=false|decision=incumbent|reason=|producer=true|pending=false|repair=true
+TL01P|hold=false;req=required;exec=true;route=true;obs=fail;unk=true|decision=incumbent|reason=|producer=true|pending=false|repair=true
+TL01P|hold=false;req=required;exec=true;route=true;obs=pending;unk=false|decision=incumbent|reason=|producer=true|pending=true|repair=false
+TL01P|hold=false;req=required;exec=true;route=true;obs=pending;unk=true|decision=incumbent|reason=|producer=true|pending=true|repair=false
+TL01P|hold=false;req=required;exec=true;route=true;obs=unavailable;unk=false|decision=incumbent|reason=|producer=true|pending=false|repair=false
+TL01P|hold=false;req=required;exec=true;route=true;obs=unavailable;unk=true|decision=incumbent|reason=|producer=true|pending=false|repair=false
+TL01P|hold=false;req=required;exec=true;route=true;obs=none;unk=false|decision=incumbent|reason=|producer=true|pending=false|repair=true
+TL01P|hold=false;req=required;exec=true;route=true;obs=none;unk=true|decision=incumbent|reason=|producer=true|pending=false|repair=true
+TL01P|hold=false;req=required;exec=true;route=true;obs=attested;unk=false|decision=incumbent|reason=|producer=true|pending=false|repair=true
+TL01P|hold=false;req=required;exec=true;route=true;obs=attested;unk=true|decision=incumbent|reason=|producer=true|pending=false|repair=true
+TL01P|hold=false;req=required;exec=true;route=true;obs=stale;unk=false|decision=incumbent|reason=|producer=true|pending=false|repair=true
+TL01P|hold=false;req=required;exec=true;route=true;obs=stale;unk=true|decision=incumbent|reason=|producer=true|pending=false|repair=true
+TL01P|hold=false;req=required;exec=true;route=true;obs=wrong_subject;unk=false|decision=incumbent|reason=|producer=true|pending=false|repair=true
+TL01P|hold=false;req=required;exec=true;route=true;obs=wrong_subject;unk=true|decision=incumbent|reason=|producer=true|pending=false|repair=true
+TL01P|hold=false;req=required;exec=true;route=true;obs=untrusted;unk=false|decision=incumbent|reason=|producer=true|pending=false|repair=true
+TL01P|hold=false;req=required;exec=true;route=true;obs=untrusted;unk=true|decision=incumbent|reason=|producer=true|pending=false|repair=true
+TL01P|hold=false;req=not_required;exec=false;route=false;obs=pass;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=false;route=false;obs=pass;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=false;route=false;obs=fail;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=false;route=false;obs=fail;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=false;route=false;obs=unavailable;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=false;route=false;obs=unavailable;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=false;route=false;obs=none;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=false;route=false;obs=none;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=false;route=false;obs=attested;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=false;route=false;obs=attested;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=false;route=false;obs=stale;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=false;route=false;obs=stale;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=false;route=false;obs=wrong_subject;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=false;route=false;obs=wrong_subject;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=false;route=false;obs=untrusted;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=false;route=false;obs=untrusted;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=false;obs=pass;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=false;obs=pass;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=false;obs=fail;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=false;obs=fail;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=false;obs=pending;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=false;obs=pending;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=false;obs=unavailable;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=false;obs=unavailable;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=false;obs=none;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=false;obs=none;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=false;obs=attested;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=false;obs=attested;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=false;obs=stale;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=false;obs=stale;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=false;obs=wrong_subject;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=false;obs=wrong_subject;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=false;obs=untrusted;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=false;obs=untrusted;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=true;obs=pass;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=true;obs=pass;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=true;obs=fail;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=true;obs=fail;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=true;obs=pending;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=true;obs=pending;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=true;obs=unavailable;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=true;obs=unavailable;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=true;obs=none;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=true;obs=none;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=true;obs=attested;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=true;obs=attested;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=true;obs=stale;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=true;obs=stale;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=true;obs=wrong_subject;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=true;obs=wrong_subject;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=true;obs=untrusted;unk=false|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=false;req=not_required;exec=true;route=true;obs=untrusted;unk=true|decision=incumbent|reason=|producer=false|pending=false|repair=false
+TL01P|hold=true;req=required;exec=false;route=false;obs=fail;unk=false|decision=terminate|reason=twl_qualification_unproven:executable_qualification_unproven|producer=false|pending=false|repair=false
+TL01P|hold=true;req=required;exec=false;route=false;obs=fail;unk=true|decision=continue|reason=qualification_recovery_unknown|producer=false|pending=false|repair=false
+TL01P|hold=true;req=required;exec=false;route=false;obs=unavailable;unk=false|decision=terminate|reason=twl_qualification_unproven:executable_qualification_unproven|producer=false|pending=false|repair=false
+TL01P|hold=true;req=required;exec=false;route=false;obs=unavailable;unk=true|decision=continue|reason=qualification_recovery_unknown|producer=false|pending=false|repair=false
+TL01P|hold=true;req=required;exec=false;route=false;obs=none;unk=false|decision=terminate|reason=twl_qualification_unproven:executable_qualification_unproven|producer=false|pending=false|repair=false
+TL01P|hold=true;req=required;exec=false;route=false;obs=none;unk=true|decision=continue|reason=qualification_recovery_unknown|producer=false|pending=false|repair=false
+TL01P|hold=true;req=required;exec=false;route=false;obs=attested;unk=false|decision=terminate|reason=twl_qualification_unproven:executable_qualification_unproven|producer=false|pending=false|repair=false
+TL01P|hold=true;req=required;exec=false;route=false;obs=attested;unk=true|decision=continue|reason=qualification_recovery_unknown|producer=false|pending=false|repair=false
+TL01P|hold=true;req=required;exec=false;route=false;obs=stale;unk=false|decision=terminate|reason=twl_qualification_unproven:executable_qualification_unproven|producer=false|pending=false|repair=false
+TL01P|hold=true;req=required;exec=false;route=false;obs=stale;unk=true|decision=continue|reason=qualification_recovery_unknown|producer=false|pending=false|repair=false
+TL01P|hold=true;req=required;exec=false;route=false;obs=wrong_subject;unk=false|decision=terminate|reason=twl_qualification_unproven:executable_qualification_unproven|producer=false|pending=false|repair=false
+TL01P|hold=true;req=required;exec=false;route=false;obs=wrong_subject;unk=true|decision=continue|reason=qualification_recovery_unknown|producer=false|pending=false|repair=false
+TL01P|hold=true;req=required;exec=false;route=false;obs=untrusted;unk=false|decision=terminate|reason=twl_qualification_unproven:executable_qualification_unproven|producer=false|pending=false|repair=false
+TL01P|hold=true;req=required;exec=false;route=false;obs=untrusted;unk=true|decision=continue|reason=qualification_recovery_unknown|producer=false|pending=false|repair=false
+TL01P|hold=true;req=required;exec=true;route=false;obs=fail;unk=false|decision=terminate|reason=twl_qualification_unproven:executable_qualification_unproven|producer=false|pending=false|repair=false
+TL01P|hold=true;req=required;exec=true;route=false;obs=fail;unk=true|decision=continue|reason=qualification_recovery_unknown|producer=false|pending=false|repair=false
+TL01P|hold=true;req=required;exec=true;route=false;obs=pending;unk=false|decision=continue|reason=qualification_verification_pending|producer=false|pending=true|repair=false
+TL01P|hold=true;req=required;exec=true;route=false;obs=pending;unk=true|decision=continue|reason=qualification_recovery_unknown|producer=false|pending=true|repair=false
+TL01P|hold=true;req=required;exec=true;route=false;obs=unavailable;unk=false|decision=terminate|reason=twl_qualification_unproven:executable_qualification_unproven|producer=false|pending=false|repair=false
+TL01P|hold=true;req=required;exec=true;route=false;obs=unavailable;unk=true|decision=continue|reason=qualification_recovery_unknown|producer=false|pending=false|repair=false
+TL01P|hold=true;req=required;exec=true;route=false;obs=none;unk=false|decision=terminate|reason=twl_qualification_unproven:executable_qualification_unproven|producer=false|pending=false|repair=false
+TL01P|hold=true;req=required;exec=true;route=false;obs=none;unk=true|decision=continue|reason=qualification_recovery_unknown|producer=false|pending=false|repair=false
+TL01P|hold=true;req=required;exec=true;route=false;obs=attested;unk=false|decision=terminate|reason=twl_qualification_unproven:executable_qualification_unproven|producer=false|pending=false|repair=false
+TL01P|hold=true;req=required;exec=true;route=false;obs=attested;unk=true|decision=continue|reason=qualification_recovery_unknown|producer=false|pending=false|repair=false
+TL01P|hold=true;req=required;exec=true;route=false;obs=stale;unk=false|decision=terminate|reason=twl_qualification_unproven:executable_qualification_unproven|producer=false|pending=false|repair=false
+TL01P|hold=true;req=required;exec=true;route=false;obs=stale;unk=true|decision=continue|reason=qualification_recovery_unknown|producer=false|pending=false|repair=false
+TL01P|hold=true;req=required;exec=true;route=false;obs=wrong_subject;unk=false|decision=terminate|reason=twl_qualification_unproven:executable_qualification_unproven|producer=false|pending=false|repair=false
+TL01P|hold=true;req=required;exec=true;route=false;obs=wrong_subject;unk=true|decision=continue|reason=qualification_recovery_unknown|producer=false|pending=false|repair=false
+TL01P|hold=true;req=required;exec=true;route=false;obs=untrusted;unk=false|decision=terminate|reason=twl_qualification_unproven:executable_qualification_unproven|producer=false|pending=false|repair=false
+TL01P|hold=true;req=required;exec=true;route=false;obs=untrusted;unk=true|decision=continue|reason=qualification_recovery_unknown|producer=false|pending=false|repair=false
+TL01P|hold=true;req=required;exec=true;route=true;obs=fail;unk=false|decision=continue|reason=qualification_producer_available|producer=true|pending=false|repair=true
+TL01P|hold=true;req=required;exec=true;route=true;obs=fail;unk=true|decision=continue|reason=qualification_recovery_unknown|producer=true|pending=false|repair=true
+TL01P|hold=true;req=required;exec=true;route=true;obs=pending;unk=false|decision=continue|reason=qualification_producer_available|producer=true|pending=true|repair=false
+TL01P|hold=true;req=required;exec=true;route=true;obs=pending;unk=true|decision=continue|reason=qualification_recovery_unknown|producer=true|pending=true|repair=false
+TL01P|hold=true;req=required;exec=true;route=true;obs=unavailable;unk=false|decision=continue|reason=qualification_producer_available|producer=true|pending=false|repair=false
+TL01P|hold=true;req=required;exec=true;route=true;obs=unavailable;unk=true|decision=continue|reason=qualification_recovery_unknown|producer=true|pending=false|repair=false
+TL01P|hold=true;req=required;exec=true;route=true;obs=none;unk=false|decision=continue|reason=qualification_producer_available|producer=true|pending=false|repair=true
+TL01P|hold=true;req=required;exec=true;route=true;obs=none;unk=true|decision=continue|reason=qualification_recovery_unknown|producer=true|pending=false|repair=true
+TL01P|hold=true;req=required;exec=true;route=true;obs=attested;unk=false|decision=continue|reason=qualification_producer_available|producer=true|pending=false|repair=true
+TL01P|hold=true;req=required;exec=true;route=true;obs=attested;unk=true|decision=continue|reason=qualification_recovery_unknown|producer=true|pending=false|repair=true
+TL01P|hold=true;req=required;exec=true;route=true;obs=stale;unk=false|decision=continue|reason=qualification_producer_available|producer=true|pending=false|repair=true
+TL01P|hold=true;req=required;exec=true;route=true;obs=stale;unk=true|decision=continue|reason=qualification_recovery_unknown|producer=true|pending=false|repair=true
+TL01P|hold=true;req=required;exec=true;route=true;obs=wrong_subject;unk=false|decision=continue|reason=qualification_producer_available|producer=true|pending=false|repair=true
+TL01P|hold=true;req=required;exec=true;route=true;obs=wrong_subject;unk=true|decision=continue|reason=qualification_recovery_unknown|producer=true|pending=false|repair=true
+TL01P|hold=true;req=required;exec=true;route=true;obs=untrusted;unk=false|decision=continue|reason=qualification_producer_available|producer=true|pending=false|repair=true
+TL01P|hold=true;req=required;exec=true;route=true;obs=untrusted;unk=true|decision=continue|reason=qualification_recovery_unknown|producer=true|pending=false|repair=true
+TL01P_TOTAL=150
+TL01P_ROWS_END
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts > TL01 causal discriminator — admission and observation class (R03/R04) > R04 — an observation CLASS decides the hold: pending HOLDS, unavailable TERMINATES, on the same settled state
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts (6 tests) 903ms
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.local-qualification-connected-recovery01.lqra01.w2.test.ts > LQRA-01 W2 — connected FAIL -> repair -> PASS -> completion > W3 BOUNDED_REPAIR: a failed mandatory qualification admits the repair and a fresh pass releases it
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.local-qualification-connected-recovery01.lqra01.w2.test.ts (2 tests) 2330ms
+     ✓ RECOVERY: a failed mandatory check is truthfully reported, lawfully repaired and then qualified  1483ms
+     ✓ W3 BOUNDED_REPAIR: a failed mandatory qualification admits the repair and a fresh pass releases it  845ms
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c1.fresh-admission-route.test.ts > TL01-C1 R01 (C2 strengthened) — fresh required admission with NO applicable authorized route > CONTROL — explicit operator DISABLE (no requirement) is admitted and NOT misread as a refusal
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c1.fresh-admission-route.test.ts > TL01-C1 R01 (C2 strengthened) — fresh required admission with NO applicable authorized route > R02 — the SAME fresh task with the dedicated EXPERIMENTAL DEMONSTRATION route is admitted, requirement retained, route applicable, ordinary dispatch observed
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c1.fresh-admission-route.test.ts > TL01-C1 R01 (C2 strengthened) — fresh required admission with NO applicable authorized route > R02b — the SAME fresh task with a HOST-AUTHORIZED LOCAL CONTRACT (real attach composition boundary) is admitted, route applicable, requirement retained
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c1.fresh-admission-route.test.ts > TL01-C2 R04 — refusal-record lifecycle, occurrence retry and restored late loss > a fresh refusal is conserved while required and does NOT contaminate a later lawfully admitted occurrence
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c1.fresh-admission-route.test.ts > TL01-C2 R04 — refusal-record lifecycle, occurrence retry and restored late loss > a genuinely RESTORED ledger whose route later disappeared is NOT falsely refused (late loss is not a fresh admission)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c1.fresh-admission-route.test.ts > TL01-C2 R04 — refusal-record lifecycle, occurrence retry and restored late loss > a genuinely RESTORED ledger whose route later disappeared is NOT falsely refused (late loss is not a fresh admission)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ✓ src/sdk/__tests__/task-work-ledger.tl01c1.fresh-admission-route.test.ts (13 tests) 325ms
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts > TL01 correspondence — real production collector > emits one keyed row per ADMISSION tuple, realized through the real attach seam
+TL01C2P_ROWS_BEGIN
+TL01C2P|occ=fresh;req=required;exec=false;ws=false;demo=false;local=false;retexec=false;retws=false|route=false|admission=refused_fresh_unroutable|stage=refused_before_dispatch|reason=executable_qualification_required_without_applicable_authorized_route|requirement_after=required
+TL01C2P|occ=fresh;req=required;exec=false;ws=false;demo=false;local=true;retexec=false;retws=false|route=false|admission=refused_fresh_unroutable|stage=refused_before_dispatch|reason=executable_qualification_required_without_applicable_authorized_route|requirement_after=required
+TL01C2P|occ=fresh;req=required;exec=false;ws=false;demo=true;local=false;retexec=false;retws=false|route=false|admission=refused_fresh_unroutable|stage=refused_before_dispatch|reason=executable_qualification_required_without_applicable_authorized_route|requirement_after=required
+TL01C2P|occ=fresh;req=required;exec=false;ws=false;demo=true;local=true;retexec=false;retws=false|route=false|admission=refused_fresh_unroutable|stage=refused_before_dispatch|reason=executable_qualification_required_without_applicable_authorized_route|requirement_after=required
+TL01C2P|occ=fresh;req=required;exec=false;ws=true;demo=false;local=false;retexec=false;retws=false|route=false|admission=refused_fresh_unroutable|stage=refused_before_dispatch|reason=executable_qualification_required_without_applicable_authorized_route|requirement_after=required
+TL01C2P|occ=fresh;req=required;exec=false;ws=true;demo=false;local=true;retexec=false;retws=false|route=false|admission=refused_fresh_unroutable|stage=refused_before_dispatch|reason=executable_qualification_required_without_applicable_authorized_route|requirement_after=required
+TL01C2P|occ=fresh;req=required;exec=false;ws=true;demo=true;local=false;retexec=false;retws=false|route=false|admission=refused_fresh_unroutable|stage=refused_before_dispatch|reason=executable_qualification_required_without_applicable_authorized_route|requirement_after=required
+TL01C2P|occ=fresh;req=required;exec=false;ws=true;demo=true;local=true;retexec=false;retws=false|route=false|admission=refused_fresh_unroutable|stage=refused_before_dispatch|reason=executable_qualification_required_without_applicable_authorized_route|requirement_after=required
+TL01C2P|occ=fresh;req=required;exec=true;ws=false;demo=false;local=false;retexec=false;retws=false|route=false|admission=refused_fresh_unroutable|stage=refused_before_dispatch|reason=executable_qualification_required_without_applicable_authorized_route|requirement_after=required
+TL01C2P|occ=fresh;req=required;exec=true;ws=false;demo=false;local=true;retexec=false;retws=false|route=false|admission=refused_fresh_unroutable|stage=refused_before_dispatch|reason=executable_qualification_required_without_applicable_authorized_route|requirement_after=required
+TL01C2P|occ=fresh;req=required;exec=true;ws=false;demo=true;local=false;retexec=false;retws=false|route=false|admission=refused_fresh_unroutable|stage=refused_before_dispatch|reason=executable_qualification_required_without_applicable_authorized_route|requirement_after=required
+TL01C2P|occ=fresh;req=required;exec=true;ws=false;demo=true;local=true;retexec=false;retws=false|route=false|admission=refused_fresh_unroutable|stage=refused_before_dispatch|reason=executable_qualification_required_without_applicable_authorized_route|requirement_after=required
+TL01C2P|occ=fresh;req=required;exec=true;ws=true;demo=false;local=false;retexec=false;retws=false|route=false|admission=refused_fresh_unroutable|stage=refused_before_dispatch|reason=executable_qualification_required_without_applicable_authorized_route|requirement_after=required
+TL01C2P|occ=fresh;req=required;exec=true;ws=true;demo=false;local=true;retexec=false;retws=false|route=true|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=fresh;req=required;exec=true;ws=true;demo=true;local=false;retexec=false;retws=false|route=true|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=fresh;req=required;exec=true;ws=true;demo=true;local=true;retexec=false;retws=false|route=true|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=fresh;req=not_required;exec=false;ws=false;demo=false;local=false;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=fresh;req=not_required;exec=false;ws=false;demo=false;local=true;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=fresh;req=not_required;exec=false;ws=false;demo=true;local=false;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=fresh;req=not_required;exec=false;ws=false;demo=true;local=true;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=fresh;req=not_required;exec=false;ws=true;demo=false;local=false;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=fresh;req=not_required;exec=false;ws=true;demo=false;local=true;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=fresh;req=not_required;exec=false;ws=true;demo=true;local=false;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=fresh;req=not_required;exec=false;ws=true;demo=true;local=true;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=fresh;req=not_required;exec=true;ws=false;demo=false;local=false;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=fresh;req=not_required;exec=true;ws=false;demo=false;local=true;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=fresh;req=not_required;exec=true;ws=false;demo=true;local=false;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=fresh;req=not_required;exec=true;ws=false;demo=true;local=true;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=fresh;req=not_required;exec=true;ws=true;demo=false;local=false;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=fresh;req=not_required;exec=true;ws=true;demo=false;local=true;retexec=false;retws=false|route=true|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=fresh;req=not_required;exec=true;ws=true;demo=true;local=false;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=fresh;req=not_required;exec=true;ws=true;demo=true;local=true;retexec=false;retws=false|route=true|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=required;exec=false;ws=false;demo=false;local=false;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=restore;req=required;exec=false;ws=false;demo=false;local=true;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=restore;req=required;exec=false;ws=false;demo=true;local=false;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=restore;req=required;exec=false;ws=false;demo=true;local=true;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=restore;req=required;exec=false;ws=true;demo=false;local=false;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=restore;req=required;exec=false;ws=true;demo=false;local=true;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=restore;req=required;exec=false;ws=true;demo=true;local=false;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=restore;req=required;exec=false;ws=true;demo=true;local=true;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=restore;req=required;exec=true;ws=false;demo=false;local=false;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=restore;req=required;exec=true;ws=false;demo=false;local=true;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=restore;req=required;exec=true;ws=false;demo=true;local=false;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=restore;req=required;exec=true;ws=false;demo=true;local=true;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=restore;req=required;exec=true;ws=true;demo=false;local=false;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=restore;req=required;exec=true;ws=true;demo=false;local=true;retexec=false;retws=false|route=true|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=restore;req=required;exec=true;ws=true;demo=true;local=false;retexec=false;retws=false|route=true|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=restore;req=required;exec=true;ws=true;demo=true;local=true;retexec=false;retws=false|route=true|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=restore;req=not_required;exec=false;ws=false;demo=false;local=false;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=false;ws=false;demo=false;local=true;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=false;ws=false;demo=true;local=false;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=false;ws=false;demo=true;local=true;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=false;ws=true;demo=false;local=false;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=false;ws=true;demo=false;local=true;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=false;ws=true;demo=true;local=false;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=false;ws=true;demo=true;local=true;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=true;ws=false;demo=false;local=false;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=true;ws=false;demo=false;local=true;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=true;ws=false;demo=true;local=false;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=true;ws=false;demo=true;local=true;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=true;ws=true;demo=false;local=false;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=true;ws=true;demo=false;local=true;retexec=false;retws=false|route=true|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=true;ws=true;demo=true;local=false;retexec=false;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=true;ws=true;demo=true;local=true;retexec=false;retws=false|route=true|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=false;ws=false;demo=false;local=false;retexec=true;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=false;ws=false;demo=false;local=true;retexec=true;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=false;ws=false;demo=true;local=false;retexec=true;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=false;ws=false;demo=true;local=true;retexec=true;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=false;ws=true;demo=false;local=false;retexec=true;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=false;ws=true;demo=false;local=true;retexec=true;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=false;ws=true;demo=true;local=false;retexec=true;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=false;ws=true;demo=true;local=true;retexec=true;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=true;ws=false;demo=false;local=false;retexec=true;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=true;ws=false;demo=false;local=true;retexec=true;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=true;ws=false;demo=true;local=false;retexec=true;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=true;ws=false;demo=true;local=true;retexec=true;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=true;ws=true;demo=false;local=false;retexec=true;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=true;ws=true;demo=false;local=true;retexec=true;retws=false|route=true|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=true;ws=true;demo=true;local=false;retexec=true;retws=false|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=true;ws=true;demo=true;local=true;retexec=true;retws=false|route=true|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=required;exec=false;ws=false;demo=false;local=false;retexec=true;retws=true|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=restore;req=required;exec=false;ws=false;demo=false;local=true;retexec=true;retws=true|route=true|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=restore;req=required;exec=false;ws=false;demo=true;local=false;retexec=true;retws=true|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=restore;req=required;exec=false;ws=false;demo=true;local=true;retexec=true;retws=true|route=true|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=restore;req=required;exec=false;ws=true;demo=false;local=false;retexec=true;retws=true|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=restore;req=required;exec=false;ws=true;demo=false;local=true;retexec=true;retws=true|route=true|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=restore;req=required;exec=false;ws=true;demo=true;local=false;retexec=true;retws=true|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=restore;req=required;exec=false;ws=true;demo=true;local=true;retexec=true;retws=true|route=true|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=restore;req=required;exec=true;ws=false;demo=false;local=false;retexec=true;retws=true|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=restore;req=required;exec=true;ws=false;demo=false;local=true;retexec=true;retws=true|route=true|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=restore;req=required;exec=true;ws=false;demo=true;local=false;retexec=true;retws=true|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=restore;req=required;exec=true;ws=false;demo=true;local=true;retexec=true;retws=true|route=true|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=restore;req=required;exec=true;ws=true;demo=false;local=false;retexec=true;retws=true|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=restore;req=required;exec=true;ws=true;demo=false;local=true;retexec=true;retws=true|route=true|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=restore;req=required;exec=true;ws=true;demo=true;local=false;retexec=true;retws=true|route=true|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=restore;req=required;exec=true;ws=true;demo=true;local=true;retexec=true;retws=true|route=true|admission=admitted|stage=dispatched|reason=|requirement_after=required
+TL01C2P|occ=restore;req=not_required;exec=false;ws=false;demo=false;local=false;retexec=true;retws=true|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=false;ws=false;demo=false;local=true;retexec=true;retws=true|route=true|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=false;ws=false;demo=true;local=false;retexec=true;retws=true|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=false;ws=false;demo=true;local=true;retexec=true;retws=true|route=true|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=false;ws=true;demo=false;local=false;retexec=true;retws=true|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=false;ws=true;demo=false;local=true;retexec=true;retws=true|route=true|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=false;ws=true;demo=true;local=false;retexec=true;retws=true|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=false;ws=true;demo=true;local=true;retexec=true;retws=true|route=true|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=true;ws=false;demo=false;local=false;retexec=true;retws=true|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=true;ws=false;demo=false;local=true;retexec=true;retws=true|route=true|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=true;ws=false;demo=true;local=false;retexec=true;retws=true|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=true;ws=false;demo=true;local=true;retexec=true;retws=true|route=true|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=true;ws=true;demo=false;local=false;retexec=true;retws=true|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=true;ws=true;demo=false;local=true;retexec=true;retws=true|route=true|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=true;ws=true;demo=true;local=false;retexec=true;retws=true|route=false|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P|occ=restore;req=not_required;exec=true;ws=true;demo=true;local=true;retexec=true;retws=true|route=true|admission=admitted|stage=dispatched|reason=|requirement_after=not_required
+TL01C2P_TOTAL=112
+TL01C2P_ROWS_END
+
+ ✓ src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts (2 tests) 3847ms
+     ✓ emits one keyed row per REACHABLE tuple, computed by the REAL observer and decision  839ms
+     ✓ emits one keyed row per ADMISSION tuple, realized through the real attach seam  2938ms
+
+ Test Files  6 passed (6)
+      Tests  38 passed (38)
+   Start at  11:13:39
+   Duration  14.03s (transform 32.05s, setup 52.53s, import 8.90s, tests 8.04s, environment 1ms)
+

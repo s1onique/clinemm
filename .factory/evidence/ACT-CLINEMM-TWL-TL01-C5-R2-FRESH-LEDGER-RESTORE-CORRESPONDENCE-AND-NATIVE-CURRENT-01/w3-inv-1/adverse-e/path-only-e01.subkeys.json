@@ -1,0 +1,276 @@
+{
+ "act": "ACT-CLINEMM-TWL-TL01-C5-R2-FRESH-LEDGER-RESTORE-CORRESPONDENCE-AND-NATIVE-CURRENT-01",
+ "phase": "W3",
+ "boundReceiptSha256": "121947178e7da8e10e9a02764424f7a52f1ea4cc06138db5f0a66cf01431b133",
+ "runnerTotalTests": 106,
+ "runnerPassedTests": 106,
+ "runnerFailedTests": 0,
+ "families": {
+  "E01": [],
+  "E02": [
+   {
+    "testId": "ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01 / W2 — truthful termination W2.1 GREEN — with the dead-end policy ENABLED the held, fully blocked run TERMINATES truthfully",
+    "file": "task-work-ledger.completion-hold-dead-end01.test.ts",
+    "status": "passed",
+    "assertion": "dead-end policy enabled: the held fully blocked run terminates truthfully",
+    "observed": "terminate"
+   },
+   {
+    "testId": "ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01 / W2 — truthful termination W2.2 ABLATION — with the policy DISABLED the loop returns on the SAME fixture",
+    "file": "task-work-ledger.completion-hold-dead-end01.test.ts",
+    "status": "passed",
+    "assertion": "dead-end policy disabled: the same fixture returns without dead-end termination (incumbent behaviour preserved)",
+    "observed": "incumbent hold preserved"
+   }
+  ],
+  "E03": [
+   {
+    "testId": "TL01 causal discriminator — one variable at a time (R02/R05) R02 — registry present + dispatch LAWFUL: the same settled state advertises a REAL producer route and does NOT terminate",
+    "file": "task-work-ledger.tl01-qualification-admission-liveness01.test.ts",
+    "status": "passed",
+    "assertion": "a registered executor WITH a lawful dispatch advertises a real producer route",
+    "observed": "producer route present"
+   },
+   {
+    "testId": "TL01-C2 R03 — the lawful route is established from REAL facts only (no route minted from capability or registry membership) executor supplied but NO authorization is refused with the exact reason",
+    "file": "task-work-ledger.tl01c1.fresh-admission-route.test.ts",
+    "status": "passed",
+    "assertion": "an executor registration alone, with no authorization, is refused",
+    "observed": "refused; registry alone insufficient"
+   }
+  ],
+  "E04": [
+   {
+    "testId": "TL01-C1 R01 (C2 strengthened) — fresh required admission with NO applicable authorized route refuses at the REAL host start caller with the exact typed reason, conserves the requirement, mints nothing and dispatches nothing (measured)",
+    "file": "task-work-ledger.tl01c1.fresh-admission-route.test.ts",
+    "status": "passed",
+    "assertion": "a fresh required unroutable admission is refused BEFORE dispatch with the exact typed reason, minting nothing",
+    "observed": "refused before dispatch; no grant/binding/obligation; requirement conserved"
+   },
+   {
+    "testId": "TL01 causal discriminator — admission and observation class (R03/R04) R03 — a fresh required task with NO applicable authorized route is REFUSED, conserving the requirement",
+    "file": "task-work-ledger.tl01-qualification-admission-liveness01.test.ts",
+    "status": "passed",
+    "assertion": "a fresh required task without an authorized route is refused and the requirement conserved",
+    "observed": "refused; requirement conserved"
+   }
+  ],
+  "E05": [
+   {
+    "testId": "TL01-C1 R01 (C2 strengthened) — fresh required admission with NO applicable authorized route R02 — the SAME fresh task with the dedicated EXPERIMENTAL DEMONSTRATION route is admitted, requirement retained, route applicable, ordinary dispatch observed",
+    "file": "task-work-ledger.tl01c1.fresh-admission-route.test.ts",
+    "status": "passed",
+    "assertion": "the dedicated experimental demonstration route admits the same fresh task",
+    "observed": "admitted; requirement retained"
+   },
+   {
+    "testId": "TL01-C1 R01 (C2 strengthened) — fresh required admission with NO applicable authorized route R02b — the SAME fresh task with a HOST-AUTHORIZED LOCAL CONTRACT (real attach composition boundary) is admitted, route applicable, requirement retained",
+    "file": "task-work-ledger.tl01c1.fresh-admission-route.test.ts",
+    "status": "passed",
+    "assertion": "a host-authorized local contract admits the same fresh task at the real attach boundary",
+    "observed": "admitted via local contract route"
+   }
+  ],
+  "E06": [
+   {
+    "testId": "DEV-04 W1/W3 — the normal-session product path PROVISIONED: the registered binding carries an authorized executable route and a genuine PASS settles",
+    "file": "task-work-ledger.normal-session-provisioning.dev04.w1w3.test.ts",
+    "status": "passed",
+    "assertion": "a genuine host-owned PASS is consumed and settles the obligation",
+    "observed": "PASS consumed; obligation settled"
+   }
+  ],
+  "E07": [
+   {
+    "testId": "TL01 causal discriminator — admission and observation class (R03/R04) R04 — an observation CLASS decides the hold: pending HOLDS, unavailable TERMINATES, on the same settled state",
+    "file": "task-work-ledger.tl01-qualification-admission-liveness01.test.ts",
+    "status": "passed",
+    "assertion": "pending holds while unavailable terminates on the same settled state",
+    "observed": "pending=hold; unavailable=terminate"
+   },
+   {
+    "testId": "EQI-03-C1 W2 — SAME-INVOCATION RECOVERY P1 — a PENDING authorized invocation's OWN result is consumed",
+    "file": "task-work-ledger.executable-qualification-same-invocation01.eqi03c1.w2.test.ts",
+    "status": "passed",
+    "assertion": "an outstanding pending authorized invocation's own result is consumed",
+    "observed": "pending result consumed"
+   }
+  ],
+  "E08": [
+   {
+    "testId": "STQ-01 R02 — discriminators and necessary conditions G08 TERMINAL OBSERVATION: a legitimately pending drain preserves the bounded opportunity",
+    "file": "task-work-ledger.stale-terminal-qualification-dead-end01.stq01.test.ts",
+    "status": "passed",
+    "assertion": "a legitimately pending drain is conserved and re-evaluated, not stopped",
+    "observed": "pending drain preserved"
+   },
+   {
+    "testId": "ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W1 — completion-hold consumption W1.2 — the unresolved blockers SURVIVE the termination",
+    "file": "task-work-ledger.completion-hold-dead-end03.consumption.test.ts",
+    "status": "passed",
+    "assertion": "the unresolved blockers survive the terminal decision",
+    "observed": "blockers retained"
+   }
+  ],
+  "E09": [
+   {
+    "testId": "EQI-03-C1 W3 — RECOVERY LIVENESS W3.4 — an ACTUAL predicate failure can be repaired and freshly qualified",
+    "file": "task-work-ledger.executable-qualification-recovery-liveness01.eqi03c1.test.ts",
+    "status": "passed",
+    "assertion": "a real failed predicate with a legal repair is repaired and freshly qualified",
+    "observed": "repaired and qualified"
+   },
+   {
+    "testId": "EQI-03-C1 W3 — RECOVERY LIVENESS W3.6 — a session with NO authorized execution route has NO recovery route",
+    "file": "task-work-ledger.executable-qualification-recovery-liveness01.eqi03c1.test.ts",
+    "status": "passed",
+    "assertion": "an unauthorized route advertises no fake repair",
+    "observed": "no recovery route"
+   }
+  ],
+  "E10": [
+   {
+    "testId": "TL01-C2 R03 — the lawful route is established from REAL facts only (no route minted from capability or registry membership) a look-alike local contract WITHOUT host authority is refused with the exact reason",
+    "file": "task-work-ledger.tl01c1.fresh-admission-route.test.ts",
+    "status": "passed",
+    "assertion": "an untrusted look-alike local contract is refused",
+    "observed": "refused; host capability absent"
+   },
+   {
+    "testId": "R01b-2 — durable restore: fresh start vs restore, fail-closed invalid restore INVALID-2..6: malformed, foreign-identity, illegal kind-source, stale and unknown-vocabulary records are refused",
+    "file": "task-work-ledger.twl-tac01-c4.durable-restore.c4.test.ts",
+    "status": "passed",
+    "assertion": "stale/foreign/malformed/unknown-vocabulary observations are refused",
+    "observed": "refused"
+   }
+  ],
+  "E11": [
+   {
+    "testId": "TL01 causal discriminator — one variable at a time (R02/R05) R05 — no requirement: qualification recovery does not exist and ordinary completion is untouched",
+    "file": "task-work-ledger.tl01-qualification-admission-liveness01.test.ts",
+    "status": "passed",
+    "assertion": "with no requirement the ordinary completion path is unchanged",
+    "observed": "ordinary completion preserved"
+   },
+   {
+    "testId": "TL01-C1 R01 (C2 strengthened) — fresh required admission with NO applicable authorized route CONTROL — TWL-off is NOT misread as an explicit fresh admission refusal",
+    "file": "task-work-ledger.tl01c1.fresh-admission-route.test.ts",
+    "status": "passed",
+    "assertion": "TWL-off is not misread as an explicit refusal",
+    "observed": "not a refusal"
+   }
+  ],
+  "E12": [
+   {
+    "testId": "W4 — THE COMPOSED RUNTIME QUALIFICATION LIFECYCLE A — a LEGITIMATE POSITIVE qualification reaches the ACTUAL successful terminal status",
+    "file": "task-work-ledger.executable-qualification-runtime-composition01.eqi03.test.ts",
+    "status": "passed",
+    "assertion": "a trustworthy current PASS preserves lawful qualified success",
+    "observed": "successful terminal status"
+   }
+  ],
+  "E13": [
+   {
+    "testId": "ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W2 — blocker witnesses W2.2 — two real blockers: one resolved through the host authority, the other SURVIVES",
+    "file": "task-work-ledger.completion-hold-dead-end04.blockers.test.ts",
+    "status": "passed",
+    "assertion": "an eligible outstanding item is distinguished from an all-blocked state",
+    "observed": "one resolved; the other survives"
+   },
+   {
+    "testId": "ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W1 — completion-hold consumption W1.3 — POSITIVE CONTROL: an actionable obligation that remains is NOT terminated",
+    "file": "task-work-ledger.completion-hold-dead-end03.consumption.test.ts",
+    "status": "passed",
+    "assertion": "an actionable remaining obligation is not terminated",
+    "observed": "not terminated"
+   }
+  ],
+  "E14": [
+   {
+    "testId": "R01b-2 — durable restore: fresh start vs restore, fail-closed invalid restore INVALID-1: a MISSING record for a committed ledger occurrence is an explicit unknown, not a fresh env grant",
+    "file": "task-work-ledger.twl-tac01-c4.durable-restore.c4.test.ts",
+    "status": "passed",
+    "assertion": "an unknown snapshot is an explicit unknown, not a fresh env grant",
+    "observed": "explicit unknown"
+   },
+   {
+    "testId": "ACTS-CLINEMM-EXECUTION-STAGNATION-TERMINAL-SETTLEMENT-01 / Group C — terminal settlement C8/E6: an UNKNOWN committed state never becomes a successful completion",
+    "file": "execution-stagnation-terminal-settlement01.ests01.test.ts",
+    "status": "passed",
+    "assertion": "an unknown committed state never becomes a successful completion",
+    "observed": "no spurious success"
+   }
+  ],
+  "E15": [
+   {
+    "testId": "R01b-2 — durable restore: fresh start vs restore, fail-closed invalid restore LIFECYCLE-1: the REAL attach commits the mandatory spec from a restored scope and NOTHING from an invalid one",
+    "file": "task-work-ledger.twl-tac01-c4.durable-restore.c4.test.ts",
+    "status": "passed",
+    "assertion": "a restored occurrence commits the mandatory spec from its restored scope and nothing from an invalid one",
+    "observed": "restored scope conserved; invalid refused"
+   },
+   {
+    "testId": "STQ-01 R02 — discriminators and necessary conditions G06 POSITIVE RECOVERY: a real local PASS on a non-terminal subject A is recovered by a fresh executable PASS bound to B, then completes",
+    "file": "task-work-ledger.stale-terminal-qualification-dead-end01.stq01.test.ts",
+    "status": "passed",
+    "assertion": "a restored prior PASS is not current authority; a fresh executable PASS recovers it",
+    "observed": "stale pass rejected; fresh pass recovers"
+   }
+  ],
+  "E16": [
+   {
+    "testId": "ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 — production seam RED-B: a settlement round that ADVANCES the root is recognized as progress by the production classifier",
+    "file": "execution-stagnation-settlement-composition01.essc01.production-seam.test.ts",
+    "status": "passed",
+    "assertion": "a round that advances the root is recognized as genuine progress",
+    "observed": "progress=true"
+   },
+   {
+    "testId": "ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 — production seam RED-B: repeated rounds that make NO authoritative advance are NOT progress",
+    "file": "execution-stagnation-settlement-composition01.essc01.production-seam.test.ts",
+    "status": "passed",
+    "assertion": "repeated rounds with no authoritative advance are not progress",
+    "observed": "stagnation detected"
+   },
+   {
+    "testId": "ACT-CLINEMM-EXECUTION-STAGNATION-SETTLEMENT-COMPOSITION-01 — production seam RED-D: the GLOBAL ceiling is conserved across a progress episode",
+    "file": "execution-stagnation-settlement-composition01.essc01.production-seam.test.ts",
+    "status": "passed",
+    "assertion": "the unrelated global budget ceiling is conserved",
+    "observed": "ceiling conserved"
+   }
+  ],
+  "E17": [
+   {
+    "testId": "W2 — THE COMPOSED PRODUCTION-PATH QUALIFICATION TERMINATION the REAL runtime CONSUMES the gate decision and ACTUALLY terminates",
+    "file": "task-work-ledger.truthful-qualification-termination02.runtime-consumer.eqi02c1.test.ts",
+    "status": "passed",
+    "assertion": "the real runtime consumes the gate decision and actually terminates",
+    "observed": "terminated by the real runtime"
+   },
+   {
+    "testId": "W3 — THE TRUTHFUL NON-QUALIFIED TERMINATION (F04) the REAL completion gate applies a TERMINATING decision when the qualification is unproven",
+    "file": "task-work-ledger.truthful-qualification-termination01.eqi02c1.test.ts",
+    "status": "passed",
+    "assertion": "the real completion gate applies the terminating decision and reports failure",
+    "observed": "terminate; qualification unproven"
+   }
+  ],
+  "E18": [
+   {
+    "testId": "W3 — fail-closed behaviour and legacy compatibility C11: TWL unavailable, ORDINARY task → admission preserved",
+    "file": "task-work-ledger.qualification-authority-separation01.qas01.test.ts",
+    "status": "passed",
+    "assertion": "TWL unavailable leaves an ordinary task's admission preserved",
+    "observed": "admission preserved"
+   },
+   {
+    "testId": "W3 — fail-closed behaviour and legacy compatibility C13: the demonstration profile alone grants NOTHING to an ordinary task",
+    "file": "task-work-ledger.qualification-authority-separation01.qas01.test.ts",
+    "status": "passed",
+    "assertion": "the optional demonstration profile alone confers no authority on an ordinary task",
+    "observed": "no authority"
+   }
+  ]
+ }
+}

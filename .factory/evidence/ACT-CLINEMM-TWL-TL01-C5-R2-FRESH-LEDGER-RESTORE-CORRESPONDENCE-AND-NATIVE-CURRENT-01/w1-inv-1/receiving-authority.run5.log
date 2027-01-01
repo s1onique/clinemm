@@ -1,0 +1,175 @@
+(node:46428) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+TL01C5R2|case=key;req=required;exec=false;ws=false;demo=false;firstAdmitted=true;firstRoute=true;afterDisposeRoute=false;afterDisposeExec=true;afterDisposeWs=true;restoredAttached=true;reqExec=false;reqWs=false;effExec=true;effWs=true;route=true;refusal=durable_ledger_present
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+TL01C5R2|case=key;req=required;exec=false;ws=false;demo=true;firstAdmitted=true;firstRoute=true;afterDisposeRoute=false;afterDisposeExec=true;afterDisposeWs=true;restoredAttached=true;reqExec=false;reqWs=false;effExec=true;effWs=true;route=true;refusal=durable_ledger_present
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+TL01C5R2|case=key;req=required;exec=false;ws=true;demo=false;firstAdmitted=true;firstRoute=true;afterDisposeRoute=false;afterDisposeExec=true;afterDisposeWs=true;restoredAttached=true;reqExec=false;reqWs=true;effExec=true;effWs=true;route=true;refusal=durable_ledger_present
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+TL01C5R2|case=key;req=required;exec=false;ws=true;demo=true;firstAdmitted=true;firstRoute=true;afterDisposeRoute=false;afterDisposeExec=true;afterDisposeWs=true;restoredAttached=true;reqExec=false;reqWs=true;effExec=true;effWs=true;route=true;refusal=durable_ledger_present
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+TL01C5R2|case=key;req=required;exec=true;ws=false;demo=false;firstAdmitted=true;firstRoute=true;afterDisposeRoute=false;afterDisposeExec=true;afterDisposeWs=true;restoredAttached=true;reqExec=true;reqWs=false;effExec=true;effWs=true;route=true;refusal=durable_ledger_present
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+TL01C5R2|case=key;req=required;exec=true;ws=false;demo=true;firstAdmitted=true;firstRoute=true;afterDisposeRoute=false;afterDisposeExec=true;afterDisposeWs=true;restoredAttached=true;reqExec=true;reqWs=false;effExec=true;effWs=true;route=true;refusal=durable_ledger_present
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+TL01C5R2|case=key;req=not_required;exec=false;ws=false;demo=false;firstAdmitted=true;firstRoute=false;afterDisposeRoute=false;afterDisposeExec=true;afterDisposeWs=true;restoredAttached=true;reqExec=false;reqWs=false;effExec=true;effWs=true;route=true;refusal=durable_ledger_present
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+TL01C5R2|case=key;req=not_required;exec=false;ws=false;demo=true;firstAdmitted=true;firstRoute=false;afterDisposeRoute=false;afterDisposeExec=true;afterDisposeWs=true;restoredAttached=true;reqExec=false;reqWs=false;effExec=true;effWs=true;route=true;refusal=durable_ledger_present
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+TL01C5R2|case=key;req=not_required;exec=false;ws=true;demo=false;firstAdmitted=true;firstRoute=false;afterDisposeRoute=false;afterDisposeExec=true;afterDisposeWs=true;restoredAttached=true;reqExec=false;reqWs=true;effExec=true;effWs=true;route=true;refusal=durable_ledger_present
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+TL01C5R2|case=key;req=not_required;exec=false;ws=true;demo=true;firstAdmitted=true;firstRoute=false;afterDisposeRoute=false;afterDisposeExec=true;afterDisposeWs=true;restoredAttached=true;reqExec=false;reqWs=true;effExec=true;effWs=true;route=true;refusal=durable_ledger_present
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+TL01C5R2|case=key;req=not_required;exec=true;ws=false;demo=false;firstAdmitted=true;firstRoute=false;afterDisposeRoute=false;afterDisposeExec=true;afterDisposeWs=true;restoredAttached=true;reqExec=true;reqWs=false;effExec=true;effWs=true;route=true;refusal=durable_ledger_present
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — the twelve restore histories: requested vs effective authority > drives each of the twelve keys through first occurrence, actual dispose and genuine restore
+TL01C5R2|case=key;req=not_required;exec=true;ws=false;demo=true;firstAdmitted=true;firstRoute=false;afterDisposeRoute=false;afterDisposeExec=true;afterDisposeWs=true;restoredAttached=true;reqExec=true;reqWs=false;effExec=true;effWs=true;route=true;refusal=durable_ledger_present
+TL01C5R2|case=key-total;rows=12
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > retires the effective executor and observes whether the retained registration still claims a route
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > retires the effective executor and observes whether the retained registration still claims a route
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > retires the effective executor and observes whether the retained registration still claims a route
+TL01C5R2|case=adverse-retired-executor;restoredAttached=true;effExec=true;effWs=true;route=true
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > uses a foreign session id: no inherited authority crosses sessions
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > uses a foreign session id: no inherited authority crosses sessions
+TL01C5R2|case=adverse-foreign-session;ownerRouteAfterDispose=false;foreignEffExec=false;foreignEffWs=false;foreignRoute=false
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > rejects a look-alike local contract without host authority at the restore boundary
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > rejects a look-alike local contract without host authority at the restore boundary
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > rejects a look-alike local contract without host authority at the restore boundary
+TL01C5R2|case=adverse-lookalike-contract;restoredAttached=true;effExec=true;effWs=true;route=false
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > absent effective workspace authorization: a session whose first occurrence registered no workspace root claims no route
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > absent effective workspace authorization: a session whose first occurrence registered no workspace root claims no route
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > absent effective workspace authorization: a session whose first occurrence registered no workspace root claims no route
+TL01C5R2|case=adverse-absent-workspace;firstAdmitted=true;restoredAttached=true;effExec=true;effWs=false;route=false
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > retired executor usability discriminator CONTROL: a LIVE manager executes the same command
+TL01C5R2|case=live-manager-usability-control;outcome=returned state=exited exitCode=0 stdout="LIVE"
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > retired executor usability discriminator: can a disposed CommandJobManager still execute?
+TL01C5R2|case=disposed-manager-usability;outcome=returned state=exited exitCode=0 stdout="DISPOSED"
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > stale/foreign root: a restore that requests a DIFFERENT workspace root with no executor supplied
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > stale/foreign root: a restore that requests a DIFFERENT workspace root with no executor supplied
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > stale/foreign root: a restore that requests a DIFFERENT workspace root with no executor supplied
+TL01C5R2|case=adverse-stale-root;restoredAttached=true;requestedRoot=otherWorkspace;effRootIsRetainedFirstRoot=true;effRootIsRequestedOtherRoot=false;effExec=true;route=true
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts > TL01-C5-R2 W1 — mandatory adverse controls on the receiving authority > cold restore with no prior occurrence has no inherited authority
+TL01C5R2|case=adverse-cold-restore;restoredAttached=false;effExec=false;effWs=false;route=false;refusal=executable_qualification_required_without_applicable_authorized_route
+
+ ✓ src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-receiving-authority.test.ts (9 tests) 226ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  10:41:50
+   Duration  5.90s (transform 4.00s, setup 4.71s, import 894ms, tests 226ms, environment 0ms)
+

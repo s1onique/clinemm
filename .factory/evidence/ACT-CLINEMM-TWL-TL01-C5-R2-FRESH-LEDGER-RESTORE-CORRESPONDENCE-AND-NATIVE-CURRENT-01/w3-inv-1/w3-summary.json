@@ -1,0 +1,47 @@
+{
+ "act": "ACT-CLINEMM-TWL-TL01-C5-R2",
+ "phase": "W3",
+ "eCheck": {
+  "ok": true,
+  "families": 18,
+  "subkeys": 35,
+  "subkeysBound": 35,
+  "modeledResolved": 19,
+  "modeledKeys": 19,
+  "oracleDenominator": 288,
+  "producerDenominator": 150,
+  "controlsRequired": 17,
+  "controlsRejected": 17,
+  "runnerReceiptSha256": "121947178e7da8e10e9a02764424f7a52f1ea4cc06138db5f0a66cf01431b133",
+  "failures": []
+ },
+ "subkeyAdverse": {
+  "total": 10,
+  "rejected": 10,
+  "controls": [
+   "path-only-e01:PATH_ONLY_PSEUDO_COVERAGE:true",
+   "missing-family-e07:SUBKEY_FAMILY_MISSING:E07:true",
+   "wrong-test-id:SUBKEY_TEST_NOT_FOUND:true",
+   "wrong-source-file:SUBKEY_FILE_MISMATCH:true",
+   "failed-subcase:SUBKEY_NOT_PASSED:true",
+   "skipped-subcase:SUBKEY_NOT_PASSED:true",
+   "stale-receipt:RUNNER_RECEIPT_STALE:true",
+   "unrelated-assertion:SUBKEY_ASSERTION_MISSING:true",
+   "tampered-counts:RUNNER_COUNT_TAMPER:true",
+   "missing-modeled-key:ORACLE_ROW_MISSING:true"
+  ]
+ },
+ "corpus": {
+  "files": 19,
+  "total": 106,
+  "passed": 106,
+  "failed": 0,
+  "skipped": 0
+ },
+ "comparatorSummary": {
+  "mismatches": [],
+  "admissionDomain": 112
+ },
+ "subkeyDigestSource": "see e-roster-check3.json:runnerReceiptSha256 (== twl-tl01.e-subkeys.json boundReceiptSha256)",
+ "subkeyCount": 35
+}

@@ -1,0 +1,34 @@
+(node:56891) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > REQUIRED restore with inherited route: the real completion gate dispatches the check and consumes the result
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > REQUIRED restore with inherited route: the real completion gate dispatches the check and consumes the result
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > REQUIRED restore with inherited route: the real completion gate dispatches the check and consumes the result
+TL01C5R2D|case=required-restore-dispatch;firstAttached=true;firstRoute=true;afterDisposeRoute=false;restoredAttached=true;restoreRoute=true;execBeforeFirst=0;execBeforeGate=0;execAfterGate=1;dispatched=true;consumedOutcome=pass;settleOutcome=attestRefused:attestation_evidence_unresolved:root;gatePermitted=false;gateText=[TASK WORK LEDGER] Completion is HELD (hold_parent_completion). The durable ledger still owes work: verified=0 attested=
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > CONTROL — NOT_REQUIRED restore: the real completion gate dispatches NOTHING
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > CONTROL — NOT_REQUIRED restore: the real completion gate dispatches NOTHING
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > CONTROL — NOT_REQUIRED restore: the real completion gate dispatches NOTHING
+TL01C5R2D|case=notrequired-restore-dispatch;restoreRoute=true;settleOutcome=attestRefused:attestation_evidence_unresolved:root;execBeforeGate=0;execAfterGate=0;dispatched=false
+
+ ✓ src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts (2 tests) 680ms
+     ✓ REQUIRED restore with inherited route: the real completion gate dispatches the check and consumes the result  568ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  10:44:00
+   Duration  5.94s (transform 3.74s, setup 4.19s, import 968ms, tests 680ms, environment 0ms)
+

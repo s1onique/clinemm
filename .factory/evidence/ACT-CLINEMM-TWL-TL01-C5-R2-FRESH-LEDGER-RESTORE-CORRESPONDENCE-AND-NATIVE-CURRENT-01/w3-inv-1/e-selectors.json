@@ -1,0 +1,73 @@
+{
+ "E01": [
+  {"file":"tl01-qualification-admission-liveness01","match":"the REAL runtime ends the run truthfully","assertion":"a settled-but-nonterminal required qualification with no applicable predicate terminates truthfully (applied late stop)","observed":"truthful terminal stop, no infinite hold"},
+  {"file":"tl01c1.fresh-admission-route","match":"a genuinely RESTORED ledger whose route later disappeared is NOT falsely refused","assertion":"a restored ledger that loses its route is NOT refused as a fresh unroutable admission","observed":"admitted_restored; late loss distinct from fresh refusal"}
+ ],
+ "E02": [
+  {"file":"completion-hold-dead-end01","match":"with the dead-end policy ENABLED the held, fully blocked run TERMINATES truthfully","assertion":"dead-end policy enabled: the held fully blocked run terminates truthfully","observed":"terminate"},
+  {"file":"completion-hold-dead-end01","match":"with the policy DISABLED the loop returns on the SAME fixture","assertion":"dead-end policy disabled: the same fixture returns without dead-end termination (incumbent behaviour preserved)","observed":"incumbent hold preserved"}
+ ],
+ "E03": [
+  {"file":"tl01-qualification-admission-liveness01","match":"registry present + dispatch LAWFUL","assertion":"a registered executor WITH a lawful dispatch advertises a real producer route","observed":"producer route present"},
+  {"file":"tl01c1.fresh-admission-route","match":"executor supplied but NO authorization is refused","assertion":"an executor registration alone, with no authorization, is refused","observed":"refused; registry alone insufficient"}
+ ],
+ "E04": [
+  {"file":"tl01c1.fresh-admission-route","match":"refuses at the REAL host start caller with the exact typed reason","assertion":"a fresh required unroutable admission is refused BEFORE dispatch with the exact typed reason, minting nothing","observed":"refused before dispatch; no grant/binding/obligation; requirement conserved"},
+  {"file":"tl01-qualification-admission-liveness01","match":"a fresh required task with NO applicable authorized route is REFUSED","assertion":"a fresh required task without an authorized route is refused and the requirement conserved","observed":"refused; requirement conserved"}
+ ],
+ "E05": [
+  {"file":"tl01c1.fresh-admission-route","match":"dedicated EXPERIMENTAL DEMONSTRATION route is admitted","assertion":"the dedicated experimental demonstration route admits the same fresh task","observed":"admitted; requirement retained"},
+  {"file":"tl01c1.fresh-admission-route","match":"HOST-AUTHORIZED LOCAL CONTRACT (real attach composition boundary) is admitted","assertion":"a host-authorized local contract admits the same fresh task at the real attach boundary","observed":"admitted via local contract route"}
+ ],
+ "E06": [
+  {"file":"normal-session-provisioning.dev04.w1w3","match":"the registered binding carries an authorized executable route and a genuine PASS settles","assertion":"a genuine host-owned PASS is consumed and settles the obligation","observed":"PASS consumed; obligation settled"}
+ ],
+ "E07": [
+  {"file":"tl01-qualification-admission-liveness01","match":"an observation CLASS decides the hold: pending HOLDS, unavailable TERMINATES","assertion":"pending holds while unavailable terminates on the same settled state","observed":"pending=hold; unavailable=terminate"},
+  {"file":"executable-qualification-same-invocation01.eqi03c1.w2","match":"a PENDING authorized invocation's OWN result is consumed","assertion":"an outstanding pending authorized invocation's own result is consumed","observed":"pending result consumed"}
+ ],
+ "E08": [
+  {"file":"stale-terminal-qualification-dead-end01.stq01","match":"a legitimately pending drain preserves the bounded opportunity","assertion":"a legitimately pending drain is conserved and re-evaluated, not stopped","observed":"pending drain preserved"},
+  {"file":"completion-hold-dead-end03.consumption","match":"the unresolved blockers SURVIVE the termination","assertion":"the unresolved blockers survive the terminal decision","observed":"blockers retained"}
+ ],
+ "E09": [
+  {"file":"executable-qualification-recovery-liveness01.eqi03c1","match":"an ACTUAL predicate failure can be repaired and freshly qualified","assertion":"a real failed predicate with a legal repair is repaired and freshly qualified","observed":"repaired and qualified"},
+  {"file":"executable-qualification-recovery-liveness01.eqi03c1","match":"a session with NO authorized execution route has NO recovery route","assertion":"an unauthorized route advertises no fake repair","observed":"no recovery route"}
+ ],
+ "E10": [
+  {"file":"tl01c1.fresh-admission-route","match":"a look-alike local contract WITHOUT host authority is refused","assertion":"an untrusted look-alike local contract is refused","observed":"refused; host capability absent"},
+  {"file":"twl-tac01-c4.durable-restore.c4","match":"malformed, foreign-identity, illegal kind-source, stale and unknown-vocabulary records are refused","assertion":"stale/foreign/malformed/unknown-vocabulary observations are refused","observed":"refused"}
+ ],
+ "E11": [
+  {"file":"tl01-qualification-admission-liveness01","match":"no requirement: qualification recovery does not exist and ordinary completion is untouched","assertion":"with no requirement the ordinary completion path is unchanged","observed":"ordinary completion preserved"},
+  {"file":"tl01c1.fresh-admission-route","match":"TWL-off is NOT misread as an explicit fresh admission refusal","assertion":"TWL-off is not misread as an explicit refusal","observed":"not a refusal"}
+ ],
+ "E12": [
+  {"file":"executable-qualification-runtime-composition01.eqi03","match":"a LEGITIMATE POSITIVE qualification reaches the ACTUAL successful terminal status","assertion":"a trustworthy current PASS preserves lawful qualified success","observed":"successful terminal status"}
+ ],
+ "E13": [
+  {"file":"completion-hold-dead-end04.blockers","match":"two real blockers: one resolved through the host authority, the other SURVIVES","assertion":"an eligible outstanding item is distinguished from an all-blocked state","observed":"one resolved; the other survives"},
+  {"file":"completion-hold-dead-end03.consumption","match":"an actionable obligation that remains is NOT terminated","assertion":"an actionable remaining obligation is not terminated","observed":"not terminated"}
+ ],
+ "E14": [
+  {"file":"twl-tac01-c4.durable-restore.c4","match":"a MISSING record for a committed ledger occurrence is an explicit unknown","assertion":"an unknown snapshot is an explicit unknown, not a fresh env grant","observed":"explicit unknown"},
+  {"file":"execution-stagnation-terminal-settlement01.ests01","match":"an UNKNOWN committed state never becomes a successful completion","assertion":"an unknown committed state never becomes a successful completion","observed":"no spurious success"}
+ ],
+ "E15": [
+  {"file":"twl-tac01-c4.durable-restore.c4","match":"the REAL attach commits the mandatory spec from a restored scope","assertion":"a restored occurrence commits the mandatory spec from its restored scope and nothing from an invalid one","observed":"restored scope conserved; invalid refused"},
+  {"file":"stale-terminal-qualification-dead-end01.stq01","match":"a real local PASS on a non-terminal subject A is recovered by a fresh executable PASS","assertion":"a restored prior PASS is not current authority; a fresh executable PASS recovers it","observed":"stale pass rejected; fresh pass recovers"}
+ ],
+ "E16": [
+  {"file":"execution-stagnation-settlement-composition01.essc01.production-seam","match":"a settlement round that ADVANCES the root is recognized as progress","assertion":"a round that advances the root is recognized as genuine progress","observed":"progress=true"},
+  {"file":"execution-stagnation-settlement-composition01.essc01.production-seam","match":"repeated rounds that make NO authoritative advance are NOT progress","assertion":"repeated rounds with no authoritative advance are not progress","observed":"stagnation detected"},
+  {"file":"execution-stagnation-settlement-composition01.essc01.production-seam","match":"the GLOBAL ceiling is conserved across a progress episode","assertion":"the unrelated global budget ceiling is conserved","observed":"ceiling conserved"}
+ ],
+ "E17": [
+  {"file":"truthful-qualification-termination02.runtime-consumer.eqi02c1","match":"the REAL runtime CONSUMES the gate decision and ACTUALLY terminates","assertion":"the real runtime consumes the gate decision and actually terminates","observed":"terminated by the real runtime"},
+  {"file":"truthful-qualification-termination01.eqi02c1","match":"the REAL completion gate applies a TERMINATING decision when the qualification is unproven","assertion":"the real completion gate applies the terminating decision and reports failure","observed":"terminate; qualification unproven"}
+ ],
+ "E18": [
+  {"file":"qualification-authority-separation01.qas01","match":"TWL unavailable, ORDINARY task","assertion":"TWL unavailable leaves an ordinary task's admission preserved","observed":"admission preserved"},
+  {"file":"qualification-authority-separation01.qas01","match":"the demonstration profile alone grants NOTHING to an ordinary task","assertion":"the optional demonstration profile alone confers no authority on an ordinary task","observed":"no authority"}
+ ]
+}

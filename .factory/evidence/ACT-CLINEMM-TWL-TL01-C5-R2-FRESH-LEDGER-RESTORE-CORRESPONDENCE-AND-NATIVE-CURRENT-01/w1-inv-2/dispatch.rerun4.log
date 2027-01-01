@@ -1,0 +1,55 @@
+(node:28741) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm/apps/vscode
+
+(node:28792) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > REQUIRED restore with inherited route: the real completion gate dispatches the check and consumes the result
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > REQUIRED restore with inherited route: the real completion gate dispatches the check and consumes the result
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > REQUIRED restore with inherited route: the real completion gate dispatches the check and consumes the result
+TL01C5R2D|case=required-restore-dispatch;firstAttached=true;firstRoute=true;afterDisposeRoute=false;restoredAttached=true;restoreRoute=true;execBeforeFirst=0;execBeforeGate=0;execAfterGate=1;dispatched=true;consumedOutcome=pass;settleOutcome=attestRefused:attestation_evidence_unresolved:root;gatePermitted=false;gateText=[TASK WORK LEDGER] Completion is HELD (hold_parent_completion). The durable ledger still owes work: verified=0 attested=
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > CONTROL — NOT_REQUIRED restore: the real completion gate dispatches NOTHING
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > CONTROL — NOT_REQUIRED restore: the real completion gate dispatches NOTHING
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > CONTROL — NOT_REQUIRED restore: the real completion gate dispatches NOTHING
+TL01C5R2D|case=notrequired-restore-dispatch;restoreRoute=true;settleOutcome=attestRefused:attestation_evidence_unresolved:root;execBeforeGate=0;execAfterGate=0;dispatched=false
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > ADVERSE — a RESTORED session with NO usable route stops LATE and truthfully (never a false fresh refusal)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > ADVERSE — a RESTORED session with NO usable route stops LATE and truthfully (never a false fresh refusal)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > ADVERSE — a RESTORED session with NO usable route stops LATE and truthfully (never a false fresh refusal)
+TL01C5R2D|case=adverse-restore-no-route-late-stop;firstRoute=true;restoreAttached=true;restoreRoute=false;execBeforeGate=0;execAfterGate=0;dispatched=false;gateStopped=true;gateReason=[TASK WORK LEDGER] Completion is HELD (hold_parent_completion). The durable ledger still owes work: verified=0 attested=0 outstanding=1 blocked=0. Remaining man
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > ADVERSE — COLD restore (a fresh host process): the durable ledger survives, every in-memory registration does not
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stderr | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > ADVERSE — COLD restore (a fresh host process): the durable ledger survives, every in-memory registration does not
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts > TL01-C5-R2 W1 — actual dispatch and result consumption at the restore boundary > ADVERSE — COLD restore (a fresh host process): the durable ledger survives, every in-memory registration does not
+TL01C5R2D|case=adverse-cold-restore-required;processARoute=true;coldExecutor=false;coldWorkspace=false;coldRouteBeforeAttach=false;coldAttached=true;coldRouteAfterAttach=false;coldRefusal=durable_ledger_present
+
+ ✓ src/sdk/__tests__/task-work-ledger.tl01c5r2.restore-dispatch-consumption.test.ts (4 tests) 1008ms
+     ✓ REQUIRED restore with inherited route: the real completion gate dispatches the check and consumes the result  473ms
+     ✓ ADVERSE — COLD restore (a fresh host process): the durable ledger survives, every in-memory registration does not  303ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  10:58:53
+   Duration  6.83s (transform 3.88s, setup 4.91s, import 714ms, tests 1.01s, environment 0ms)
+
