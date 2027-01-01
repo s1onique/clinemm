@@ -165,7 +165,15 @@ export function assertCompleteRoster(families: readonly C8FamilyCount[], failure
 	}
 }
 
-interface C8Input {
+/**
+ * The post-admission completion entry. EXPORTED for the C8 control corpora
+ * (post-collection / post-compare identity-drift witnesses). It is NOT a
+ * second qualifying route: `runC8QualifyingInvocation()` is the only entrypoint
+ * that observes the subject, the closure and the toolchain; this function is
+ * the admission + collection + comparison stage that entry drives, and it is
+ * behaviour-neutral to export.
+ */
+export interface C8Input {
 	readonly steps: readonly StepRecord[]
 	readonly preFailures: readonly string[]
 	readonly closure: readonly FileIdentity[]
@@ -175,7 +183,7 @@ interface C8Input {
 	readonly transportDriverSha256: string
 }
 
-async function c8CompleteInvocation(input: C8Input): Promise<C8QualificationOutcome> {
+export async function c8CompleteInvocation(input: C8Input): Promise<C8QualificationOutcome> {
 	const failures: string[] = [...input.preFailures]
 	const steps: StepRecord[] = [...input.steps]
 	const c6 = await import("./opd02c6.compiled-correspondence.ts")
