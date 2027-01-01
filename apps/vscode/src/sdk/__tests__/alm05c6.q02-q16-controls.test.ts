@@ -213,15 +213,14 @@ describe("ACT-CLINEMM-ALM-05-C6 (W2a) / ordinary controls are never a trusted po
 		expect(end?.policyRefusal).toBeUndefined()
 		expect(row?.policyRefused).not.toBe(true)
 
-		emitAlm05Observation({
-			arm: "R",
-			key: "Q14",
-			facts: {
-				policyRefusal: policyRefusalToken(end),
-				disposition: String(disposition),
-			},
-			metadata: { witness: "alm05c6.q02-q16-controls.test.ts" },
-		})
+		// ACT-CLINEMM-ALM-05-C10 (W2e): this unknown-reason rejection is the
+		// SEPARATE NEGATIVE — it is NOT the admitted typed refusal carrying
+		// unknown execution knowledge the R:Q14 cell requires. The cell is now
+		// observed by the real envelope/receiving witness
+		// (alm05c10.w2e.q14-admitted-unknown-exec.witness.test.ts), which also
+		// re-asserts this negative; the superseded emission that recorded only
+		// { policyRefusal: "absent", disposition } is removed so one cell has
+		// exactly one producer. The assertions above are unchanged.
 	})
 
 	it("Q16: a legacy text-compatible non-host-deny cannot mint a refusal", async () => {

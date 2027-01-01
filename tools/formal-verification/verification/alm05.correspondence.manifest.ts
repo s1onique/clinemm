@@ -495,12 +495,33 @@ export const ALM05_CORRESPONDENCE_KEYS: readonly Alm05CorrespondenceKeySpec[] = 
 	{
 		key: "Q14",
 		dSubkey: "Q14_admitted_unknown_exec",
+		// C10/W2e (c10-r-q14): the D:Q14 row is the ADMITTED refusal whose
+		// dispatch knowledge is UNKNOWN (executedKnown == "unknown", never
+		// "not_executed"). Observed at the real envelope/receiving seam
+		// (alm05c10.w2e.q14-admitted-unknown-exec.witness.test.ts): a real
+		// host_policy DENY with the CLOSED reason `authority_not_established`
+		// mints the typed carrier, the adapter decodes it strictly, and the
+		// receiving row keeps `policyRefused: true` while an envelope WITHOUT a
+		// dispatch stamp leaves `commandExecutionDisposition` ABSENT (unknown is
+		// not converted into not-executed). The unknown-reason rejection stays a
+		// SEPARATE negative in the same witness, never this positive.
 		arms: [
 			{ arm: "D", expectedFacts: {} },
-			{ arm: "R", expectedFacts: { policyRefusal: "absent", disposition: "rejected_before_execution" } },
+			{
+				arm: "R",
+				expectedFacts: {
+					admittedRefusal: "typed_policy_refusal",
+					refusalReason: "authority_not_established",
+					carrierExecuted: "false",
+					stampedOccurrenceDisposition: "rejected_before_execution",
+					dispatchKnowledge: "unknown",
+					executionDisposition: "absent",
+					policyRefused: "true",
+				},
+			},
 		],
 		obligation:
-			"Model-facing typed projection: an unknown host-DENY reason mints no typed carrier while the denial text stays neutral.",
+			"Model-facing typed projection: an admitted refusal carrying unknown execution knowledge never claims not-executed; an unknown host-DENY reason mints no typed carrier.",
 	},
 	{
 		key: "Q15",
