@@ -1,0 +1,169 @@
+{
+  "act": "ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01-C2-SEMANTIC-QUALIFICATION-AND-NATIVE-CURRENT-01",
+  "mode": "QUALIFICATION_ONLY",
+  "productionDelta": "NONE",
+  "push": "NONE",
+  "disposition": "D2",
+  "custody": {
+    "repository": "s1onique/clinemm",
+    "checkout": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review",
+    "branch": "main",
+    "C1_ENTRY_HEAD": "2318e71b5058419106780523ce4150e63a47e9d6",
+    "C1_REPAIRED_HEAD": "2ced8f1b4f1e7da5a3cfb1337b92ff37e34e0d69",
+    "C1_REPAIRED_TREE": "341c3e07877449c4dd1825056121b7f566140c0b",
+    "C2_ENTRY_HEAD": "2ced8f1b4f1e7da5a3cfb1337b92ff37e34e0d69",
+    "C2_ENTRY_TREE": "341c3e07877449c4dd1825056121b7f566140c0b",
+    "QUALIFYING_HEAD": null,
+    "FINAL_HEAD": null,
+    "trackedStatus": "CLEAN",
+    "stagedStatus": "CLEAN",
+    "activeGitOperation": "NONE (rebase-merge/rebase-apply absent; .git/REBASE_HEAD=fed8ad39dbb90b1871b36972c8f81af643f39ab8 is a stale leftover marker, recorded and NOT normalized)",
+    "stashList": "EMPTY",
+    "worktrees": 1,
+    "exemptForeignWork": [
+      "context-accounting-report.ts (ABSENT in this checkout)",
+      ".ctx01c2/ (ABSENT in this checkout)"
+    ],
+    "forbiddenOperations": "No git reset --hard, clean, stash pop, pull/rebase or push was executed."
+  },
+  "frozenAnchorsSha256": {
+    "apps/vscode/src/shared/storage/ClineFileStorage.ts": "5bc945cdaf42751b0aabce56be51ab008e870aed8a2779535cef7edc89959d0f",
+    "apps/vscode/src/core/storage/StateManager.ts": "a6ccecfd57a2865ef3b1db6d3768e696a53a31299ba56ad3addcc46c070b0f44",
+    "apps/vscode/src/core/controller/state/updateSettings.ts": "e2d31f869012c2c0e6461eae09bcf423a3faaf9313b422735188151029994ed3",
+    "apps/vscode/src/core/controller/state/updateSettingsCli.ts": "6d44884d92f3660b84418c377b15ed34a208b4801ea2ca186db0727ce910da31",
+    "apps/vscode/src/shared/storage/temporaryExternalPathAuthorities.ts": "685575c75860b2c647e401bc21acabc6c0c34e0a7aeb6efd00ad1acb84bbb1e8",
+    "apps/vscode/src/sdk/SdkController.ts": "d89dc6d843593498e5cc7b00088117528338a00ccb0cb7917c68ed25c69b94bb",
+    "tools/formal-verification/verification/rp18.persistent-private-tmp-projection.dfy": "29db4bb92f881901123bc526ebfe099d0c2f27e49d6f4823e112560b45944e01",
+    "apps/vscode/src/sdk/__tests__/act-clinemm-private-tmp-r0-persistent-authority01-c1.durable-revocation.test.ts": "eb88147491014ea632bba1e4d1f1fef364a2258a175038557a64cea6912074d5",
+    "anchorPathCorrection": "The C1 witness suite is at apps/vscode/src/sdk/__tests__/... (not apps/vscode/src/sdk/tests/... as written in the ACT). Content matches the described E01/E02/E03/E05(chflags uchg)/M01,M02,M04 roster."
+  },
+  "trustedTools": {
+    "bun": { "path": "~/.bun/bin/bun", "version": "1.4.4" },
+    "node": { "path": "/opt/homebrew/bin/node", "version": "v26.0.0" },
+    "dafny": { "path": "/run/current-system/sw/bin/dafny", "version": "4.11.0", "matchesPin": "GATE_PINNED_DAFNY_VERSION=4.11.0" },
+    "pinnedDevShell": {
+      "invocation": "XDG_CACHE_HOME=$PWD/.factory/tmp/c2/nixcache nix develop --offline --no-write-lock-file path:./tools/formal-verification --command bash -c 'dafny --version; z3 --version; node --version'",
+      "resolved": true,
+      "dafny": "4.11.0 (/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny)",
+      "z3": "Z3 version 4.16.0 - 64 bit (/nix/store/0zi7hwqgyplqa2acwrwpy3hlbrz1jgly-z3-4.16.0/bin/z3)",
+      "node": "v22.22.3 (/nix/store/k1yy2d1h7pvpac7m14vmaw23j529fpza-nodejs-22.22.3/bin/node)",
+      "note": "The default ~/.cache/nix fetcher-cache sqlite is read-only under the sandbox; XDG_CACHE_HOME is an honoured nix environment variable, not a preflight bypass (the preflight command itself is unchanged)."
+    },
+    "z3OnPath": "ABSENT (irrelevant: z3 is supplied inside the pinned devShell)"
+  },
+  "roster": {
+    "E01": { "status": "PASS", "evidence": "w1 C1 suite 5/5 re-executed on C2_ENTRY subject" },
+    "E02": { "status": "PASS", "evidence": "w1 C1 suite 5/5 (M03 discriminator available)" },
+    "E03": { "status": "PASS", "evidence": "w1 C1 suite two-process barrier arm" },
+    "E04": { "status": "NOT_EXECUTED", "reason": "new mandatory witness not authored in this C2 attempt" },
+    "E05": { "status": "PASS", "evidence": "w1 C1 suite both arms (chflags uchg publication-only fault)" },
+    "E06": { "status": "NOT_EXECUTED", "reason": "new mandatory witness not authored" },
+    "E07": { "status": "NOT_EXECUTED", "reason": "new mandatory witness not authored; partial coverage by incumbent P02" },
+    "E08": { "status": "NOT_EXECUTED", "reason": "new mandatory witness not authored; absent-presence gate is `!== undefined` at updateSettings.ts:391 and updateSettingsCli.ts:293 (structural observation only)" },
+    "E09": { "status": "PASS_INCUMBENT_PARTIAL", "evidence": "temporaryExternalPathAuthorities.test.ts 64/64, temporaryExternalPathAuthorityCrossInstance.test.ts 13/13 (CORRECTION04 tampered-shape matrix), c2-production-seam 19/19" },
+    "E10": { "status": "PASS_INCUMBENT_PARTIAL", "evidence": "c2-production-seam P05 (persistent root does not bypass non-R0/hard-deny)" },
+    "E11": { "status": "PASS_INCUMBENT_PARTIAL", "evidence": "c2-production-seam P06 (two isolated consumers, next-evaluation visibility)" },
+    "E12": { "status": "PASS_INCUMBENT_PARTIAL", "evidence": "c2-production-seam P07 + CORRECTION05 single-snapshot identity witness" },
+    "E13": { "status": "PASS_INCUMBENT_PARTIAL", "evidence": "c2-production-seam CORRECTION01 24h ceiling boundary arms (exact 24h ACTIVE, 24h+1ms INACTIVE)" },
+    "E14": { "status": "NOT_EXECUTED", "reason": "new mandatory witness not authored" },
+    "E15": { "status": "PARTIAL", "evidence": "extension-typecheck exit 0 (TSC_EXIT_ZERO); 96/96 targeted incumbent suites; repository-hygiene script not located; no ACT-owned commit made" }
+  },
+  "w2Formal": {
+    "verify": {
+      "invocation": "dafny verify tools/formal-verification/verification/rp18.persistent-private-tmp-projection.dfy",
+      "cwd": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review",
+      "dafnyVersion": "4.11.0",
+      "exit": 0,
+      "output": "Dafny program verifier finished with 35 verified, 0 errors",
+      "raw": "w2/dafny-verify.txt",
+      "matchesC1Claim": "35 verified / 0 errors (exact match)",
+      "inputClosure": "single committed file; the model has NO include/import lines"
+    },
+    "audit": {
+      "invocation": "dafny audit tools/formal-verification/verification/rp18.persistent-private-tmp-projection.dfy",
+      "exit": 0,
+      "output": "Dafny auditor completed with 0 findings",
+      "raw": "w2/dafny-audit.txt",
+      "findings": 0,
+      "note": "Exit 0 with zero findings: no axiom / assume / external-contract / bodyless / verify-false findings to triage."
+    },
+    "F01_F05": "Model verified and audited on the frozen exact subject; the independent lemma-by-lemma premise audit (F02 ceiling premise, F05 independence premise) was NOT completed as a written audit artifact in this C2 attempt."
+  },
+  "w3Mutants": {
+    "M01": { "status": "PRIOR_KILL_NOT_REBOUND", "note": "C1 claimed kill; complete unchanged-input + restoration binding not re-verified; requires rerun" },
+    "M02": { "status": "PRIOR_KILL_NOT_REBOUND" },
+    "M03": { "status": "NOT_EXECUTED" },
+    "M04": { "status": "PRIOR_KILL_NOT_REBOUND" },
+    "M05": { "status": "NOT_EXECUTED" },
+    "M06": { "status": "NOT_EXECUTED" },
+    "M07": { "status": "NOT_EXECUTED" },
+    "M08": { "status": "NOT_EXECUTED" },
+    "M09": { "status": "NOT_EXECUTED" },
+    "M10": { "status": "NOT_EXECUTED", "note": "registered PM-RP18-EXPIRY exists (aa01c3c4.production-mutants.roster.ts:540)" },
+    "M11": { "status": "NOT_EXECUTED", "note": "C2-only mutation; NO PM-RP18-CEILING entry exists in the incumbent roster (re-confirmed)" },
+    "M12": { "status": "NOT_EXECUTED", "note": "registered PM-RP18-SNAPSHOT exists (aa01c3c4.production-mutants.roster.ts:560)" },
+    "M13": { "status": "NOT_EXECUTED" },
+    "M14": { "status": "NOT_EXECUTED" }
+  },
+  "w5NativeCQ": {
+    "c2EntryObservation": {
+      "invocation": "bun tools/formal-verification/status/freshness-status.ts --out w0/c2-entry-status.json",
+      "exit": 0,
+      "policyVersion": "cq02c1-status-policy-v1",
+      "evaluatedCommit": "2ced8f1b4f1e7da5a3cfb1337b92ff37e34e0d69",
+      "evaluatedTree": "341c3e07877449c4dd1825056121b7f566140c0b",
+      "subjectCount": 28,
+      "applicability": { "CURRENT": 0, "STALE": 18, "UNKNOWN": 8, "NOT_QUALIFIED": 2 },
+      "historicalAssurance": { "QUALIFIED": 14, "PARTIAL": 8, "NOT_QUALIFIED": 2, "UNKNOWN": 4 },
+      "sourceFreshness": { "MATCHED": 0, "CHANGED": 18, "INCOMPLETE": 10 },
+      "readiness": { "REGISTERED": 21, "BLOCKED": 0, "UNKNOWN": 7 },
+      "inspectedInputs": 2202
+    },
+    "c1EntryReconstruction": "NOT_ESTABLISHED — no contemporaneous C1_ENTRY capture exists and no reconstructed historical observation was produced in this C2 attempt; the C1 digest gate summary STATE_MISMATCH is not an accepted baseline.",
+    "affectedSubject": {
+      "subjectId": "vtk-target.vtk-aa-01-auto-approval-authority",
+      "applicability": "STALE",
+      "supported": false,
+      "route": null,
+      "supportedReason": {
+        "code": "UNSUPPORTED_GATE_TARGET_ROUTE",
+        "detail": "vtk-target.vtk-aa-01-auto-approval-authority: target receipt text binding is not a gate-kernel receipt route; its receipt never records the load-bearing toolchain identity so the status authority cannot establish completeness (no CURRENT reachable)"
+      },
+      "staleReasons": [
+        "INPUT_CHANGED: apps/vscode/src/sdk/sdk-interaction-coordinator.ts, apps/vscode/src/sdk/sdk-tool-policies.ts, tools/formal-verification/gate/kernels.ts, tools/formal-verification/gate/vtk-qualify.ts",
+        "LEGACY_UNRECORDED_REQUIRED_INPUTS: tools/formal-verification/package-lock.json",
+        "TOOLCHAIN_IDENTITY_INCOMPLETE: solver, pinned_environment, pinned_environment_lock, node, lemmascript"
+      ],
+      "unrelatedToThisAct": "NONE of the four INPUT_CHANGED paths are C1/C2 changed files (C1 changed only ClineFileStorage.ts, StateManager.ts, updateSettings.ts, updateSettingsCli.ts, the C1 witness test and rp18.dfy), so the AA-01 STALE state is pre-existing drift."
+    },
+    "rp18Registration": "rp18.persistent-private-tmp-projection.dfy appears in NO subject registration. It is referenced only by aa01c3c4.production-mutants.roster.ts (PM-RP18-EXPIRY:540, PM-RP18-SNAPSHOT:560) and aa01c3c4c1.required-coverage.ts:420 — RP-18 is a production PROTECTION inside the AA-01 kernel with no standalone status subject (as the ACT anticipated).",
+    "strictFinalObservation": {
+      "invocation": "bun tools/formal-verification/status/freshness-status.ts --strict --require vtk-target.vtk-aa-01-auto-approval-authority --out w5/strict-final.json",
+      "evaluatedCommit": "2ced8f1b4f1e7da5a3cfb1337b92ff37e34e0d69",
+      "affectedSubjectVerdict": "STALE",
+      "result": "NOT CURRENT"
+    },
+    "selectiveRequalification": {
+      "invocation": "bun tools/formal-verification/status/selective-requalify.ts --ref 2ced8f1b4f1e7da5a3cfb1337b92ff37e34e0d69 --select vtk-target.vtk-aa-01-auto-approval-authority --out w5/requal-aa01.json",
+      "stage": "PLAN_ONLY",
+      "executed": false,
+      "invocations": 0,
+      "outcome": "No supported route exists for the named mandatory subject; the status authority declares CURRENT structurally unreachable for it."
+    },
+    "nativeCURRENT": "NOT_ATTAINED — structurally unreachable for the ACT's named mandatory affected subject without a prohibited registration/gate-policy/receipt-schema change.",
+    "reopenCondition": "A successor ACT must add a typed, toolchain-identity-bearing receipt binding for gate-target text-binding subjects (a registration + receipt-schema change) so that vtk-target.vtk-aa-01-auto-approval-authority can record load-bearing toolchain identity and reach CURRENT; OR the operator must scope the mandatory subject set to a subject with a supported gate-kernel route."
+  },
+  "residuals": {
+    "D2": [
+      "W5 native CURRENT unreachable for vtk-target.vtk-aa-01-auto-approval-authority (UNSUPPORTED_GATE_TARGET_ROUTE) — needs a successor registration/receipt-schema authorization.",
+      "E04, E06, E07, E08, E14 mandatory witnesses NOT_EXECUTED.",
+      "M03, M05, M06, M07, M08, M09, M10, M11, M12, M13, M14 mutants NOT_EXECUTED; M01/M02/M04 prior kills not re-bound to unchanged inputs + restoration.",
+      "F01-F05 independent lemma/premise written audit (F02 ceiling premise, F05 independence premise) not completed as an artifact.",
+      "W4 F/E/M correspondence matrix not published.",
+      "C1_ENTRY historical native observation not reconstructed (recorded as missing prerequisite).",
+      "repository-hygiene check script not located; working copy unchanged at C2_ENTRY (no ACT-owned commit was created)."
+    ]
+  },
+  "noScopeViolation": "No production edit, no proof-model change, no registration/gate-policy/runner/receipt-validation change, no oracle weakening, no VSIX build/package/install, no GUI launch, no real settings mutation, no dependency upgrade, no push.",
+  "evidenceClass": "SOURCE_QUALIFIED for the executed rows only; NOT_LIVE_QUALIFIED; NOT native-CURRENT."
+}

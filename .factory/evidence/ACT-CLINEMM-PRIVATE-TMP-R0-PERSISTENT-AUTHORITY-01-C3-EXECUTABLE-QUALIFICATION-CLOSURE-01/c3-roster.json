@@ -1,0 +1,51 @@
+{
+  "act": "ACT-CLINEMM-PRIVATE-TMP-R0-PERSISTENT-AUTHORITY-01-C3-EXECUTABLE-QUALIFICATION-CLOSURE-01",
+  "mode": "QUALIFICATION_ONLY",
+  "productionDelta": "NONE",
+  "formalModelDelta": "NONE",
+  "cqPolicyDelta": "NONE",
+  "push": "NONE",
+  "disposition": "D2",
+  "dispositionDetail": "PRIVATE_TMP_R0_PERSISTENT_AUTHORITY_C3_EXECUTABLE_QUALIFICATION_RESIDUAL — W1/W2/W3/W4 executable obligations largely closed with real evidence; M12 and M14 not executed (AA-01 host-harness cases), so the C3 narrow stage is NOT claimed D1. Feature-wide disposition remains D2_NATIVE_CQ_ONLY.",
+  "custody": {
+    "repository": "s1onique/clinemm",
+    "checkout": "/Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review",
+    "branch": "main",
+    "C3_ENTRY_HEAD": "2ced8f1b4f1e7da5a3cfb1337b92ff37e34e0d69",
+    "C3_ENTRY_TREE": "341c3e07877449c4dd1825056121b7f566140c0b",
+    "trackedStatus": "CLEAN",
+    "stagedStatus": "CLEAN",
+    "activeGitOperation": "NONE (.git/rebase-merge and .git/rebase-apply absent, no index.lock; .git/REBASE_HEAD present as a stale leftover marker, recorded and NOT normalized)",
+    "stashList": "EMPTY",
+    "worktrees": 1,
+    "forbiddenOperations": "No git reset --hard, clean, stash pop, pull/rebase or push executed."
+  },
+  "c2EvidenceReconciled": {
+    "note": "C2 raw receipts left byte-unchanged; C3 manifest points to them.",
+    "files": {
+      "c2-roster.json": "44191f4cb3186d59b688472de5904f6f835a0fba424691a25d2ed18db48475d7",
+      "w0/c2-entry-status.json": "cf99bcb8ad4fd1f417413618fa5038688e6e5c964411bf23ff19f95dd18f85ec",
+      "w2/dafny-audit.txt": "c40b7394c6b9c33baae94cdd718de528c1db1ce60d663d1601a016c2aa00d9ed",
+      "w2/dafny-verify.txt": "6bb5a8c87489a71585a91a06b62a1a1d739ee3c7b04567709fa25b5d49ff91bb",
+      "w5/requal-aa01.json": "5592838a01ce7e61cca9c11d96f9cd11054972691ebffbd0ce70f864c5dc47ff",
+      "w5/strict-final.json": "d35f56dee8c2590811ae0108848a4124407705fdb71da737659c252d5395cf7f"
+    }
+  },
+  "frozenInputsSha256": {
+    "apps/vscode/src/shared/storage/ClineFileStorage.ts": "5bc945cdaf42751b0aabce56be51ab008e870aed8a2779535cef7edc89959d0f",
+    "apps/vscode/src/core/storage/StateManager.ts": "a6ccecfd57a2865ef3b1db6d3768e696a53a31299ba56ad3addcc46c070b0f44",
+    "apps/vscode/src/core/controller/state/updateSettings.ts": "e2d31f869012c2c0e6461eae09bcf423a3faaf9313b422735188151029994ed3",
+    "apps/vscode/src/core/controller/state/updateSettingsCli.ts": "6d44884d92f3660b84418c377b15ed34a208b4801ea2ca186db0727ce910da31",
+    "apps/vscode/src/shared/storage/temporaryExternalPathAuthorities.ts": "685575c75860b2c647e401bc21acabc6c0c34e0a7aeb6efd00ad1acb84bbb1e8",
+    "apps/vscode/src/sdk/SdkController.ts": "d89dc6d843593498e5cc7b00088117528338a00ccb0cb7917c68ed25c69b94bb",
+    "tools/formal-verification/verification/rp18.persistent-private-tmp-projection.dfy": "29db4bb92f881901123bc526ebfe099d0c2f27e49d6f4823e112560b45944e01"
+  },
+  "toolchain": {
+    "bun": "~/.bun/bin/bun",
+    "node": "/opt/homebrew/bin/node",
+    "pinnedDevShell": "XDG_CACHE_HOME=$PWD/.factory/tmp/c3/nixcache nix develop --offline --no-write-lock-file path:./tools/formal-verification",
+    "dafny": "4.11.0 (/nix/store/n51w75qrs753nhqj7snk1flf1j41kk7q-Dafny-4.11.0/bin/dafny)",
+    "z3": "Z3 version 4.16.0 - 64 bit",
+    "nodePinned": "v22.22.3"
+  }
+}

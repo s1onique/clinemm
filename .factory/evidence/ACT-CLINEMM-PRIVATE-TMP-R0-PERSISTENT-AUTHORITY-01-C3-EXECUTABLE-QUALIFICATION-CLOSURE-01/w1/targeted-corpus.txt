@@ -1,0 +1,24 @@
+(node:77368) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+ ✓ src/sdk/__tests__/temporary-external-path-authority01.c2-production-seam.test.ts (19 tests) 27ms
+ ✓ src/shared/storage/__tests__/temporaryExternalPathAuthorities.test.ts (64 tests) 12ms
+ ✓ src/sdk/__tests__/act-clinemm-private-tmp-r0-persistent-authority01-c1.durable-revocation.test.ts (5 tests) 67ms
+(node:77405) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(node:77404) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+ ✓ src/core/storage/__tests__/temporaryExternalPathAuthorityCrossInstance.test.ts (13 tests) 18ms
+ ✓ src/sdk/__tests__/act-clinemm-private-tmp-r0-persistent-authority01-c3.executable-qualification.test.ts (9 tests) 56ms
+
+ Test Files  5 passed (5)
+      Tests  110 passed (110)
+   Start at  09:54:14
+   Duration  9.55s (transform 17.75s, setup 18.38s, import 11.42s, tests 180ms, environment 1ms)
+
+CORPUS_EXIT=0
