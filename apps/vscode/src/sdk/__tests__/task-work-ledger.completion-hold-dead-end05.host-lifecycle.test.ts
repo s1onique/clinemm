@@ -1203,6 +1203,53 @@ describe("ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host
 	})
 
 	/**
+	 * ACT-CLINEMM-OPD-03-C3 — E18: terminal effects and residual truth.
+	 *
+	 * A terminal non-success must have NO success-bearing or work-granting
+	 * effect: no success notification, no attestation, no verification, no
+	 * blocker erasure, no automatic continuation, and no synthetic evidence.
+	 * The ledger/projection facts are left exactly as the runtime committed
+	 * them, and the residual (the partial report) is preserved.
+	 *
+	 * EVIDENCE CLASS: SYNTHETIC_REAL_PRODUCTION_SEAM.
+	 */
+	it("OPD-03 C3 E18 — a terminal non-success has no success effect and preserves the residual", async () => {
+		process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "1"
+
+		const E18_SESSION = "SESSION-C3-E18-EFFECTS"
+		const outcome = await driveRealRuntime(E18_SESSION, true)
+		expect(outcome.status).toBe("aborted")
+
+		const h = makeHarness(E18_SESSION)
+		const delivered = await deliverRuntimeEvents(h, outcome.runtimeEvents, h.activeSessionId)
+		expect(delivered.terminalReason).toBe("aborted")
+
+		const writes = h.phaseWrites()
+
+		// EXACTLY ONE terminal publication — no duplicate and no silent retry.
+		expect(
+			writes.filter((w) => w.phase === "terminal_non_success"),
+			`writes: ${JSON.stringify(writes)}`,
+		).toHaveLength(1)
+
+		// NO success-bearing or work-granting effect of any kind.
+		expect(writes.filter((w) => w.phase === "completed")).toHaveLength(0)
+		expect(writes.filter((w) => w.phase === "awaiting_followup")).toHaveLength(0)
+		expect(writes.filter((w) => w.phase === "resumable")).toHaveLength(0)
+		expect(h.enqueuedContinuations()).toHaveLength(0)
+
+		// The ledger is NOT rewritten: nothing was attested, verified, or
+		// un-blocked by the terminal path.
+		expect(outcome.attestOutcomes).not.toContain("committed")
+		expect(outcome.ledgerState).not.toContain("root=attested")
+		expect(outcome.ledgerState).not.toContain("root=verified")
+
+		// The RESIDUAL is preserved: the runtime's own partial report survived
+		// the termination, so an operator keeps the delivered work.
+		expect(outcome.assistantTexts.join("\n")).toContain("THE-PARTIAL-REPORT")
+	})
+
+	/**
 	 * ACT-CLINEMM-OPD-03-C3 — P0-A RESIDUAL RED, DIAGNOSTICS **OFF**.
 	 *
 	 * THE DEFECT
