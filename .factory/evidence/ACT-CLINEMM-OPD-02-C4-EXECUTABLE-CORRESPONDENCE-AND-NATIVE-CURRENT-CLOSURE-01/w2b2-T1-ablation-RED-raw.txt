@@ -1,0 +1,96 @@
+(node:37035) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.opd02c4.t1-ablation.ts:19:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.opd02c4.ts:15:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-fourth/apps/vscode
+
+stderr | src/sdk/__tests__/opd02c4.executable-correspondence.witness.test.ts > ACT-CLINEMM-OPD-02-C4 W2a-1 — Q2: the ACTUAL production ingestion wrapper retains the exact typed reason > P1: the real wrapper records the three-event stream and the exact 68-char reason survives to the committed publication
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+ ❯ src/sdk/__tests__/opd02c4.executable-correspondence.witness.test.ts (9 tests | 4 failed) 22ms
+     × P1: the real wrapper records the three-event stream and the exact 68-char reason survives to the committed publication 14ms
+     ✓ N1: an over-long NON-member reason is STILL elided, so the wrapper yields an explicit integrity fault with no detail and no occurrence 1ms
+     ✓ N2: a DISABLED recorder produces no record and no minted cause through the wrapper 0ms
+     × S1: a MATCHED publication seq selects the exact committed reason, detail and occurrence on BOTH real surfaces 2ms
+     ✓ S2: a STALE/FOREIGN publication seq yields the TYPED publication_identity_mismatch fault with NO borrowed detail and NO borrowed occurrence 2ms
+     ✓ S3: a committed reason stamped with a FOREIGN seq is refused even when the turnState seq matches (adverse control only) 0ms
+     × S4: the LEGACY fallback is CONSERVED but is NOT the non-legacy evidence (it ignores the publication identity) 1ms
+     ✓ D1: W4-15 and W4-16 share ONE coarse cause but differ in BOTH the real label and the real detail 1ms
+     × D2: the three control-plane rows share ONE coarse presentation label but keep DISTINCT selected stopReasonCode values 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/opd02c4.executable-correspondence.witness.test.ts > ACT-CLINEMM-OPD-02-C4 W2a-1 — Q2: the ACTUAL production ingestion wrapper retains the exact typed reason > P1: the real wrapper records the three-event stream and the exact 68-char reason survives to the committed publication
+AssertionError: expected 'W4-26:readBack:[STRING:68]' to be 'W4-26:readBack:twl_control_plane_boun…' // Object.is equality
+
+Expected: "W4-26:readBack:twl_control_plane_bound_exhausted:no_item_owns_the_execution_quantum"
+Received: "W4-26:readBack:[STRING:68]"
+
+ ❯ src/sdk/__tests__/opd02c4.executable-correspondence.witness.test.ts:250:64
+    248|    expect(`${row.id}:recordCount:${observed.records.length}`).toBe(`${…
+    249|    // The diagnostic read-back carries the EXACT token (never elided).
+    250|    expect(`${row.id}:readBack:${observed.readBackStopReason}`).toBe(`$…
+       |                                                                ^
+    251|    expect(`${row.id}:elided:${ELIDED_STRING.test(String(observed.readB…
+    252|    // The compiled-Elm resolver establishes the coarse cause.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/sdk/__tests__/opd02c4.executable-correspondence.witness.test.ts > ACT-CLINEMM-OPD-02-C4 W2a-1 — Q3: NON-LEGACY selected-publication identity and the real operator formatters > S1: a MATCHED publication seq selects the exact committed reason, detail and occurrence on BOTH real surfaces
+AssertionError: expected 'W4-26:selectedCause:undefined' to be 'W4-26:selectedCause:twl_control_plane…' // Object.is equality
+
+Expected: "W4-26:selectedCause:twl_control_plane_bound_exhausted"
+Received: "W4-26:selectedCause:undefined"
+
+ ❯ src/sdk/__tests__/opd02c4.executable-correspondence.witness.test.ts:323:77
+    321|    // Non-legacy path: the selection is the committed reason itself.
+    322|    expect(`${row.id}:selectedIsCommitted:${selected === state.pauseRea…
+    323|    expect(`${row.id}:selectedCause:${diagnosisCause(selected?.diagnosi…
+       |                                                                             ^
+    324|    expect(`${row.id}:selectedDetail:${selected?.detail?.stopReasonCode…
+    325|     `${row.id}:selectedDetail:${row.detailCode}`,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/sdk/__tests__/opd02c4.executable-correspondence.witness.test.ts > ACT-CLINEMM-OPD-02-C4 W2a-1 — Q3: NON-LEGACY selected-publication identity and the real operator formatters > S4: the LEGACY fallback is CONSERVED but is NOT the non-legacy evidence (it ignores the publication identity)
+AssertionError: expected 's4:legacyDetail:undefined' to be 's4:legacyDetail:twl_control_plane_bou…' // Object.is equality
+
+Expected: "s4:legacyDetail:twl_control_plane_bound_exhausted:no_item_owns_the_execution_quantum"
+Received: "s4:legacyDetail:undefined"
+
+ ❯ src/sdk/__tests__/opd02c4.executable-correspondence.witness.test.ts:398:63
+    396|   // Legacy: no presentation projection -> the carried reason is used.
+    397|   const legacy = selectSelectedPauseReason(state, undefined)
+    398|   expect(`s4:legacyDetail:${legacy?.detail?.stopReasonCode}`).toBe(`s4…
+       |                                                               ^
+    399|   expect(`s4:legacyProjectionSeqIsCommittedSeq:${legacy?.seq === state…
+    400|    "s4:legacyProjectionSeqIsCommittedSeq:true",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/sdk/__tests__/opd02c4.executable-correspondence.witness.test.ts > ACT-CLINEMM-OPD-02-C4 W2a-1 — Q3: W4-15 vs W4-16 and W4-25/26/27 PRESENTATION distinctions on the real formatter > D2: the three control-plane rows share ONE coarse presentation label but keep DISTINCT selected stopReasonCode values
+AssertionError: expected 'd2:label25eq26:false' to be 'd2:label25eq26:true' // Object.is equality
+
+Expected: "d2:label25eq26:true"
+Received: "d2:label25eq26:false"
+
+ ❯ src/sdk/__tests__/opd02c4.executable-correspondence.witness.test.ts:466:67
+    464|   }
+    465|   // One coarse label across the three variants ...
+    466|   expect(`d2:label25eq26:${labels["W4-25"] === labels["W4-26"]}`).toBe…
+       |                                                                   ^
+    467|   expect(`d2:label26eq27:${labels["W4-26"] === labels["W4-27"]}`).toBe…
+    468|   expect(`d2:labelIsGeneric:${labels["W4-25"] === GENERIC_LABEL}`).toB…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 5 passed (9)
+   Start at  12:00:59
+   Duration  2.96s (transform 1.63s, setup 0ms, import 2.82s, tests 22ms, environment 0ms)
+
