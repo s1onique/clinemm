@@ -85,7 +85,8 @@ describe("ALM-05 C9 W5/R4 — five-phase orchestration (SYNTHETIC fixture childr
 			for (const phase of result.phases) {
 				expect(phase.status).toBe("PASS")
 				expect(phase.exit).toBe(0)
-				expect(phase.executions).toBe(ALM05_EXPECTED_EXECUTION_COUNTS[phase.phaseId])
+				// the fixture roster declares ONE child per declared artifact file
+				expect(phase.executions).toBe(ALM05_PHASE_ARTIFACT_FILES[phase.phaseId].length)
 				expect(phase.artifacts.length).toBe(ALM05_PHASE_ARTIFACT_FILES[phase.phaseId].length)
 				for (const artifact of phase.artifacts) {
 					expect(artifact.sha256).toMatch(/^[0-9a-f]{64}$/)

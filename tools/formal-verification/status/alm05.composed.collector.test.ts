@@ -15,6 +15,7 @@ import {
 	ALM05_COMPOSED_EVIDENCE_ROOT,
 	ALM05_COMPOSED_PHASE_ROSTER,
 	ALM05_EXECUTION_OWNER_ACT_ID,
+	ALM05_EXPECTED_EXECUTION_COUNTS,
 	ALM05_MUTATION_IDS,
 	ALM05_MUTATION_OBLIGATIONS,
 	ALM05_ORACLE_SUBKEYS,
@@ -45,7 +46,7 @@ function buildCollectionInput(): Alm05CollectionInput {
 		phaseId,
 		status: "PASS" as const,
 		exit: 0,
-		executions: ALM05_PHASE_ARTIFACT_FILES[phaseId].length,
+		executions: ALM05_EXPECTED_EXECUTION_COUNTS[phaseId],
 		artifacts: ALM05_PHASE_ARTIFACT_FILES[phaseId].map((path) => ({
 			path,
 			sha256: fakeSha(`artifact:${phaseId}:${path}`),

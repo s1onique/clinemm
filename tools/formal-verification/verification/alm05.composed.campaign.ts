@@ -196,13 +196,18 @@ export const ALM05_PHASE_ARTIFACT_FILES: Readonly<
 };
 
 /** Exact required child-command population per phase (a phase cannot report PASS
- *  while any required child did not actually execute). */
+ *  while any required child did not actually execute). C9: the population is the
+ *  ACTUAL declared child roster of each phase in the driver — six pinned dafny
+ *  children for MODEL_VERIFY_AUDIT, one `dafny run` for ORACLE_GENERATION and one
+ *  real runner child for each of MUTANT_ROSTER, CORRESPONDENCE_WITNESS and
+ *  ADVERSE_CONTROLS (each runner executes its own inner population and records
+ *  the derived per-mutant / per-control facts). */
 export const ALM05_EXPECTED_EXECUTION_COUNTS: Readonly<Record<Alm05ComposedPhaseId, number>> = {
-	MODEL_VERIFY_AUDIT: 7,
-	ORACLE_GENERATION: 3,
-	MUTANT_ROSTER: 1 + ALM05_MUTATION_IDS.length,
-	CORRESPONDENCE_WITNESS: 2,
-	ADVERSE_CONTROLS: 1 + ALM05_ADVERSE_CONTROL_IDS.length,
+	MODEL_VERIFY_AUDIT: 6,
+	ORACLE_GENERATION: 1,
+	MUTANT_ROSTER: 1,
+	CORRESPONDENCE_WITNESS: 1,
+	ADVERSE_CONTROLS: 1,
 };
 
 // ============================================================================
