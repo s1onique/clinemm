@@ -33,8 +33,9 @@ export const ALM05_COMPOSED_SCOPE =
 export const ALM05_COMPOSED_ACT_ID =
 	"ACT-CLINEMM-ALM-05-C8-REPLAY-IDEMPOTENCE-NATIVE-REGISTRATION-AND-EXECUTABLE-CLOSURE-01" as const;
 
-/** The act that must record a FRESH invocation. */
-export const ALM05_EXECUTION_OWNER_ACT_ID = ALM05_COMPOSED_ACT_ID;
+/** The act that must record a FRESH invocation (C9 owns the current execution). */
+export const ALM05_EXECUTION_OWNER_ACT_ID =
+	"ACT-CLINEMM-ALM-05-C9-EVIDENCE-PROVENANCE-AND-EXECUTABLE-NATIVE-CURRENT-CLOSURE-01" as const;
 
 /** ACT-owned evidence root the recorded invocation root is confined to. */
 export const ALM05_COMPOSED_EVIDENCE_ROOT =
@@ -493,6 +494,25 @@ export function collectAlm05ComposedReceipt(
 
 	return { receipt, failures, accepted: failures.length === 0 };
 }
+
+// ============================================================================
+// ACT-CLINEMM-ALM-05-C9 — REAL REGISTERED CLI ENTRYPOINT (C9/R4)
+// ============================================================================
+//
+// The registered entrypoint is this file:
+//   bun tools/formal-verification/verification/alm05.composed.campaign.ts \
+//     --ref <commit> --out-dir <confined evidence path>
+//
+// Running it now actually EXECUTES the five ordered phases as child processes
+// (verification/alm05.composed.driver.ts) and writes `campaign/campaign-receipt.json`
+// only when every lawful condition holds. Importing this module (e.g. from
+// registrations.ts) still executes nothing: the driver is loaded ONLY when this
+// file is the process entrypoint.
+if (import.meta.main) {
+	const { runAlm05ComposedCampaignCli } = await import("./alm05.composed.driver.ts");
+	process.exitCode = runAlm05ComposedCampaignCli(process.argv.slice(2), process.cwd());
+}
+
 
 
 
