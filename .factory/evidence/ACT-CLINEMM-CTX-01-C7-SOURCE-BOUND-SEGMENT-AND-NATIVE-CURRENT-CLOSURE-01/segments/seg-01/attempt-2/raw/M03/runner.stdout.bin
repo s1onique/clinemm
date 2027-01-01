@@ -1,0 +1,7 @@
+subject model: tools/formal-verification/verification/ctx01c1.context-accounting.dfy sha256=4a22d936ffab152db9b57d995f9107ea1169073193f9fbf3f627ce4bb3b49c55
+subject harness: tools/formal-verification/verification/ctx01c1.correspondence-harness.dfy sha256=db5dcd10c36505a6311077028094ff018d5476b7862a3d7fc498ed0020d5fc9a
+subject production: apps/vscode/src/sdk/context-accounting-report.ts sha256=1b8ad2cb7406d8080e1b99c5f34257b8639ca014fa86e61675da5a097143ec02
+oracle: tools/formal-verification/.ctx01mutants/M03/oracle.js
+oracle exit: 0
+oracle rows: 95
+correspondence: compared=95 mismatches=57

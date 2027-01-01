@@ -1,0 +1,52 @@
+{
+  "schema": "CTX01C5_C1_MODEL_SEGMENT_PLAN",
+  "schemaVersion": "1.0.0",
+  "planId": "3b39d3f19629ca260479acfee802b1fb7de2639d3d5cd4a4173e1ffd6f0ed79e",
+  "executionOwnerAct": "ACT-CLINEMM-CTX-01-C7-SOURCE-BOUND-SEGMENT-AND-NATIVE-CURRENT-CLOSURE-01",
+  "subjectId": "ctx01c2.bounded-context-accounting",
+  "scope": "CTX01_C2_BOUNDED_LIFETIME_COVERAGE_CAPACITY_AND_NATIVE_CURRENT_COMPOSED_QUALIFICATION",
+  "qualifyingCommit": "91eb6f1e4ea32731d5c8176d670d1495cf21fcf5",
+  "qualifyingTree": "f26074e0167c5badbdaa260c8e664ed0ed9f9f47",
+  "closureFingerprint": "63880978827f4346048a26af8940f0448ce3fec23e51dbd5caf3b48c922b4f12",
+  "segments": [
+    {
+      "segmentId": "seg-01",
+      "mutantIds": [
+        "M01",
+        "M02",
+        "M03"
+      ]
+    },
+    {
+      "segmentId": "seg-02",
+      "mutantIds": [
+        "M04",
+        "M05",
+        "M06"
+      ]
+    },
+    {
+      "segmentId": "seg-03",
+      "mutantIds": [
+        "M07",
+        "M08",
+        "M09"
+      ]
+    },
+    {
+      "segmentId": "seg-04",
+      "mutantIds": [
+        "M10",
+        "M11",
+        "M12"
+      ]
+    },
+    {
+      "segmentId": "seg-05",
+      "mutantIds": [
+        "M13",
+        "M14"
+      ]
+    }
+  ]
+}

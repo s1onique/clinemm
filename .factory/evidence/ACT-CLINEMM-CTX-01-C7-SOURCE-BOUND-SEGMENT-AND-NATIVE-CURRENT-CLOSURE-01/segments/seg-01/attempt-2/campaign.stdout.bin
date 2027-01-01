@@ -1,0 +1,5 @@
+baseline verify: exit 0
+M01: DIFFERENTIAL_DETECTED (runner exit 1, oracle exit 0, compared=95, mismatches=57)
+M02: DIFFERENTIAL_DETECTED (runner exit 1, oracle exit 0, compared=95, mismatches=57)
+M03: DIFFERENTIAL_DETECTED (runner exit 1, oracle exit 0, compared=95, mismatches=57)
+MODEL MUTANTS: 3/3 detected (0 invalid)

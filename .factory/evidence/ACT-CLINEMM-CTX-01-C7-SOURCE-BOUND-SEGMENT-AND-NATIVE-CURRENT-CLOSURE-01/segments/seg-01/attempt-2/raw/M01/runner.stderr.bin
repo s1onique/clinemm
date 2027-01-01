@@ -1,0 +1,171 @@
+MISMATCH Q01#1:
+  oracle:     Q01|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q01|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q01#2:
+  oracle:     Q01|2|partial|0|2|available|true|200|partial|null|90|90|1|1|1|partial|500|false|null|unavailable|null|null|null|7|500|7|500|7
+  production: Q01|2|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q02#0:
+  oracle:     Q02|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q02|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q02#1:
+  oracle:     Q02|2|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q02|2|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q02#2:
+  oracle:     Q02|3|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q02|3|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q03#0:
+  oracle:     Q03|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q03|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q03#1:
+  oracle:     Q03|2|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q03|2|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q03#2:
+  oracle:     Q03|3|complete|0|2|available|true|999|available|90|90|90|1|2|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q03|3|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q03#3:
+  oracle:     Q03|4|complete|0|2|available|true|999|available|90|90|90|1|2|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q03|4|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q04#1:
+  oracle:     Q04|1|partial|0|1|available|true|100|unavailable|null|null|null|null|0|1|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+  production: Q04|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q04#2:
+  oracle:     Q04|2|partial|0|1|available|false|null|unavailable|null|null|null|null|0|1|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+  production: Q04|2|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q06#0:
+  oracle:     Q06|4097|partial|1|4096|partial|true|10|partial|90|90|90|1|4096|0|partial|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q06|4097|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q09#1:
+  oracle:     Q09|1|complete|0|1|unavailable|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q09|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q11A#0:
+  oracle:     Q11A|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|available|2|500|7|7|500|7|500|7
+  production: Q11A|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q11B#0:
+  oracle:     Q11B|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q11B|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q12A#1:
+  oracle:     Q12A|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q12A|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q12B#1:
+  oracle:     Q12B|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q12B|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q12C#1:
+  oracle:     Q12C|1|partial|0|1|available|true|100|unavailable|null|null|null|null|0|1|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+  production: Q12C|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q12D#1:
+  oracle:     Q12D|1|partial|0|1|available|true|100|unavailable|null|null|null|null|0|1|available|500|false|null|unavailable|null|500|7|null|null|null|null|7
+  production: Q12D|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q12E#1:
+  oracle:     Q12E|1|partial|0|1|available|true|100|unavailable|null|null|null|null|0|1|available|500|false|null|unavailable|null|500|7|null|null|null|null|7
+  production: Q12E|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q12F#1:
+  oracle:     Q12F|1|partial|0|1|available|true|100|unavailable|null|null|null|null|0|1|available|500|false|null|unavailable|null|500|7|null|null|null|null|7
+  production: Q12F|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q12G#1:
+  oracle:     Q12G|1|partial|0|1|available|true|170|unavailable|null|null|null|null|0|1|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+  production: Q12G|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q13A#1:
+  oracle:     Q13A|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q13A|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q13A#2:
+  oracle:     Q13A|2|complete|0|2|available|true|100|available|90|90|90|1|2|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q13A|2|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q13B#1:
+  oracle:     Q13B|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q13B|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q13B#2:
+  oracle:     Q13B|2|partial|0|1|available|false|null|unavailable|null|null|null|null|0|1|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+  production: Q13B|2|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q14A#1:
+  oracle:     Q14A|1|partial|0|1|available|false|null|unavailable|null|null|null|null|0|1|available|500|false|null|unavailable|null|500|7|null|null|null|null|7
+  production: Q14A|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q14A#2:
+  oracle:     Q14A|2|partial|0|1|available|false|null|unavailable|null|null|null|null|0|1|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+  production: Q14A|2|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q14B#1:
+  oracle:     Q14B|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q14B|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q14B#2:
+  oracle:     Q14B|2|partial|0|1|available|false|null|unavailable|null|null|null|null|0|1|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+  production: Q14B|2|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q15A#0:
+  oracle:     Q15A|4095|complete|0|4095|available|true|10|available|90|90|90|1|4095|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q15A|4095|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q15B#0:
+  oracle:     Q15B|4096|complete|0|4096|available|true|10|available|90|90|90|1|4096|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q15B|4096|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q15C#0:
+  oracle:     Q15C|4097|partial|1|4096|partial|true|10|partial|90|90|90|1|4096|0|partial|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q15C|4097|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q16A#0:
+  oracle:     Q16A|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q16A|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q16B#0:
+  oracle:     Q16B|1|complete|0|1|available|true|200|available|80|80|80|2|1|0|available|400|false|null|unavailable|null|400|9|9|400|9|400|9
+  production: Q16B|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q16C#0:
+  oracle:     Q16C|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q16C|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q16D#0:
+  oracle:     Q16D|1|complete|0|1|available|true|200|available|80|80|80|2|1|0|available|400|false|null|unavailable|null|400|9|9|400|9|400|9
+  production: Q16D|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q16E#0:
+  oracle:     Q16E|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q16E|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q16F#0:
+  oracle:     Q16F|1|complete|0|1|available|true|300|available|70|70|70|3|1|0|available|350|false|null|unavailable|null|350|8|8|350|8|350|8
+  production: Q16F|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q17A#1:
+  oracle:     Q17A|1|partial|0|1|available|true|100|unavailable|null|null|null|null|0|1|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+  production: Q17A|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q17A#2:
+  oracle:     Q17A|2|partial|0|2|available|true|150|unavailable|null|null|null|null|0|2|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+  production: Q17A|2|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q17A#3:
+  oracle:     Q17A|3|partial|0|3|available|true|200|unavailable|null|null|null|null|0|3|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+  production: Q17A|3|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q17B#1:
+  oracle:     Q17B|1|complete|0|1|available|true|170|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q17B|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q17C#1:
+  oracle:     Q17C|1|complete|0|1|available|true|170|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q17C|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q17D#1:
+  oracle:     Q17D|1|partial|0|1|available|true|0|unavailable|null|null|null|null|0|1|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+  production: Q17D|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q18A#1:
+  oracle:     Q18A|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q18A|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q18B#1:
+  oracle:     Q18B|1|complete|0|1|available|true|100|available|80|80|80|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q18B|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q18B#2:
+  oracle:     Q18B|2|complete|0|2|available|true|150|available|90|90|90|2|2|0|available|1000|false|null|unavailable|null|1000|8|8|1000|8|1000|8
+  production: Q18B|2|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q18C#1:
+  oracle:     Q18C|1|partial|0|1|available|true|100|available|90|90|90|1|1|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+  production: Q18C|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q18D#1:
+  oracle:     Q18D|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q18D|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q18D#2:
+  oracle:     Q18D|2|partial|0|2|available|true|100|partial|null|90|90|1|1|1|available|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q18D|2|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q20A#0:
+  oracle:     Q20A|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|available|1|500|7|7|500|7|500|7
+  production: Q20A|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q20B#0:
+  oracle:     Q20B|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|available|1|500|7|7|500|7|500|7
+  production: Q20B|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q20C#1:
+  oracle:     Q20C|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q20C|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q23A#1:
+  oracle:     Q23A|1|partial|0|1|available|true|100|unavailable|null|null|null|null|0|1|unavailable|null|true|120|unavailable|null|null|null|null|null|null|null|null
+  production: Q23A|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q23B#1:
+  oracle:     Q23B|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q23B|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null
+MISMATCH Q24#1:
+  oracle:     Q24|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7
+  production: Q24|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null

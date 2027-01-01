@@ -1,0 +1,139 @@
+{
+  "baselineVerifyExit": 0,
+  "baselineVerify": {
+    "argv": [
+      "dafny",
+      "verify",
+      "tools/formal-verification/verification/ctx01c1.context-accounting.dfy"
+    ],
+    "status": 0,
+    "signal": null,
+    "error": null,
+    "stdoutSha": "9447c6124738c36d7ef8f071afe8197ab3c62d2434a5a92685b92b6a71acda2d",
+    "stderrSha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tail": "Dafny program verifier finished with 114 verified, 0 errors"
+  },
+  "total": 3,
+  "detected": 0,
+  "invalid": 3,
+  "requested": [
+    "M01",
+    "M02",
+    "M03"
+  ],
+  "executed": [
+    "M01",
+    "M02",
+    "M03"
+  ],
+  "rows": [
+    {
+      "id": "M01",
+      "target": "Admit: a repeat delivery/stage is charged as a NEW occurrence (fresh record)",
+      "clause": "F02 / Q04 / Q13 / Q14",
+      "modelSha256": "a45c25f8e89f582d50ffb15a0068be0832b0d4f9b0dc057ee4dfd7c5f6a412b8",
+      "outcome": "INVALID_ARM",
+      "exitCode": 1,
+      "detail": "not attributable to the semantic change | oracle[exit=0 signal=none] runner[exit=1]",
+      "evidence": {
+        "oracle": {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "tools/formal-verification/.ctx01mutants/M01/oracle.js"
+          ],
+          "status": 0,
+          "signal": null,
+          "error": null,
+          "stdoutSha": "d95bed9c6632a0b2e1f412831ebcbfe7d6be8d779c71b8d95a0aba06a13c60a8",
+          "stderrSha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "tail": "l|null|null|null|null|null\nQ23B|0|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null\nQ23B|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7\nQ24|0|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null\nQ24|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7"
+        },
+        "runner": {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "tools/formal-verification/verification/ctx01c1.correspondence.ts",
+            "tools/formal-verification/.ctx01mutants/M01/oracle.js"
+          ],
+          "status": 1,
+          "signal": null,
+          "error": null,
+          "stdoutSha": "b87bd214cddbffa700f7529093dfed71faa259b23a3343c6a3a837ea9749e0b8",
+          "stderrSha": "f5f2d25128dca7070b0ab8b07c60db7ccac5633b66e31c3b5954084daf1b70cc",
+          "tail": "|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7\n  production: Q23B|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null\u001b[0m\n\u001b[0m\u001b[31mMISMATCH Q24#1:\n  oracle:     Q24|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7\n  production: Q24|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null\u001b[0m"
+        }
+      }
+    },
+    {
+      "id": "M02",
+      "target": "ScopeKey: join across subject/incarnation (incarnation dropped from the subject key)",
+      "clause": "F01 / Q16",
+      "modelSha256": "eac02638ef6861b70901331bc763cb7508c6e4635db2c16838b8b3e37c34cb18",
+      "outcome": "INVALID_ARM",
+      "exitCode": 1,
+      "detail": "not attributable to the semantic change | oracle[exit=0 signal=none] runner[exit=1]",
+      "evidence": {
+        "oracle": {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "tools/formal-verification/.ctx01mutants/M02/oracle.js"
+          ],
+          "status": 0,
+          "signal": null,
+          "error": null,
+          "stdoutSha": "407fa3973ccf240fbd3e7d001d101a916a477dc3643d35d5b3b0b4df9638ad24",
+          "stderrSha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "tail": "l|null|null|null|null|null\nQ23B|0|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null\nQ23B|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7\nQ24|0|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null\nQ24|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7"
+        },
+        "runner": {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "tools/formal-verification/verification/ctx01c1.correspondence.ts",
+            "tools/formal-verification/.ctx01mutants/M02/oracle.js"
+          ],
+          "status": 1,
+          "signal": null,
+          "error": null,
+          "stdoutSha": "ed6dd3de396490d612dbf7214960456d916512320f12575f97f72e04e6f077f2",
+          "stderrSha": "80b30200379c35486b691e2d68553ab05db0abbd5f2d11eba26a7cab8519ece6",
+          "tail": "|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7\n  production: Q23B|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null\u001b[0m\n\u001b[0m\u001b[31mMISMATCH Q24#1:\n  oracle:     Q24|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7\n  production: Q24|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null\u001b[0m"
+        }
+      }
+    },
+    {
+      "id": "M03",
+      "target": "Admit: distinct occurrences collapse onto ONE identity (equal-payload dedupe)",
+      "clause": "F02 / Q13",
+      "modelSha256": "4d06d0bc36cb81d50cea60c0e2a3508e38a8f519c41652874e6e7ab29d1f457c",
+      "outcome": "INVALID_ARM",
+      "exitCode": 1,
+      "detail": "not attributable to the semantic change | oracle[exit=0 signal=none] runner[exit=1]",
+      "evidence": {
+        "oracle": {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "tools/formal-verification/.ctx01mutants/M03/oracle.js"
+          ],
+          "status": 0,
+          "signal": null,
+          "error": null,
+          "stdoutSha": "e1363267cb532b2270f273172913e2bd946254ab0040fcccf4f7b3d37b340839",
+          "stderrSha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "tail": "l|null|null|null|null|null\nQ23B|0|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null\nQ23B|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7\nQ24|0|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null\nQ24|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7"
+        },
+        "runner": {
+          "argv": [
+            "/Volumes/UserData/Users/chistyakov/.bun/bin/bun",
+            "tools/formal-verification/verification/ctx01c1.correspondence.ts",
+            "tools/formal-verification/.ctx01mutants/M03/oracle.js"
+          ],
+          "status": 1,
+          "signal": null,
+          "error": null,
+          "stdoutSha": "1f199cefbf7c82b86b6a275081f92a61f88cb4f19d346ce239d148aa35041467",
+          "stderrSha": "c36ea17ee9ff727efebe694096ea54cba345a7f0f57f8275eea387b252e90ef1",
+          "tail": "|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7\n  production: Q23B|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null\u001b[0m\n\u001b[0m\u001b[31mMISMATCH Q24#1:\n  oracle:     Q24|1|complete|0|1|available|true|100|available|90|90|90|1|1|0|available|500|false|null|unavailable|null|500|7|7|500|7|500|7\n  production: Q24|1|unavailable|0|0|unavailable|false|null|unavailable|null|null|null|null|0|0|unavailable|null|false|null|unavailable|null|null|null|null|null|null|null|null\u001b[0m"
+        }
+      }
+    }
+  ]
+}
