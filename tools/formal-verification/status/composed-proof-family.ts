@@ -117,6 +117,23 @@ import {
 	parseAlm05ComposedReceipt,
 } from "./alm05.composed.receipt.ts";
 import {
+	OPD03_C8_COMPOSED_BINDING_KIND,
+	parseOpd03C8ComposedReceipt,
+} from "./opd03c8.composed.receipt.ts";
+import {
+	OPD03_C8_COMPOSED_ENTRYPOINT,
+	OPD03_C8_COMPOSED_EVIDENCE_ROOT,
+	OPD03_C8_COMPOSED_PHASE_ROSTER,
+	OPD03_C8_COMPOSED_RECEIPT_FILENAME,
+	OPD03_C8_COMPOSED_RECEIPT_SCHEMA,
+	OPD03_C8_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	OPD03_C8_COMPOSED_SCOPE,
+	OPD03_C8_COMPOSED_SUBJECT_ID,
+	OPD03_C8_EXECUTION_OWNER_ACT_ID,
+	OPD03_C8_FINAL_PHASE_ID,
+	OPD03_C8_REQUIRED_INPUTS,
+} from "../verification/opd03c8.composed.roster.ts";
+import {
 	ALM05_COMPOSED_EVIDENCE_ROOT,
 	ALM05_COMPOSED_PHASE_ROSTER,
 	ALM05_COMPOSED_RECEIPT_FILENAME,
@@ -1189,7 +1206,98 @@ const ALM05_ADAPTER: ComposedProofFamilyAdapter = {
 	},
 };
 
-/** The EXACT closed set of known composed families (nine, never more). */
+/**
+ * ACT-CLINEMM-OPD-03-C8 — the OPD-03 full-native lifecycle qualification
+ * composed family.
+ *
+ * Registered at the moment the family is delivered (R2). It reuses the shared
+ * composed CQ transport (campaign declaration + strict parser + selection) with
+ * its own immutable identity: subject, scope, schema, ordered phase roster,
+ * derived final phase, whole-file required inputs and confined evidence root.
+ * Semantic validation stays authoritative in the OPD-03 C8 parser.
+ */
+const OPD03_C8_ADAPTER: ComposedProofFamilyAdapter = {
+	bindingKind: OPD03_C8_COMPOSED_BINDING_KIND,
+	subjectId: OPD03_C8_COMPOSED_SUBJECT_ID,
+	scope: OPD03_C8_COMPOSED_SCOPE,
+	schema: OPD03_C8_COMPOSED_RECEIPT_SCHEMA,
+	schemaVersion: OPD03_C8_COMPOSED_RECEIPT_SCHEMA_VERSION,
+	phaseRoster: OPD03_C8_COMPOSED_PHASE_ROSTER,
+	finalPhaseId: OPD03_C8_FINAL_PHASE_ID,
+	requiredPhaseScopes: [
+		...OPD03_C8_COMPOSED_PHASE_ROSTER,
+		OPD03_C8_FINAL_PHASE_ID,
+	],
+	requiredInputs: OPD03_C8_REQUIRED_INPUTS.map((s) => ({
+		path: s.path,
+		role: s.role,
+	})),
+	entrypoint: OPD03_C8_COMPOSED_ENTRYPOINT,
+	receiptFilename: OPD03_C8_COMPOSED_RECEIPT_FILENAME,
+	notIndexedReasonCode: "OPD03_C8_BINDING_ACCEPTANCE_NOT_INDEXED",
+	custodyCodePrefix: "OPD03_C8",
+	executionOwnerAct: OPD03_C8_EXECUTION_OWNER_ACT_ID,
+	confinedEvidenceRoot: OPD03_C8_COMPOSED_EVIDENCE_ROOT,
+	// The C8 family is a FRESH composed family: no accepted C8 baseline exists
+	// yet, so a fresh acceptance must live strictly inside THIS act's own
+	// admitted root. There is no historical read context to inherit.
+	resolveAcceptedReadContext: (selection) => {
+		const receiptPath = selection.receiptPath;
+		const acceptanceId = selection.acceptanceId;
+		if (receiptPath === null || acceptanceId === null) {
+			return {
+				ok: false,
+				reason: {
+					code: "OPD03_C8_ACCEPTED_READ_CONTEXT_UNRESOLVED",
+					detail: acceptanceId ?? "unknown",
+				},
+			};
+		}
+		const confinedTo = (root: string): boolean =>
+			receiptPath !== root &&
+			receiptPath.startsWith(`${root}/`) &&
+			!receiptPath.split("/").includes("..");
+		if (!confinedTo(OPD03_C8_COMPOSED_EVIDENCE_ROOT)) {
+			return {
+				ok: false,
+				reason: {
+					code: "OPD03_C8_ACCEPTED_READ_CONTEXT_UNRESOLVED",
+					detail: acceptanceId,
+				},
+			};
+		}
+		return {
+			ok: true,
+			context: {
+				executionOwnerAct: OPD03_C8_EXECUTION_OWNER_ACT_ID,
+				confinedEvidenceRoot: OPD03_C8_COMPOSED_EVIDENCE_ROOT,
+			},
+		};
+	},
+	parseReceipt: (text, options) => {
+		const parsed = parseOpd03C8ComposedReceipt(text, {
+			evidence: options.evidence,
+			provenance: options.provenance,
+			expectedExecutionOwnerAct: options.expectedExecutionOwnerAct,
+			expectedExecutionSubject: options.expectedExecutionSubject,
+			confinedEvidenceRoot: options.confinedEvidenceRoot,
+		});
+		return {
+			parseError: parsed.parseError,
+			acceptanceValid: parsed.acceptanceValid,
+			acceptanceReasons: parsed.acceptanceReasons,
+			recordedInputs: parsed.recordedInputs,
+			recordedTools: parsed.recordedTools,
+			recordedPinnedEnv: parsed.recordedPinnedEnv,
+			recordedSchemaVersion: parsed.recordedSchemaVersion,
+			recordedToolPath: parsed.recordedToolPath,
+			scopeExclusions: parsed.scopeExclusions,
+			invocationRoot: parsed.invocationRoot,
+		};
+	},
+};
+
+/** The EXACT closed set of known composed families (ten, never more). */
 export const COMPOSED_PROOF_FAMILY_ADAPTERS: readonly ComposedProofFamilyAdapter[] =
 	[
 		ESPC02_ADAPTER,
@@ -1201,6 +1309,7 @@ export const COMPOSED_PROOF_FAMILY_ADAPTERS: readonly ComposedProofFamilyAdapter
 		TDI01_C3_ADAPTER,
 		CTX01C2_ADAPTER,
 		ALM05_ADAPTER,
+		OPD03_C8_ADAPTER,
 	];
 
 /** Dispatch by the registered binding discriminator; unknown kind -> null. */
