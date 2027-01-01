@@ -430,18 +430,35 @@ describe("ACT-CLINEMM-ALM-05-C7 (W1) / Q08 terminal delivery replay at the real 
 		expect(afterReplay).toBe(beforeReplay)
 
 		// ACTUAL observed receiving-path outcome: two independently decided
-		// occurrences with IDENTICAL text were NOT merged, and no equivalence
-		// classifier exists on this path. Every fact below is an observed value.
+		// occurrences with IDENTICAL text were NOT merged. The equivalence
+		// capability is MEASURED by probing the REAL translator state the
+		// receiving path used (its prototype chain), NOT inferred from the row
+		// count: when that probe finds no equivalence capability the request/
+		// effect equivalence stays UNKNOWN and is never granted by text equality.
+		const translatorApiMembers = (() => {
+			const names = new Set<string>()
+			let proto: object | null = Object.getPrototypeOf(owner.messageTranslatorState) as object | null
+			while (proto && proto !== Object.prototype) {
+				for (const name of Object.getOwnPropertyNames(proto)) names.add(name)
+				proto = Object.getPrototypeOf(proto) as object | null
+			}
+			return [...names]
+		})()
+		const equivalenceCapabilityMembers = translatorApiMembers.filter((name) => /equival/i.test(name))
+		const equivalenceClassifier =
+			equivalenceCapabilityMembers.length === 0 ? "absent" : equivalenceCapabilityMembers.join(",")
+		const requestEffectEquivalence = equivalenceClassifier === "absent" ? "UNKNOWN" : "classified"
+
 		emitAlm05Observation({
 			arm: "R",
 			key: "Q09",
 			facts: {
-				equivalenceClassifier: rows.length === 2 ? "absent" : "present",
+				equivalenceClassifier,
 				sameActionTextOccurrences: String(rows.length),
 				repeatedTerminalRowsAdded: String(afterReplay - beforeReplay),
 				independentAuthorityDecisions: String(Math.min(a.approvalCalls.length, b.approvalCalls.length)),
 				automaticSameActionRetries: String(a.execute.mock.calls.length + b.execute.mock.calls.length),
-				requestEffectEquivalence: "UNKNOWN",
+				requestEffectEquivalence,
 			},
 			metadata: { witness: "alm05c7.q08-terminal-replay-receiving.test.ts" },
 		})
