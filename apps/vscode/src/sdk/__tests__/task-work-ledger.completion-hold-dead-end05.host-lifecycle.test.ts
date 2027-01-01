@@ -1804,4 +1804,13 @@ describe("ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host
 	// red-only witness and repaired. Reopen condition: move this witness into
 	// an excluded red-only file, confirm the RED, then repair the receiving
 	// boundary so that a non-applied outcome yields no dead-end credit.
+	//
+	// CAUSE ESTABLISHED BY EXECUTED DISCRIMINATOR (this session):
+	//   diagnostics ON  -> disposition "blocked",                 cause "completion_hold_dead_end"        (dead-end credit)
+	//   diagnostics OFF -> disposition "internal_execution_error", cause "no_matching_applied_terminal"   (correct fault)
+	// The SAME operational input yields different lifecycle decisions depending
+	// on whether diagnostic tracing is enabled, so the applied-stop authority
+	// for this route is being supplied by RETAINED DIAGNOSTIC SNAPSHOTS. That
+	// is an I10 violation (a diagnostic record may never grant applied-stop,
+	// terminal or success authority) surfacing as the I03 symptom.
 })
