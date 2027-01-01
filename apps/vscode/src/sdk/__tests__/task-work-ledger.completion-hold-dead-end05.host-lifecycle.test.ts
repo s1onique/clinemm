@@ -1005,6 +1005,51 @@ describe("ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host
 		expect(h.phaseWrites().filter((w) => w.phase === "resumable")).toHaveLength(0)
 	})
 
+	/**
+	 * ACT-CLINEMM-OPD-03-C3 — E08: an ORDINARY FULLY AUTHORIZED SUCCESS still
+	 * publishes success exactly once, through the same gates and with the same
+	 * effects (I02 — success conservation).
+	 *
+	 * The C3 repair made a completion dead end a terminal non-success. This
+	 * witness proves the repair did NOT weaken or duplicate the genuine success
+	 * path: the REAL runtime admits a genuine completion, the ledger obligation
+	 * is discharged through the production `attest_completion`, exactly ONE
+	 * `completed` publication is committed, and no `resumable` pause is
+	 * fabricated.
+	 *
+	 * EVIDENCE CLASS: SYNTHETIC_REAL_PRODUCTION_SEAM.
+	 */
+	it("OPD-03 C3 E08 — an ordinary fully authorized success publishes success exactly once", async () => {
+		process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "1"
+		process.env.CLINEMM_TWL_SEMANTIC_ATTESTATION = "1"
+
+		const E08_SESSION = "SESSION-C3-E08-SUCCESS"
+		const outcome = await driveRealRuntime(E08_SESSION, false, "complete")
+		expect(
+			outcome.status,
+			`runtime reason: ${outcome.reason ?? "<none>"}; attest outcomes: ${outcome.attestOutcomes.join(",") || "<none>"}; ledger state: ${outcome.ledgerState}`,
+		).toBe("completed")
+
+		// The SAME gates still apply: the obligation was discharged through the
+		// production attestation operation, not by the terminal path.
+		expect(outcome.attestOutcomes).toContain("committed")
+
+		const h = makeHarness(E08_SESSION)
+		const delivered = await deliverRuntimeEvents(h, outcome.runtimeEvents, h.activeSessionId)
+		expect(delivered.terminalReason).toBe("completed")
+
+		// Success is published EXACTLY ONCE.
+		expect(
+			h.phaseWrites().filter((w) => w.phase === "completed"),
+			`phase writes: ${JSON.stringify(h.phaseWrites())}; current phase: ${h.tracker.currentPhase}`,
+		).toHaveLength(1)
+
+		// …and the repair introduced no fabricated non-success or pause on a
+		// lawful success.
+		expect(h.phaseWrites().filter((w) => w.phase === "terminal_non_success")).toHaveLength(0)
+		expect(h.phaseWrites().filter((w) => w.phase === "resumable")).toHaveLength(0)
+	})
+
 	it("W3.5 — an ALL-BLOCKED ledger does not discard required result consumption", async () => {
 		process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "1"
 
