@@ -1,0 +1,30 @@
+roster_digest=908d73654975404fdaed892c81724e5b719810d5b46320f37d6c0da35084b7af
+frozen_roster_digest=908d73654975404fdaed892c81724e5b719810d5b46320f37d6c0da35084b7af
+subject_head=9ebc12b7349b3414b2d2345b753ece371931a3ca subject_tree=f572cf878a1bb4e6d0c8f690ad4a9f2194b2bf20
+artifact_sha256=78ef1fe61b2447a8af8ec27929febff847ac52a13f82dade78c6318d04c28b5b size=151019
+model_sha256=7d42a4dba6a9d7e5c9a66e89cc763d314ff7e7c670e6d811a9bd0affea63785d harness_sha256=d494a782336b08ea1ce5702ea077f6f0caf24921b443517ceaaa4e8bfd1d60c5
+input_closure_sha256=8d88aa096f036b60aa47e147b1de16289cb726b61f72da4dcd724d611e4e3caa
+roster_count=56
+admission_failures=0
+oracle_rows=56
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+dispatch=56
+family=F1-operator-cancel required=2 executed=2 compared=2 passed=2 diag=4/4 detail=0/0 inputKey=2/2
+family=F2-mode-switch-legacy required=2 executed=2 compared=2 passed=2 diag=4/4 detail=0/0 inputKey=2/2
+family=F3a-containment-hold required=1 executed=1 compared=1 passed=1 diag=2/2 detail=0/0 inputKey=1/1
+family=F3b-bcb-hold required=8 executed=8 compared=8 passed=8 diag=16/16 detail=0/0 inputKey=8/8
+family=F4-applied-runtime required=15 executed=15 compared=15 passed=15 diag=15/15 detail=15/15 inputKey=15/15
+family=F5-adverse-evidence required=6 executed=6 compared=6 passed=6 diag=6/6 detail=3/3 inputKey=6/6
+family=F6-unadmitted-tuple required=7 executed=7 compared=7 passed=7 diag=7/7 detail=7/7 inputKey=7/7
+family=F6c-unknown-writer required=1 executed=1 compared=1 passed=1 diag=2/2 detail=0/0 inputKey=1/1
+family=A1-occurrence-acquisition required=7 executed=7 compared=7 passed=7 diag=7/7 detail=0/0 inputKey=0/0
+family=A2-consumer-selection required=2 executed=2 compared=2 passed=2 diag=2/2 detail=0/0 inputKey=0/0
+family=A3-decode-fail-closed required=3 executed=3 compared=3 passed=3 diag=3/3 detail=0/0 inputKey=0/0
+family=A4-non-pause-clearing required=2 executed=2 compared=2 passed=2 diag=2/2 detail=0/0 inputKey=0/0
+TOTAL rows required=56 executed=56 compared=56 passed=56
+TOTAL diag=70/70 detail=25/25 inputKey=42/42 mismatches=0
+# stage=C4-strict-detail-gate
+strict_required=19 observed=19 refused=0 substituted=0
+post_compare_failures=0
+FAILURES=0
+ALL_PASS=true

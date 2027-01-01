@@ -1,0 +1,24 @@
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+oracle_scratch=/private/var/folders/0g/mpt_55f524ndzxymkp20wjfc0000gn/T/clinemm-sandbox-temp-ImFJgc/opd02c2-oracle-y7MxF8
+artifact_sha256=78ef1fe61b2447a8af8ec27929febff847ac52a13f82dade78c6318d04c28b5b size=151019
+model_sha256=7d42a4dba6a9d7e5c9a66e89cc763d314ff7e7c670e6d811a9bd0affea63785d harness_sha256=d494a782336b08ea1ce5702ea077f6f0caf24921b443517ceaaa4e8bfd1d60c5
+subject_head=9ebc12b7349b3414b2d2345b753ece371931a3ca subject_tree=f572cf878a1bb4e6d0c8f690ad4a9f2194b2bf20
+input_closure_sha256=8d88aa096f036b60aa47e147b1de16289cb726b61f72da4dcd724d611e4e3caa
+admission_failures=0 refusal_reasons=none
+post_compare_failures=0
+dispatch=56
+family=F1-operator-cancel rows required=2 executed=2 compared=2 passed=2 diag=4/4 detail=0/0 inputKey=2/2
+family=F2-mode-switch-legacy rows required=2 executed=2 compared=2 passed=2 diag=4/4 detail=0/0 inputKey=2/2
+family=F3a-containment-hold rows required=1 executed=1 compared=1 passed=1 diag=2/2 detail=0/0 inputKey=1/1
+family=F3b-bcb-hold rows required=8 executed=8 compared=8 passed=8 diag=16/16 detail=0/0 inputKey=8/8
+family=F4-applied-runtime rows required=15 executed=15 compared=15 passed=15 diag=15/15 detail=15/15 inputKey=15/15
+family=F5-adverse-evidence rows required=6 executed=6 compared=6 passed=6 diag=6/6 detail=3/3 inputKey=6/6
+family=F6-unadmitted-tuple rows required=7 executed=7 compared=7 passed=7 diag=7/7 detail=7/7 inputKey=7/7
+family=F6c-unknown-writer rows required=1 executed=1 compared=1 passed=1 diag=2/2 detail=0/0 inputKey=1/1
+family=A1-occurrence-acquisition rows required=7 executed=7 compared=7 passed=7 diag=7/7 detail=0/0 inputKey=0/0
+family=A2-consumer-selection rows required=2 executed=2 compared=2 passed=2 diag=2/2 detail=0/0 inputKey=0/0
+family=A3-decode-fail-closed rows required=3 executed=3 compared=3 passed=3 diag=3/3 detail=0/0 inputKey=0/0
+family=A4-non-pause-clearing rows required=2 executed=2 compared=2 passed=2 diag=2/2 detail=0/0 inputKey=0/0
+TOTAL rows required=56 executed=56 compared=56 passed=56
+TOTAL diag=70/70 detail=25/25 inputKey=42/42 mismatches=0
+ALL_PASS=true

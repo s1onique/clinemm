@@ -158,12 +158,37 @@ export interface StrictDetailObservation {
 }
 
 /**
- * Is this row's detail REQUIRED to come from the applied-terminal read-back?
- * Identical condition to the predecessor (writer is the runtime-interruption
- * writer AND the evidence is a unique applied terminal).
+ * Is this row's detail REQUIRED to come from the APPLIED-TERMINAL read-back?
+ *
+ * The condition is the incumbent's APPLIED predicate EXACTLY: the writer is the
+ * runtime-interruption writer, the evidence is a unique APPLIED ABORTED
+ * runtime-controlled terminal AND it actually carries both a stop authority and
+ * a stop reason. Only then does a bounded read-back EXIST to be required.
+ *
+ * A row that is a unique runtime-writer evidence but NOT an applied
+ * runtime-controlled terminal (e.g. a request-only record, a `failed`
+ * terminal, a `not_applied` outcome, a wrong origin, an absent reason) has NO
+ * bounded read-back at all. For those the closed model detail is derived from
+ * the compiled-Elm classifier and is EXPLICITLY typed as
+ * `MODEL_ONLY_CLASSIFIER_NO_APPLIED_TERMINAL` — a model-only diagnostic that is
+ * NOT counted as a production observation, never a substitution for a lost one.
  */
 function isDetailRequired(row: StrictRow): boolean {
-	return row.writerId === RT && row.evidence.state === "unique"
+	if (row.writerId !== RT || row.evidence.state !== "unique") return false
+	const ev = row.evidence as {
+		terminalStatus?: string
+		terminalOutcome?: string
+		abortOrigin?: string
+		stopAuthority?: string
+		stopReason?: string
+	}
+	return (
+		ev.terminalStatus === "aborted" &&
+		ev.terminalOutcome === "applied" &&
+		ev.abortOrigin === "runtime_controlled_stop" &&
+		typeof ev.stopAuthority === "string" &&
+		typeof ev.stopReason === "string"
+	)
 }
 
 /**
