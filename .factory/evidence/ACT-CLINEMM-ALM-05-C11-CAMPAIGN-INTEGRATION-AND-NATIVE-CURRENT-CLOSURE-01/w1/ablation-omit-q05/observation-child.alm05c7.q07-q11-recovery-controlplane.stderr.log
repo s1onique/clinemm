@@ -1,0 +1,18 @@
+[0m
+src/sdk/__tests__/alm05c7.q07-q11-recovery-controlplane.test.ts:
+(node:83104) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C7 (W2c) / Q07 refusal control plane: no automatic retry[2m >[0m[1m ONE genuine refusal produces no re-dispatch, no second approval callback and no extra model call[0m [0m[2m[[1m56.19ms[0m[2m][0m
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C7 (W2c) / Q10-Q11 authorized alternative, denied fallback, fresh occurrence[2m >[0m[1m an INDEPENDENTLY AUTHORIZED distinct alternative delivers on the same gate after a refusal[0m [0m[2m[[1m30.66ms[0m[2m][0m
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C7 (W2c) / Q10-Q11 authorized alternative, denied fallback, fresh occurrence[2m >[0m[1m an UNAUTHORIZED fallback after a refusal is refused AGAIN: a prior refusal mints no grant[0m [0m[2m[[1m52.44ms[0m[2m][0m
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C7 (W2c) / Q10-Q11 authorized alternative, denied fallback, fresh occurrence[2m >[0m[1m Q11/Q17: a FRESH occurrence is not poisoned, and no extra classification model call is added[0m [0m[2m[[1m22.02ms[0m[2m][0m
+
+[0m[32m 4 pass[0m
+[0m[2m 0 fail[0m
+ 21 expect() calls
+Ran 4 tests across 1 file. [0m[2m[[1m3.21s[0m[2m][0m

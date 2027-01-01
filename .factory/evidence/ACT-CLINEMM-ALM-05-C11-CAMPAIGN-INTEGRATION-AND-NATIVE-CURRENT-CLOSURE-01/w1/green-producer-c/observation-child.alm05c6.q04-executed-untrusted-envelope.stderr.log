@@ -1,0 +1,11 @@
+[0m
+src/sdk/__tests__/alm05c6.q04-executed-untrusted-envelope.test.ts:
+(node:77799) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C6 (W2a) / Q04 executed untrusted outer envelope[2m >[0m[1m an EXECUTED tool returning the exact valid refusal shape cannot mint the trusted outer carrier[0m [0m[2m[[1m13.13ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C6 (W2a) / Q04 executed untrusted outer envelope[2m >[0m[1m a JSON-shaped string output of an EXECUTED tool is equally never promoted[0m [0m[2m[0.80ms[0m[2m][0m
+
+[0m[32m 2 pass[0m
+[0m[2m 0 fail[0m
+ 11 expect() calls
+Ran 2 tests across 1 file. [0m[2m[[1m803.00ms[0m[2m][0m

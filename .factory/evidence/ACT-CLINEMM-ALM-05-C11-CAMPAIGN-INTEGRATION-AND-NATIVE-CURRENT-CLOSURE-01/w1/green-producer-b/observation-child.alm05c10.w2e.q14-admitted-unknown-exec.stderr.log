@@ -1,0 +1,12 @@
+[0m
+src/sdk/__tests__/alm05c10.w2e.q14-admitted-unknown-exec.witness.test.ts:
+(node:71143) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+[0m[32m✓[0m [0mALM-05 C10 W2e — R:Q14 admitted typed refusal carrying unknown execution knowledge[2m >[0m[1m keeps the trusted marker while a missing dispatch stamp is never converted into not-executed[0m [0m[2m[[1m23.82ms[0m[2m][0m
+[0m[32m✓[0m [0mALM-05 C10 W2e — R:Q14 admitted typed refusal carrying unknown execution knowledge[2m >[0m[1m SEPARATE NEGATIVE: an unknown host-DENY reason mints no typed carrier[0m [0m[2m[1.20ms[0m[2m][0m
+[0m[32m✓[0m [0mALM-05 C10 W2e — R:Q14 admitted typed refusal carrying unknown execution knowledge[2m >[0m[1m NO FORGED CARRIER: the closed shape is exact and a forged executed flag is refused[0m [0m[2m[0.85ms[0m[2m][0m
+
+[0m[32m 3 pass[0m
+[0m[2m 0 fail[0m
+ 17 expect() calls
+Ran 3 tests across 1 file. [0m[2m[[1m1198.00ms[0m[2m][0m

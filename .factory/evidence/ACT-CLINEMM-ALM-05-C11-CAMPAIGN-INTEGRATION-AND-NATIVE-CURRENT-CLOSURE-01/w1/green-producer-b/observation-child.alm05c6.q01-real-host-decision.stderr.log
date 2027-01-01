@@ -1,0 +1,16 @@
+[0m
+src/sdk/__tests__/alm05c6.q01-real-host-decision.test.ts:
+(node:69750) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C6 (W2a) / Q01 genuine host decision[2m >[0m[1m an ACTUAL evaluated host decision refuses authority_not_established with no start[0m [0m[2m[[1m56.84ms[0m[2m][0m
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C6 (W2a) / Q01 genuine host decision[2m >[0m[1m the GENUINE host decision composes through the real adapter and translator into a refusal row[0m [0m[2m[[1m10.10ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C6 (W2a) / Q01 genuine host decision[2m >[0m[1m an in-workspace neighbour on the SAME real gate is admitted, executes and delivers[0m [0m[2m[7.16ms[0m[2m][0m
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C6 (W2a) / Q01 refusal counters[2m >[0m[1m the refused occurrence emits NO tool-started dispatch and no ask/card row[0m [0m[2m[7.62ms[0m[2m][0m
+
+[0m[32m 4 pass[0m
+[0m[2m 0 fail[0m
+ 25 expect() calls
+Ran 4 tests across 1 file. [0m[2m[[1m2.88s[0m[2m][0m

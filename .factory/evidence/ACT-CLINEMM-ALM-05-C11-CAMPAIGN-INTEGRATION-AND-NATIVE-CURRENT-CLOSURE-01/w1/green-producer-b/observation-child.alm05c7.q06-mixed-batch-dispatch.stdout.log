@@ -1,0 +1,4 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+Q06 MIXED BATCH (refused@0) {"executorCalls":1,"refusedDisposition":"rejected_before_execution","admittedDisposition":"executed","commandRows":2,"refusedRows":1}
+Q06 MIXED BATCH (refused@1) {"executorCalls":1,"admittedDisposition":"executed","refusedDisposition":"rejected_before_execution","commandRows":2,"refusedRows":1}
+Q06 SCOPE {"batchForm":"parallel-tool-calls-in-one-turn","commandArrayForm":"NOT_EXERCISED (not the input shape of this route)","startedOccurrences":2,"approvalCallbacks":2}

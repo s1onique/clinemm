@@ -1,0 +1,14 @@
+[0m
+src/sdk/__tests__/alm05c6.q02-q16-controls.test.ts:
+(node:69673) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C6 (W2a) / ordinary controls are never a trusted policy refusal[2m >[0m[1m Q02: a genuine OPERATOR decline runs nothing and mints no policy marker[0m [0m[2m[[1m14.84ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C6 (W2a) / ordinary controls are never a trusted policy refusal[2m >[0m[1m Q03: a real attempted transient failure executed and carries no policy marker[0m [0m[2m[1.09ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C6 (W2a) / ordinary controls are never a trusted policy refusal[2m >[0m[1m Q03b: a real cancellation during the approval await is not reclassified as a policy refusal[0m [0m[2m[0.92ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C6 (W2a) / ordinary controls are never a trusted policy refusal[2m >[0m[1m Q14: an unknown host-DENY reason mints no typed carrier while denial text stays neutral[0m [0m[2m[0.95ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C6 (W2a) / ordinary controls are never a trusted policy refusal[2m >[0m[1m Q16: a legacy text-compatible non-host-deny cannot mint a refusal[0m [0m[2m[0.78ms[0m[2m][0m
+
+[0m[32m 5 pass[0m
+[0m[2m 0 fail[0m
+ 18 expect() calls
+Ran 5 tests across 1 file. [0m[2m[[1m1098.00ms[0m[2m][0m

@@ -1,0 +1,115 @@
+{
+  "schema": "ALM05_OBSERVATION_PRODUCTION",
+  "runId": "c11-w1a-green",
+  "invocationRoot": ".factory/evidence/ACT-CLINEMM-ALM-05-C11-CAMPAIGN-INTEGRATION-AND-NATIVE-CURRENT-CLOSURE-01/w1/green-producer-b",
+  "sourceDigest": "ff8a202727c34b2fda8756ac2c35dbecdea96b77970a2eef68b09b31d339291a",
+  "children": [
+    {
+      "witnessId": "alm05c6.q02-q16-controls",
+      "cwd": "apps/vscode",
+      "file": "src/sdk/__tests__/alm05c6.q02-q16-controls.test.ts",
+      "exit": 0
+    },
+    {
+      "witnessId": "alm05c6.q01-real-host-decision",
+      "cwd": "apps/vscode",
+      "file": "src/sdk/__tests__/alm05c6.q01-real-host-decision.test.ts",
+      "exit": 0
+    },
+    {
+      "witnessId": "alm05c6.q04-executed-untrusted-envelope",
+      "cwd": "apps/vscode",
+      "file": "src/sdk/__tests__/alm05c6.q04-executed-untrusted-envelope.test.ts",
+      "exit": 0
+    },
+    {
+      "witnessId": "alm05c6.q05-q13-authority-freshness",
+      "cwd": "apps/vscode",
+      "file": "src/sdk/__tests__/alm05c6.q05-q13-authority-freshness.test.ts",
+      "exit": 0
+    },
+    {
+      "witnessId": "alm05c7.q07-q11-recovery-controlplane",
+      "cwd": "apps/vscode",
+      "file": "src/sdk/__tests__/alm05c7.q07-q11-recovery-controlplane.test.ts",
+      "exit": 0
+    },
+    {
+      "witnessId": "alm05c8.q-remaining-receiving",
+      "cwd": "apps/vscode",
+      "file": "src/sdk/__tests__/alm05c8.q-remaining-receiving.test.ts",
+      "exit": 0
+    },
+    {
+      "witnessId": "alm05c5.q15-full-composition",
+      "cwd": "apps/vscode",
+      "file": "src/sdk/__tests__/alm05c5.q15-full-composition.test.ts",
+      "exit": 0
+    },
+    {
+      "witnessId": "alm05c10.w2e.q14-admitted-unknown-exec",
+      "cwd": "apps/vscode",
+      "file": "src/sdk/__tests__/alm05c10.w2e.q14-admitted-unknown-exec.witness.test.ts",
+      "exit": 0
+    },
+    {
+      "witnessId": "alm05c10.w2f.q15-refusal-renderer",
+      "cwd": "apps/vscode",
+      "file": "src/sdk/__tests__/alm05c10.w2f.q15-refusal-renderer.witness.test.ts",
+      "exit": 0
+    },
+    {
+      "witnessId": "alm05c4.trust-recovery-witnesses",
+      "cwd": "apps/vscode",
+      "file": "src/sdk/__tests__/alm05c4.trust-recovery-witnesses.test.ts",
+      "exit": 0
+    },
+    {
+      "witnessId": "alm05c7.q06-mixed-batch-dispatch",
+      "cwd": "apps/vscode",
+      "file": "src/sdk/__tests__/alm05c7.q06-mixed-batch-dispatch.test.ts",
+      "exit": 0
+    },
+    {
+      "witnessId": "alm05c10.w2b.q06b-c.witness",
+      "cwd": "apps/vscode",
+      "file": "src/sdk/__tests__/alm05c10.w2b.q06b-c.witness.test.ts",
+      "exit": 0
+    },
+    {
+      "witnessId": "alm05c8.q08-replay-idempotence",
+      "cwd": "apps/vscode",
+      "file": "src/sdk/__tests__/alm05c8.q08-replay-idempotence.test.ts",
+      "exit": 0
+    },
+    {
+      "witnessId": "alm05c7.q08-terminal-replay-receiving",
+      "cwd": "apps/vscode",
+      "file": "src/sdk/__tests__/alm05c7.q08-terminal-replay-receiving.test.ts",
+      "exit": 0
+    },
+    {
+      "witnessId": "alm05c6.q13-held-learn-off",
+      "cwd": "apps/vscode",
+      "file": "src/sdk/__tests__/alm05c6.q13-held-learn-off.test.ts",
+      "exit": 0
+    },
+    {
+      "witnessId": "alm05.t-conservation",
+      "cwd": ".",
+      "file": "tools/formal-verification/status/alm05.correspondence.conservation.ts",
+      "exit": 0
+    }
+  ],
+  "observationsSha256": "8344e624a5af210fa4915b1544310197a04cad910949fa09b0f6b1856ca83425",
+  "observationRowCount": 22,
+  "requiredRowCount": 21,
+  "observedCellCount": 22,
+  "missingCells": [],
+  "duplicateCells": [],
+  "foreignCells": [
+    "T:Q17"
+  ],
+  "provenanceDefects": [],
+  "complete": false
+}

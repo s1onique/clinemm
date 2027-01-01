@@ -1,0 +1,3 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+Q06 COMMAND-ARRAY (mixed) {"executorCalls":0,"disposition":"rejected_before_execution","policyRefusalReason":"authority_not_established"}
+Q06 COMMAND-ARRAY (admitted) {"executorCalls":1,"disposition":"executed"}

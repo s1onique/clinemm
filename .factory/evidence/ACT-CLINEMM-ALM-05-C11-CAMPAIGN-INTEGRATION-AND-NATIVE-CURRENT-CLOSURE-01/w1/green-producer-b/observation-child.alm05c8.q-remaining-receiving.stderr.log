@@ -1,0 +1,14 @@
+[0m
+src/sdk/__tests__/alm05c8.q-remaining-receiving.test.ts:
+(node:70599) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C8 (W3a) / remaining Q arms[2m >[0m[1m Q06 COMMAND-ARRAY: a refused entry refuses the WHOLE occurrence before any dispatch[0m [0m[2m[[1m37.34ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C8 (W3a) / remaining Q arms[2m >[0m[1m Q06 COMMAND-ARRAY positive: an all-admitted array executes the occurrence once[0m [0m[2m[7.56ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C8 (W3a) / remaining Q arms[2m >[0m[1m Q06b/Q06c APPLICABILITY: absence of a dispatch disposition is opaque — never synthesized[0m [0m[2m[1.52ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C8 (W3a) / remaining Q arms[2m >[0m[1m Q12/Q14: the typed refusal carries the closed actor-neutral owner/blocker directive[0m [0m[2m[0.23ms[0m[2m][0m
+
+[0m[32m 4 pass[0m
+[0m[2m 0 fail[0m
+ 25 expect() calls
+Ran 4 tests across 1 file. [0m[2m[[1m2.80s[0m[2m][0m

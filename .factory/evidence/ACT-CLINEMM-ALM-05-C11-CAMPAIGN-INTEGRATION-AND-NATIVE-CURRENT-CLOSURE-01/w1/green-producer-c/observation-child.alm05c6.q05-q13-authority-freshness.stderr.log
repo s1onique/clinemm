@@ -1,0 +1,13 @@
+[0m
+src/sdk/__tests__/alm05c6.q05-q13-authority-freshness.test.ts:
+(node:77856) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C6 (W2b) / real authority owner generation[2m >[0m[1m the OWNER's generation advances on every bound-authority write (including ABA)[0m [0m[2m[0.21ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C6 (W2b) / real authority owner generation[2m >[0m[1m the captured admission guard reads TRUE while bound and FALSE after Learn->OFF and after an ABA cycle[0m [0m[2m[1.48ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C6 (W2b) / generation-bound consent artifacts[2m >[0m[1m a STALE or FOREIGN proposal cannot be read back; a current one can[0m [0m[2m[0.13ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C6 (W2b) / generation-bound consent artifacts[2m >[0m[1m a captured Learn consent token and envelope binding are invalidated by a generation advance[0m [0m[2m[0.11ms[0m[2m][0m
+
+[0m[32m 4 pass[0m
+[0m[2m 0 fail[0m
+ 28 expect() calls
+Ran 4 tests across 1 file. [0m[2m[[1m2.01s[0m[2m][0m

@@ -1,0 +1,21 @@
+[0m
+src/sdk/__tests__/alm05c7.q08-terminal-replay-receiving.test.ts:
+(node:72483) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C7 (W1) / Q08 terminal delivery replay at the real consumer[2m >[0m[1m POSITIVE: ONE delivery of the real emitted terminal commits exactly ONE command row[0m [0m[2m[[1m40.35ms[0m[2m][0m
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C7 (W1) / Q08 terminal delivery replay at the real consumer[2m >[0m[1m MEASURE: the SAME terminal message delivered TWICE through the real receiving path[0m [0m[2m[6.87ms[0m[2m][0m
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C7 (W1) / Q08 terminal delivery replay at the real consumer[2m >[0m[1m CONTROL (legitimate new occurrence): a DIFFERENT toolCallId commits its own row[0m [0m[2m[[1m11.99ms[0m[2m][0m
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C7 (W1) / Q08 terminal delivery replay at the real consumer[2m >[0m[1m CONTROL (lifecycle): content_start then terminal replaces in place — ONE row[0m [0m[2m[5.82ms[0m[2m][0m
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C7 (W1) / Q08 terminal delivery replay at the real consumer[2m >[0m[1m Q09 APPLICABILITY: the receiving path promotes NO unproven equivalence/identity[0m [0m[2m[[1m11.86ms[0m[2m][0m
+
+[0m[32m 5 pass[0m
+[0m[2m 0 fail[0m
+ 25 expect() calls
+Ran 5 tests across 1 file. [0m[2m[[1m1.95s[0m[2m][0m

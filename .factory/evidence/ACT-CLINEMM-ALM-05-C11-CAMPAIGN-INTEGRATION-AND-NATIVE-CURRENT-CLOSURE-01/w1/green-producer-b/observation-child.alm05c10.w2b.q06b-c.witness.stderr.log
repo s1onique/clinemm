@@ -1,0 +1,10 @@
+[0m
+src/sdk/__tests__/alm05c10.w2b.q06b-c.witness.test.ts:
+(node:71983) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+[0m[32m✓[0m [0mALM-05 C10 W2b — R:Q06c real already-started (backgrounded) occurrence[2m >[0m[1m a backgrounded envelope yields a started, non-terminal disposition — not absence, not not-executed[0m [0m[2m[2.04ms[0m[2m][0m
+
+[0m[32m 1 pass[0m
+[0m[2m 0 fail[0m
+ 5 expect() calls
+Ran 1 test across 1 file. [0m[2m[[1m966.00ms[0m[2m][0m

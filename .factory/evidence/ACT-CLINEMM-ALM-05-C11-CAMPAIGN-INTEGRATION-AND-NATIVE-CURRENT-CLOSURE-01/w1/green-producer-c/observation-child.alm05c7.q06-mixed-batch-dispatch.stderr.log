@@ -1,0 +1,15 @@
+[0m
+src/sdk/__tests__/alm05c7.q06-mixed-batch-dispatch.test.ts:
+(node:78613) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C7 (W2b) / Q06 mixed batch: per-occurrence dispatch classification[2m >[0m[1m refused occurrence at INDEX 0 beside an admitted sibling at index 1[0m [0m[2m[[1m93.22ms[0m[2m][0m
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C7 (W2b) / Q06 mixed batch: per-occurrence dispatch classification[2m >[0m[1m refused occurrence at a NON-FIRST index (index 1) beside an admitted sibling at index 0[0m [0m[2m[[1m41.40ms[0m[2m][0m
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C7 (W2b) / Q06 mixed batch: per-occurrence dispatch classification[2m >[0m[1m SCOPE: the supported batch form here is PARALLEL TOOL CALLS, not a command array[0m [0m[2m[[1m29.34ms[0m[2m][0m
+
+[0m[32m 3 pass[0m
+[0m[2m 0 fail[0m
+ 21 expect() calls
+Ran 3 tests across 1 file. [0m[2m[[1m3.36s[0m[2m][0m

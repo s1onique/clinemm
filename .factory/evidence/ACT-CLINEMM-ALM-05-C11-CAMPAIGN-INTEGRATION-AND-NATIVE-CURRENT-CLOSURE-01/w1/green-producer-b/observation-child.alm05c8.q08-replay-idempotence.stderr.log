@@ -1,0 +1,19 @@
+[0m
+src/sdk/__tests__/alm05c8.q08-replay-idempotence.test.ts:
+(node:72126) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C8 (R1) / Q08 replay idempotence at the real receiving owner[2m >[0m[1m INVARIANT: same-occurrence terminal re-delivery does NOT commit a second command row[0m [0m[2m[[1m46.06ms[0m[2m][0m
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C8 (R1) / Q08 replay idempotence at the real receiving owner[2m >[0m[1m CONTROL (new occurrence): a DIFFERENT toolCallId commits its own row[0m [0m[2m[[1m13.94ms[0m[2m][0m
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C8 (R1) / Q08 replay idempotence at the real receiving owner[2m >[0m[1m CONTROL (identical text, distinct occurrences): NOT collapsed[0m [0m[2m[[1m12.91ms[0m[2m][0m
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C8 (R1) / Q08 replay idempotence at the real receiving owner[2m >[0m[1m CONTROL (lifecycle): partial -> terminal replaces in place — ONE row[0m [0m[2m[6.97ms[0m[2m][0m
+
+[0m[32m 4 pass[0m
+[0m[2m 0 fail[0m
+ 16 expect() calls
+Ran 4 tests across 1 file. [0m[2m[[1m2.22s[0m[2m][0m

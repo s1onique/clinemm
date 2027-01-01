@@ -1,0 +1,10 @@
+[0m
+src/sdk/__tests__/alm05c6.q13-held-learn-off.test.ts:
+(node:79432) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C6 (W2b) / Q13 selected Learn HELD at the real host-decision await[2m >[0m[1m Learn -> OFF while the real decision is held: stale refusal, ZERO cards, ZERO pending; a fresh OFF command is conserved[0m [0m[2m[[1m18.75ms[0m[2m][0m
+
+[0m[32m 1 pass[0m
+[0m[2m 0 fail[0m
+ 7 expect() calls
+Ran 1 test across 1 file. [0m[2m[[1m2.55s[0m[2m][0m

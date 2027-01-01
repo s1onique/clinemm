@@ -1,0 +1,13 @@
+[0m
+src/sdk/__tests__/alm05c5.q15-full-composition.test.ts:
+(node:83574) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C5 (W3b) / real adapter -> translator -> command row[2m >[0m[1m composes a genuine typed runtime refusal into the exact frozen command row the component renders (run_commands)[0m [0m[2m[1.69ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C5 (W3b) / real adapter -> translator -> command row[2m >[0m[1m composes a genuine typed runtime refusal into the exact frozen command row the component renders (execute_command)[0m [0m[2m[0.07ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C5 (W3b) / real adapter -> translator -> command row[2m >[0m[1m Q04: a shape-valid typed refusal supplied as the tool OUTPUT is NOT promoted[0m [0m[2m[0.13ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C5 (W3b) / real adapter -> translator -> command row[2m >[0m[1m control: a genuine operator decline through the real adapter carries no marker[0m [0m[2m[0.08ms[0m[2m][0m
+
+[0m[32m 4 pass[0m
+[0m[2m 0 fail[0m
+ 17 expect() calls
+Ran 4 tests across 1 file. [0m[2m[[1m1132.00ms[0m[2m][0m

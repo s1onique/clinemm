@@ -1,0 +1,14 @@
+[0m
+src/sdk/__tests__/alm05c4.trust-recovery-witnesses.test.ts:
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C4 / independent Elm refusal taxonomy[2m >[0m[1m extracts exactly the eleven authoritative tags from Domain.elm (uniquely)[0m [0m[2m[0.11ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C4 / independent Elm refusal taxonomy[2m >[0m[1m TS projection agrees with the Elm authority in BOTH directions[0m [0m[2m[0.13ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C4 / independent Elm refusal taxonomy[2m >[0m[1m comparator controls: changed / deleted / extra tag is rejected[0m [0m[2m[0.16ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C4 / independent Elm refusal taxonomy[2m >[0m[1m the compiled authority asset carries every authoritative tag and no other tag shape[0m [0m[2m[0.37ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C4 / untrusted outer result envelope is not promoted[2m >[0m[1m a genuinely admitted typed refusal decodes (adjacent positive)[0m [0m[2m[0.09ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C4 / untrusted outer result envelope is not promoted[2m >[0m[1m forged outer-envelope metadata is NOT promoted to a trusted refusal[0m [0m[2m[0.27ms[0m[2m][0m
+[0m[32m✓[0m [0mACT-CLINEMM-ALM-05-C4 / untrusted outer result envelope is not promoted[2m >[0m[1m a genuine operator-rejection reason token cannot become a policy refusal[0m [0m[2m[0.03ms[0m[2m][0m
+
+[0m[32m 7 pass[0m
+[0m[2m 0 fail[0m
+ 44 expect() calls
+Ran 7 tests across 1 file. [0m[2m[[1m873.00ms[0m[2m][0m

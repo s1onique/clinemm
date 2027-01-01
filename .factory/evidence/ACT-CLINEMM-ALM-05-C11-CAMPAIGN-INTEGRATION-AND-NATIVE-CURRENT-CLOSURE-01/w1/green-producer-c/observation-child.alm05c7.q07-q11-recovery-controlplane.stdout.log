@@ -1,0 +1,5 @@
+[0m[1mbun test [0m[2mv1.4.4 (38afee6c8)[0m
+Q07 REFUSAL CONTROL PLANE {"toolFinishedEmitted":1,"executorStarts":0,"approvalCallbacks":1,"modelStreamCalls":2,"disposition":"rejected_before_execution"}
+Q10/Q11 ALTERNATIVE DELIVERY {"refusedExecutorStarts":0,"alternativeExecutorStarts":1,"alternativeDisposition":"executed","alternativePolicyRefusalMarker":false,"alternativeApprovalCallbacks":1}
+Q10 DENIED FALLBACK {"firstRefusalStarts":0,"fallbackStarts":0,"fallbackDisposition":"rejected_before_execution","fallbackApprovalCallbacks":1}
+Q11/Q17 FRESH OCCURRENCE + SCOPE {"refusedModelCalls":2,"freshModelCalls":2,"freshDisposition":"executed","scopeExcluded":["Q12 owner-blocker graph","recovery advice wording","LLM adherence"]}
