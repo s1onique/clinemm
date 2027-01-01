@@ -831,6 +831,56 @@ describe("TL01-C5-R2 W1 — actual dispatch and result consumption at the restor
 	}, 900_000)
 })
 
+it("HOLD CONTROL — a pending retained route with an UNPAID obligation HOLDS, which is distinct from unavailable-route termination", async () => {
+	process.env.CLINEMM_TASK_WORK_LEDGER = "1"
+	process.env.CLINEMM_TWL_SEMANTIC_ATTESTATION = "1"
+	process.env.CLINEMM_EXPERIMENTAL_SANDBOX = "off"
+	process.env.CLINE_DIR = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "tl01c5r2d-hold-cline-")), ".cline")
+	const workspace = makeWorkspace()
+	const sessionsDir = fs.mkdtempSync(path.join(os.tmpdir(), "tl01c5r2d-hold-sessions-"))
+	const sessionId = "tl01c5r2d-pending-route-hold"
+	bindSessionExecutionPolicy(sessionId, resolveEffectiveExecutionPolicy({}))
+	const first = await attachTaskWorkLedgerForStartedSession({
+		sessionId,
+		objective: "Carry out the requested engineering task and report what was observed.",
+		mode: "act",
+		sessionsDir,
+		workspaceRoots: [workspace],
+		qualificationExecutor: manager(),
+		taskQualificationRequirement: TWL_QUALIFICATION_EXECUTABLE_REQUIRED as never,
+		localQualificationContract: { check: localCheck(), requiredAssurance: "LOCAL_ENGINEERING_CHECK" },
+	})
+	if (!first) throw new Error("the hold control requires the lawful first admission")
+	opened.add(sessionId)
+	disposeTaskWorkLedgerBinding(sessionId)
+	const restored = await attachTaskWorkLedgerForStartedSession({
+		sessionId,
+		objective: "Carry out the requested engineering task and report what was observed.",
+		mode: "act",
+		sessionsDir,
+		workspaceRoots: [],
+		localQualificationContract: { check: localCheck(), requiredAssurance: "LOCAL_ENGINEERING_CHECK" },
+	})
+	if (!restored) throw new Error("the hold control requires the genuine restore")
+	opened.add(sessionId)
+	const pendingRoute = hasApplicableAuthorizedQualificationRoute(sessionId)
+	// The obligation is DELIBERATELY left unpaid: no settlement is performed.
+	const decision = await taskWorkLedgerCompletionGate(sessionId)
+	const reason = typeof decision === "string" ? decision : String((decision as { reason?: string } | undefined)?.reason ?? "")
+	emit({
+		case: "pending-route-hold-control",
+		pendingRoute,
+		gatePermitted: decision === undefined,
+		gateReason: reason.slice(0, 160),
+	})
+	// A PENDING route HOLDS on the unpaid obligation...
+	expect(pendingRoute).toBe(true)
+	expect(decision).toBeDefined()
+	expect(reason).toContain("hold_parent_completion")
+	// ...and that HOLD is DISTINCT from the unavailable-route termination.
+	expect(reason).not.toContain("twl_qualification_unproven")
+}, 300_000)
+
 describe("C5-R3 W1b — NECESSITY CONTROLS on the receiving-boundary comparator", () => {
 	const genuineRequired: KeyRow = {
 		req: "required",
