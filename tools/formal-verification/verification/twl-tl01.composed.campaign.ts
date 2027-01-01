@@ -96,7 +96,7 @@ export const TWL_TL01_EXPECTED_EXECUTION_COUNTS: Readonly<
 	MODEL_VERIFY_AUDIT: 3,
 	MUTATION_CAMPAIGN: 1,
 	ORACLE_CORRESPONDENCE: 5,
-	CONNECTED_TESTS: 2,
+	CONNECTED_TESTS: 4,
 };
 
 /** Expected artifact files (relative to `<invocationRoot>/phases/<PHASE>/`). */
@@ -113,12 +113,21 @@ export const TWL_TL01_PHASE_ARTIFACT_FILES: Readonly<
 	ORACLE_CORRESPONDENCE: [
 		"oracle-rows.txt",
 		"producer-rows.txt",
+		"admission-rows.txt",
 		"correspondence.json",
 		"comparator.log",
 		"producer.log",
 		"summary.json",
 	],
-	CONNECTED_TESTS: ["liveness.log", "recovery.log", "summary.json"],
+	CONNECTED_TESTS: [
+		"liveness.log",
+		"recovery.log",
+		"corpus.json",
+		"corpus.log",
+		"e-roster.json",
+		"e-roster.log",
+		"summary.json",
+	],
 };
 
 /** Exact load-bearing source inputs (whole-file sha256 closure). */
@@ -918,6 +927,8 @@ export interface TwlTl01AuditSummary {
 	readonly harnessErrors: number | null;
 	readonly modelOk: boolean;
 	readonly harnessOk: boolean;
+	/** Both subjects carried a REAL `dafny audit` report with zero findings. */
+	readonly dafnyAuditOk?: boolean;
 }
 
 type PhaseAdapter = (ctx: TwlTl01CampaignContext) => TwlTl01PhaseResult;
@@ -937,6 +948,36 @@ const LIVENESS_TEST_REL =
 	"apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts";
 const RECOVERY_TEST_REL =
 	"apps/vscode/src/sdk/__tests__/task-work-ledger.local-qualification-connected-recovery01.lqra01.w2.test.ts";
+const E_ROSTER_CHECK_REL =
+	"tools/formal-verification/verification/twl-tl01.e-roster-check.ts";
+const E_SUBKEYS_REL =
+	"tools/formal-verification/verification/twl-tl01.e-subkeys.json";
+/**
+ * FROZEN mandatory semantic corpus (E01-E18 witnesses + C1/C2 regressions).
+ * The E01-E18 subkey binding is proven against the real executed test ids of
+ * THIS run, never against file paths.
+ */
+const CORPUS_TEST_RELS: readonly string[] = [
+	"apps/vscode/src/sdk/__tests__/execution-stagnation-settlement-composition01.essc01.production-seam.test.ts",
+	"apps/vscode/src/sdk/__tests__/execution-stagnation-terminal-settlement01.ests01.test.ts",
+	"apps/vscode/src/sdk/__tests__/task-work-ledger.completion-hold-dead-end01.test.ts",
+	"apps/vscode/src/sdk/__tests__/task-work-ledger.completion-hold-dead-end03.consumption.test.ts",
+	"apps/vscode/src/sdk/__tests__/task-work-ledger.completion-hold-dead-end04.blockers.test.ts",
+	"apps/vscode/src/sdk/__tests__/task-work-ledger.executable-qualification-recovery-liveness01.eqi03c1.test.ts",
+	"apps/vscode/src/sdk/__tests__/task-work-ledger.executable-qualification-runtime-composition01.eqi03.test.ts",
+	"apps/vscode/src/sdk/__tests__/task-work-ledger.executable-qualification-same-invocation01.eqi03c1.w2.test.ts",
+	"apps/vscode/src/sdk/__tests__/task-work-ledger.local-qualification-connected-recovery01.lqra01.w2.test.ts",
+	"apps/vscode/src/sdk/__tests__/task-work-ledger.local-qualification-selection01.lqra01.w4.test.ts",
+	"apps/vscode/src/sdk/__tests__/task-work-ledger.normal-session-provisioning.dev04.w1w3.test.ts",
+	"apps/vscode/src/sdk/__tests__/task-work-ledger.qualification-authority-separation01.qas01.test.ts",
+	"apps/vscode/src/sdk/__tests__/task-work-ledger.stale-terminal-qualification-dead-end01.stq01.test.ts",
+	"apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-correspondence.producer.test.ts",
+	"apps/vscode/src/sdk/__tests__/task-work-ledger.tl01-qualification-admission-liveness01.test.ts",
+	"apps/vscode/src/sdk/__tests__/task-work-ledger.tl01c1.fresh-admission-route.test.ts",
+	"apps/vscode/src/sdk/__tests__/task-work-ledger.truthful-qualification-termination01.eqi02c1.test.ts",
+	"apps/vscode/src/sdk/__tests__/task-work-ledger.truthful-qualification-termination02.runtime-consumer.eqi02c1.test.ts",
+	"apps/vscode/src/sdk/__tests__/task-work-ledger.twl-tac01-c4.durable-restore.c4.test.ts",
+];
 
 /** vitest resolves a file relative to the `apps/vscode` package root. */
 const vscodeRel = (repoRelPath: string): string =>
@@ -1029,6 +1070,7 @@ const MODEL_VERIFY_AUDIT_ADAPTER: PhaseAdapter = (ctx) => {
 		failures.push(`AUDIT_FINDINGS:${String(auditSummary.findings)}`);
 	if (!auditSummary.modelOk) failures.push("AUDIT_MODEL_VERIFY_NOT_OK");
 	if (!auditSummary.harnessOk) failures.push("AUDIT_HARNESS_VERIFY_NOT_OK");
+	if (auditSummary.dafnyAuditOk !== true) failures.push("AUDIT_NOT_REAL_DAFNY_AUDIT");
 
 	const actual = {
 		modelVerified: modelSummary?.verified ?? null,
@@ -1036,6 +1078,7 @@ const MODEL_VERIFY_AUDIT_ADAPTER: PhaseAdapter = (ctx) => {
 		harnessVerified: harnessSummary?.verified ?? null,
 		harnessErrors: harnessSummary?.errors ?? null,
 		auditFindings: auditSummary.findings,
+		dafnyAuditOk: auditSummary.dafnyAuditOk === true,
 	};
 	files.push(
 		writeJsonArtifact(ctx, "MODEL_VERIFY_AUDIT", "summary.json", actual),
@@ -1158,6 +1201,7 @@ const ORACLE_CORRESPONDENCE_ADAPTER: PhaseAdapter = (ctx) => {
 	const compiledCjs = join(buildDir, "oracle-harness.cjs");
 	const oracleRowsAbs = join(dir, "oracle-rows.txt");
 	const producerRowsAbs = join(dir, "producer-rows.txt");
+	const admissionRowsAbs = join(dir, "admission-rows.txt");
 	const correspondenceAbs = join(dir, "correspondence.json");
 
 	// 1 — compile the declared oracle harness from committed source.
@@ -1210,7 +1254,7 @@ const ORACLE_CORRESPONDENCE_ADAPTER: PhaseAdapter = (ctx) => {
 		{
 			cwd: join(ctx.repoRoot, "apps/vscode"),
 			timeoutMs: 1_200_000,
-			env: { TL01P_OUT: producerRowsAbs },
+			env: { TL01P_OUT: producerRowsAbs, TL01C2P_OUT: admissionRowsAbs },
 		},
 	);
 	commands.push(recordCommand(producerRun));
@@ -1230,6 +1274,17 @@ const ORACLE_CORRESPONDENCE_ADAPTER: PhaseAdapter = (ctx) => {
 		files.push(
 			recordExistingArtifact(ctx, "ORACLE_CORRESPONDENCE", "producer-rows.txt"),
 		);
+		if (existsSync(admissionRowsAbs)) {
+			files.push(
+				recordExistingArtifact(
+					ctx,
+					"ORACLE_CORRESPONDENCE",
+					"admission-rows.txt",
+				),
+			);
+		} else {
+			failures.push("ADMISSION_PRODUCER_ROWS_ABSENT");
+		}
 		// 4 — compare the two INDEPENDENT streams.
 		comparatorRun = runChild(
 			[
@@ -1239,6 +1294,8 @@ const ORACLE_CORRESPONDENCE_ADAPTER: PhaseAdapter = (ctx) => {
 				oracleRowsAbs,
 				"--producer",
 				producerRowsAbs,
+				"--admission-producer",
+				admissionRowsAbs,
 				"--receipt",
 				correspondenceAbs,
 			],
@@ -1363,7 +1420,19 @@ const ORACLE_CORRESPONDENCE_ADAPTER: PhaseAdapter = (ctx) => {
 };
 
 export function parseTwlTl01AuditLog(log: string): TwlTl01AuditSummary {
-	const findingsMatch = /^AUDIT\|findings=(\d+)\s*$/m.exec(log);
+	const findingsMatch = /^AUDIT\|findings=(\d+)(?:\|ok=(?:true|false))?\s*$/m.exec(log);
+	// REAL `dafny audit`: the hardened audit runner executes `dafny audit`
+	// against BOTH subjects and emits one DAFNY_AUDIT line per subject. A log
+	// without both lines is NOT an audit (a reverify plus a regex scan is not an
+	// audit), so the summary reports dafnyAuditOk=false and the phase fails.
+	const dafnyAudit = (label: string): boolean => {
+		const m = new RegExp(
+			`^DAFNY_AUDIT\\|${label}\\|findings=(\\d+)\\|subject_sha256=[0-9a-f]{64}\\|dafny=[^|]+\\|ok=(true|false)\\s*$`,
+			"m",
+		).exec(log);
+		return m !== null && Number(m[1]) === 0 && m[2] === "true";
+	};
+	const dafnyAuditOk = dafnyAudit("model") && dafnyAudit("harness");
 	const verify = (
 		label: string,
 	): { verified: number | null; errors: number | null; ok: boolean } => {
@@ -1382,6 +1451,7 @@ export function parseTwlTl01AuditLog(log: string): TwlTl01AuditSummary {
 	const harness = verify("harness");
 	return {
 		findings: findingsMatch === null ? null : Number(findingsMatch[1]),
+		dafnyAuditOk,
 		modelVerified: model.verified,
 		modelErrors: model.errors,
 		harnessVerified: harness.verified,
@@ -1432,6 +1502,92 @@ const CONNECTED_TESTS_ADAPTER: PhaseAdapter = (ctx) => {
 		`${recoveryRun.stdout}${recoveryRun.stderr}`,
 	);
 
+	// CORPUS — the frozen mandatory semantic corpus, run ONCE with the JSON
+	// reporter so the E01-E18 subkey binding is proven against the REAL
+	// executed test ids of THIS invocation (never against file paths).
+	const connectedDir = phaseDir(ctx, "CONNECTED_TESTS");
+	const corpusAbs = join(connectedDir, "corpus.json");
+	const corpusRun = runChild(
+		[
+			bun,
+			"x",
+			"vitest",
+			"run",
+			...CORPUS_TEST_RELS.map(vscodeRel),
+			"--reporter=json",
+			`--outputFile=${corpusAbs}`,
+		],
+		{ cwd, timeoutMs: 1_800_000 },
+	);
+	commands.push(recordCommand(corpusRun));
+	files.push(
+		writeArtifact(
+			ctx,
+			"CONNECTED_TESTS",
+			"corpus.log",
+			`${corpusRun.stdout}${corpusRun.stderr}`,
+		),
+	);
+	if (corpusRun.exit !== 0) failures.push(`CORPUS_EXIT:${String(corpusRun.exit)}`);
+	if (existsSync(corpusAbs)) {
+		files.push(recordExistingArtifact(ctx, "CONNECTED_TESTS", "corpus.json"));
+	} else {
+		failures.push("CORPUS_RECEIPT_ABSENT");
+	}
+
+	// E01-E18 — the BOUND roster check against the FRESH streams.
+	const eRosterAbs = join(connectedDir, "e-roster.json");
+	const oracleDir = phaseDir(ctx, "ORACLE_CORRESPONDENCE");
+	const eRosterRun = runChild(
+		[
+			bun,
+			E_ROSTER_CHECK_REL,
+			"--oracle",
+			join(oracleDir, "oracle-rows.txt"),
+			"--producer",
+			join(oracleDir, "producer-rows.txt"),
+			"--admission-producer",
+			join(oracleDir, "admission-rows.txt"),
+			"--receipt",
+			join(oracleDir, "correspondence.json"),
+			"--subkeys",
+			E_SUBKEYS_REL,
+			"--runner-receipt",
+			corpusAbs,
+			"--out",
+			eRosterAbs,
+		],
+		{ cwd: ctx.repoRoot, timeoutMs: 600_000 },
+	);
+	commands.push(recordCommand(eRosterRun));
+	files.push(
+		writeArtifact(
+			ctx,
+			"CONNECTED_TESTS",
+			"e-roster.log",
+			`${eRosterRun.stdout}${eRosterRun.stderr}`,
+		),
+	);
+	if (eRosterRun.exit !== 0)
+		failures.push(`E_ROSTER_EXIT:${String(eRosterRun.exit)}`);
+	let eRoster: Record<string, unknown> = {};
+	if (existsSync(eRosterAbs)) {
+		files.push(recordExistingArtifact(ctx, "CONNECTED_TESTS", "e-roster.json"));
+		try {
+			eRoster = JSON.parse(readFileSync(eRosterAbs, "utf8")) as Record<
+				string,
+				unknown
+			>;
+		} catch {
+			failures.push("E_ROSTER_UNPARSEABLE");
+		}
+		if (eRoster.ok !== true) failures.push("E_ROSTER_NOT_OK");
+		if (eRoster.subkeysBound !== eRoster.subkeys)
+			failures.push("E_ROSTER_SUBKEYS_UNBOUND");
+	} else {
+		failures.push("E_ROSTER_RECEIPT_ABSENT");
+	}
+
 	if (livenessRun.exit !== 0)
 		failures.push(`LIVENESS_EXIT:${String(livenessRun.exit)}`);
 	if (recoveryRun.exit !== 0)
@@ -1452,6 +1608,14 @@ const CONNECTED_TESTS_ADAPTER: PhaseAdapter = (ctx) => {
 	const actual = {
 		liveness: { ...liveness, exit: livenessRun.exit },
 		recovery: { ...recovery, exit: recoveryRun.exit },
+		corpus: { exit: corpusRun.exit, receipt: existsSync(corpusAbs) },
+		eRoster: {
+			exit: eRosterRun.exit,
+			ok: eRoster.ok === true,
+			families: eRoster.families ?? null,
+			subkeys: eRoster.subkeys ?? null,
+			subkeysBound: eRoster.subkeysBound ?? null,
+		},
 	};
 	files.push(writeJsonArtifact(ctx, "CONNECTED_TESTS", "summary.json", actual));
 	return {
@@ -1463,7 +1627,7 @@ const CONNECTED_TESTS_ADAPTER: PhaseAdapter = (ctx) => {
 				: "FAIL",
 		commands,
 		executionCount: commands.length,
-		expected: { testFilesPerSuite: 1, failedTests: 0, commands: 2 },
+		expected: { testFilesPerSuite: 1, failedTests: 0, commands: 4 },
 		actual,
 		artifacts: files,
 		failureReasons: failures,
