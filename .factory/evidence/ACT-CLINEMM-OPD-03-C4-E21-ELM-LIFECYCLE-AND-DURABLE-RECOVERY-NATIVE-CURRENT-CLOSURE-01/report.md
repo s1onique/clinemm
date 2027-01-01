@@ -1273,3 +1273,76 @@ and the real subject's exit 0 exercises the second (its status is literally
    transport; those remain refinement obligations discharged by executable
    witnesses.
 
+---
+
+## Addendum A.14 — `check-types` gate RED→GREEN on a C4-owned witness, and the final strict CURRENT proof
+
+Date: 2027-01-01. Final subject HEAD
+`df2ab5f4cfb3778146f27c30083754a70820a0b8`.
+
+### A.14.1 The one gate that had NOT been run, and it FAILED
+
+Addendum A.12/A.13 reported six gates. The NATIVE completion condition also lists
+**`check-types`**, which had not been run. Running it on the committed subject
+was a genuine RED:
+
+```
+cd apps/vscode && bun run check-types
+src/sdk/__tests__/opd03-c4-e03-e15.fail-closed-and-races.test.ts(34,9): error TS2352:
+  Conversion of type '{ ...; applicationOutcome: "requested"; ... }' to type
+  'AgentAppliedStopRecord' may be a mistake ... Types of property 'applicationOutcome'
+  are incompatible. Type '"requested"' is not comparable to type '"applied" | "not_applied"'.
+[exit 2]
+```
+
+This is a C4-OWNED witness, so it is in scope and had to be repaired, not
+excused: the file is this ACT's own E03/E15 test.
+
+### A.14.2 The repair (P1, one bounded correction)
+
+`requestedOnlyAppliedStop()` deliberately builds an ADVERSARIAL record — a
+requested-only observation is precisely what I03 says must never earn
+applied-stop credit, and the production type admits only `"applied" |
+"not_applied"`. So the cast now goes through `unknown`
+(`as unknown as AgentAppliedStopRecord`) with a comment stating that this is an
+adversarial input and not a claim that production emits that shape. No assertion
+was weakened and no production code changed.
+
+- `cd apps/vscode && bun run check-types` → **exit 0** (protos + `tsc --noEmit` +
+  `check-types:compat` + `check-types:webview` all clean) on the committed
+  subject.
+- The affected witness re-run: `bun x vitest run opd03-c4-e03-e15` → **2 tests
+  passed** (E03 still emits `internal_execution_error / no_matching_applied_terminal`
+  — no blocked-dead-end credit, no invented Resume; E15 still publishes exactly
+  one report).
+- Committed as `df2ab5f4cfb3778146f27c30083754a70820a0b8`.
+
+### A.14.3 Final strict CURRENT proof at the final HEAD
+
+```
+$ bun tools/formal-verification/status/freshness-status.ts --strict \
+      --require opd03c4.native-formal-executable-subject
+STRICT_EXIT=0
+```
+
+observed at HEAD `df2ab5f4cfb3778146f27c30083754a70820a0b8`, with the human
+projection `opd03c4.native-formal-executable-subject | NOT_QUALIFIED |
+MATCHED/COMPLETE_WHOLE_FILE | REGISTERED | CURRENT | REUSE`. The subject stayed
+CURRENT across the three commits that followed its registration, because the
+manifest binds only its declared 17-file committed closure and the gitignored
+build artifact is deliberately not recorded.
+
+### A.14.4 Gate ledger on the committed subject (all executed, all exit 0)
+
+| Gate | Verdict |
+| --- | --- |
+| pinned Elm regeneration (`build-elm.sh`) | PASS — artifact byte-identical, `ee174424…` |
+| `verify:repository-hygiene` | PASS — 32785 tracked paths, 0 ephemeral, 0 non-portable |
+| `check:elm-policy-kernels` | PASS — 8 kernels hash-verified |
+| `check-types` | PASS — after the A.14.2 repair |
+| `verify:turn-phase-contract` | PASS — 14/14 claims, 11 negative + 8 invariant witnesses |
+| `verify:lifecycle-transition-contract` | PASS — 4 transitions, Mermaid synchronized |
+| `verify:completion-presentation-contract` | PASS — 7/7 claims, 3 negative witnesses |
+| `check-dogfood-feature-conservation.ts` | PASS — 11 switches inventoried |
+| `freshness-status --strict --require opd03c4.native-formal-executable-subject` | PASS — exit 0, literal CURRENT |
+
