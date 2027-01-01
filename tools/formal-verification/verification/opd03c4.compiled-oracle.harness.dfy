@@ -93,11 +93,13 @@ module Opd03C4OracleHarness {
     else KernelExecutionFailure
   }
 
-  // 7 diagnoses x 6 host-fact profiles = 42 frozen rows. Every expected value
-  // is the verified model's own `Decide` output.
+  // 8 diagnoses (Applied accepted, Applied other, and all SIX integrity
+  // faults including KernelExecutionFailure) x 6 host-fact profiles
+  // = 48 frozen rows. Every expected value is the verified model's own
+  // `Decide` output.
   method Main() {
     var i := 0;
-    while i < 7 {
+    while i < 8 {
       var k := 0;
       while k < 6 {
         var d := DiagnosisAt(i);
