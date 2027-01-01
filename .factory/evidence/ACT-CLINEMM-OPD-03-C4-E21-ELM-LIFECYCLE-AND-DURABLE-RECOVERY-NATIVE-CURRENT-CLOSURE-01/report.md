@@ -387,6 +387,25 @@ The incumbent set is IDENTICAL to the pre-cutover baseline: ZERO new failures.
 Every affected receiving writer now executes exactly the Elm-permitted effect;
 the TS lifecycle decision tables are gone.
 
+## 8. MANDATORY CAUSAL ABLATIONS (R1/R2/R3) — EXECUTED
+
+Each ablation reverts ONE repair edge in place, runs the REAL production witness,
+observes a SEMANTIC failure, then restores the file and re-proves the exact hash
+with `shasum`. No ablation was committed.
+
+| # | Edge reverted | Witness result | File hash before = after |
+| --- | --- | --- | --- |
+| A (R1) | `readOwnedOperationalAppliedStop(observedOccurrence)` → the FIXED ingress marker `markerAppliedStop` (`sdk-session-event-coordinator.ts:2023`) — i.e. "no distinct observation" | **4 failed (4)**: E21 RED, E21 GREEN (trace ON), and both negatives, all with `AssertionError: expected [] to deeply equal ['run-opd03-c4-e21-accepted-owner']` | `837911768d8785566e53a9c15f2622d6e9d09af1e9b969d389dfc16906cbc7f5` |
+| B (R2) | `decideOpd03Lifecycle` returns the TS constant `FAIL_CLOSED_LIFECYCLE_DECISION` without consulting the kernel (`pause-authority-elm.ts:462`) — i.e. "bypass the Elm typed decision" | **2 failed (2)**: "an EXHAUSTED recovery budget ends honestly as terminal non-success", "the ELM decision (not a TS branch) selects finalization vs terminal from the retained-result host fact" | `a18283a899ae4584acd3810af7a4034143a31cc55599930dfff43663ef7a476e` |
+| C (R3) | every `{ kind: "unknown" }` durable-budget state mapped back to a FRESH budget `{ kind: "known", retained: [], retiredCount: 0 }` — the predecessor's `Array.isArray(persisted) ? persisted : []` defect | **2 failed | 2 passed (4)**: "CORRUPT durable state fails closed: a malformed record is never a fresh budget", "an UNREADABLE durable store fails closed: a read failure never grants a new attempt" | `837911768d8785566e53a9c15f2622d6e9d09af1e9b969d389dfc16906cbc7f5` |
+
+This establishes independently that:
+- A: the DISTINCT LATER-JOB operational observation is the load-bearing edge of E21;
+- B: the compiled kernel's typed lifecycle/effect decision — not a TS constant or
+  TS branch — is what selects the outcome;
+- C: fail-closed durable-budget handling is the load-bearing edge of R3.
+
+
 
 
 
