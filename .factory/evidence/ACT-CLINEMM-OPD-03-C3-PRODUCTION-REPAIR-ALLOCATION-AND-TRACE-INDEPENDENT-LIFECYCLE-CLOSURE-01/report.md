@@ -208,3 +208,109 @@ EXACT_REOPEN_CONDITIONS=implement I11 fault fail-closed together with the I12 bo
 
 
 
+
+---
+
+## SESSION ADDENDUM 2 — I11/I12 + runtime_hook applied-stop carrier + I08 durable budget
+
+Disposition is UNCHANGED: **D2 PARTIAL**. No root attestation. No CURRENT claim.
+
+### Commits added after the first seal
+
+| Commit | Tree | Subject |
+| --- | --- | --- |
+| `47b4bf4a0c38e0d23970e13944c4e754319713ec` | `8ae9537b712dbf5b8d32b1a00b244b594345f813` | I11 fault fail-closed + I12 bounded owner-bound reconciliation; runtime_hook applied-stop carrier |
+| `cf0dec420fc04f03a34c11ff9585c92b9452d544` | `62be2593554da16c46f7a6e9affd17f9033186c8` | I08/I12 durable bounded reconciliation budget |
+
+Custody at this seal: branch `main`, `git status --short` empty, `git stash list` empty, PUSH=NONE.
+
+### W2a continuation — the PRODUCER-FIX vs HONEST-FAULT decision (resolved: PRODUCER FIX)
+
+W3.2 (`CLINEMM_TWL_CONTROL_PLANE_BOUND=1` exhaustion) produced the compiled-Elm
+integrity fault `NoMatchingAppliedTerminal`. The cause was established at the
+ACTUAL producer seam, not inferred:
+
+- `applyStopControl` (`sdk/packages/agents/src/agent-runtime.ts`) established a
+  pending applied-stop application ONLY for `terminal_authority`,
+  `bounded_recovery_latch`, `observation_capacity` and `completion_gate`.
+- A hook stop (`beforeRun`/`beforeModel` `stop: true` — the TWL control-plane
+  bound, the work-plane admission denial, the host completion-gate hook)
+  terminates the run with the SAME committed `aborted` status at the SAME
+  run-loop terminal boundary, but recorded NO pending application, so
+  `result.appliedStop` was never built, the host received NO evidence, and the
+  kernel returned the fault for a stop that was really applied.
+- The kernel's own CLOSED branch
+  `(runtime_controlled_stop, runtime_hook, reason) -> decideRuntimeHook`
+  (`apps/vscode/elm/pause-authority/src/Policy.elm`) already maps
+  `twl_control_plane_bound_exhausted` → `Caused TwlControlPlaneBoundExhausted`;
+  it was DEAD CODE because the producer never emitted the fact.
+
+FIX: the `runtime_hook` authority now establishes the same pending application,
+carrying stop authority + typed reason and attributing NO stagnation terminal
+evaluation (TEL-06 conserved). No witness expectation was weakened or superseded
+— the witnesses were corrected by repairing production.
+
+### I11 / I12 (coordinator)
+
+- New exported closed type `AcceptedAppliedStopDecision` =
+  `caused{cause}` | `fault{fault, reconciliation:"pending"|"no_owner"|"exhausted"}`
+  | `unresolved`.
+- `classifyAcceptedAppliedStop` returns that typed decision. On an integrity
+  fault it performs the I12 bounded reconciliation: no accepted occurrence →
+  `no_owner` (caller rejects as NO-OP: no pause, no terminal, no owner
+  mutation); occurrence present → the occurrence is COUNTED BEFORE the re-read,
+  and the decision is re-run exactly once; still a fault → `exhausted`.
+- `evaluateAcceptedAppliedStop` is the read-only evaluation the reconciliation
+  re-runs (integrity fault → typed fault; no resolution → unresolved; a
+  bridge/kernel throw → fault `KernelExecutionFailure`, fail-closed).
+- All THREE affected receiving routes wired (turn-complete interrupted route;
+  deferred-Q5 release; straggler guard): `no_owner` → no-op;
+  `caused == completion_hold_dead_end` OR `fault == exhausted` →
+  `terminal_non_success` with disposition `blocked` (dead end) or
+  `internal_execution_error` (exhausted reconciliation, `cause` = exact fault
+  code); otherwise unchanged incumbent `resumable`.
+
+### I08 durability
+
+The reconciliation budget was an in-process `Set<string>`, which a refresh,
+history restore or host restart would have reset (I08 forbids exactly that). It
+now lives in the incumbent file-backed global state through the new bounded key
+`clineLifecycleReconciliationAttempts` (most recent 100 accepted occurrence
+identities), written BEFORE the re-read through the `stateManager` seam the
+coordinator already receives. The in-process set remains ONLY as the stated
+fallback for a host that supplies no StateManager; an unreadable durable budget
+degrades to it and never to a fresh budget; a persistence failure never grants a
+second attempt. The state key triggered the incumbent
+`scripts/generate-state-proto.mjs` regeneration of
+`apps/vscode/proto/cline/state.proto`.
+
+### Observed verification (this session only)
+
+- `apps/vscode`: `bun run check-types` → exit 0 clean (protos regenerated).
+- `apps/vscode`: `task-work-ledger.completion-hold-dead-end05.host-lifecycle.test.ts`
+  → **7 passed / 7** (was 6 passed / 1 failed before the producer fix).
+- Note: SDK `dist/` is gitignored; `bun run build:sdk` is REQUIRED before any
+  executable observation of an SDK source change (the first attempt was
+  invisible to the test until rebuilt).
+- Pre-existing unrelated failures in the full unit sweep (StateManager,
+  myc-prime-automation AF-RED-04, vp03 operator-pack, vp03c3 startup
+  authorization, McpHub.callTool) do not reference the coordinator decision
+  path; they were NOT repaired here.
+
+### Still NOT executed (unchanged obligations)
+
+W2b ordered finalization with actual owner-bound Path C receipt consumption
+(E19) — C1 W3.5 still enqueues and asserts terminal before `notifyAgentTurnDone`
+with a held synthetic job id; W2c host Resume guard, terminal completion
+envelope, history restore, exhaustion reporting; W3 versioned OPD-03 Dafny model
+proving I01–I12 with fresh `dafny verify` + `dafny audit` and 24/24 semantic
+mutants M01–M24 with exact restore plus compiled-oracle↔production-bridge
+correspondence and all adverse comparator controls; W4 native qualification
+(pinned Elm regeneration with loaded-artifact binding, `verify:repository-hygiene`,
+`check:elm-policy-kernels`, the three contract verifiers, native subject
+registration/execution, independent acceptance, strict CURRENT, sealed
+report/manifest). E01–E26 roster: 24 rows remain NOT_EXECUTED.
+
+EXACT_REOPEN_CONDITIONS=unchanged from the digest above, with the I11/I12 and
+I08 durable-budget obligations now DELIVERED (pending W2b/W2c/W3/W4).
+
