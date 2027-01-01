@@ -261,6 +261,16 @@ interface HarnessOptions {
 		readonly count: (sessionId: string, taskId: string | undefined) => number
 		readonly jobIds: (sessionId: string, taskId: string | undefined) => readonly string[]
 	}
+	/**
+	 * ACT-CLINEMM-OPD-03-C3 — E22/E24: the incumbent DURABLE state seam the
+	 * coordinator reads/writes the bounded reconciliation budget through
+	 * (`clineLifecycleReconciliationAttempts`). Supplying it proves the budget
+	 * survives a restart; without it the in-process fallback is used.
+	 */
+	readonly stateManager?: {
+		readonly getGlobalStateKey: (key: string) => unknown
+		readonly setGlobalStateBatch: (batch: Record<string, unknown>) => void
+	}
 }
 
 function makeHarness(activeSessionId: string = SESSION_ID, options: HarnessOptions = {}): Harness {
@@ -292,6 +302,7 @@ function makeHarness(activeSessionId: string = SESSION_ID, options: HarnessOptio
 		},
 		taskHistory: { updateTaskUsage: vi.fn() },
 		getTask: () => ({ taskId }) as never,
+		...(options.stateManager ? { stateManager: options.stateManager } : {}),
 		postStateToWebview: vi.fn().mockResolvedValue(undefined),
 		setTurnPhase: ((
 			phase: string,
@@ -1524,5 +1535,96 @@ describe("ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host
 
 		// NO false success phase anywhere.
 		expect(h.phaseWrites().filter((w) => w.phase === "completed")).toHaveLength(0)
+	})
+
+	/**
+	 * ACT-CLINEMM-OPD-03-C3 — E22/E24: DURABLE, MONOTONE reconciliation budget.
+	 *
+	 * With diagnostics OFF and NO applied-stop fact on the terminal event, the
+	 * compiled Elm kernel answers with its own integrity fault: the diagnosis is
+	 * NOT established and authorizes nothing (I11). I12 permits at most ONE
+	 * bounded, read-only reconciliation attempt per ACCEPTED OCCURRENCE, counted
+	 * BEFORE the re-read and durable across a restart, and then an honest
+	 * terminal failure — never a loop, a spinner or a Resume.
+	 *
+	 * The applied-stop fact is REMOVED from the real runtime events so the
+	 * accepted occurrence (the runtime's own runId on `done`) is preserved while
+	 * the applied evidence is genuinely absent — the exact fault condition.
+	 *
+	 * EVIDENCE CLASS: SYNTHETIC_REAL_PRODUCTION_SEAM.
+	 */
+	it("OPD-03 C3 E22/E24 — the reconciliation budget is durable and monotone across a restart (one attempt, then honest terminal failure)", async () => {
+		process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "1"
+
+		// diagnostics OFF: no retained snapshot can supply the missing fact.
+		setModelBehaviorTraceEnabled(false)
+		_resetModelBehaviorTrace()
+
+		const persisted = new Map<string, unknown>()
+		let budgetWrites = 0
+		const stateManager = {
+			getGlobalStateKey: (key: string) => persisted.get(key),
+			setGlobalStateBatch: (batch: Record<string, unknown>) => {
+				if (Object.hasOwn(batch, "clineLifecycleReconciliationAttempts")) {
+					budgetWrites += 1
+				}
+				for (const [key, value] of Object.entries(batch)) persisted.set(key, value)
+			},
+		}
+
+		/** Deep-clone the runtime events and REMOVE the applied-stop fact. */
+		const stripAppliedStop = (value: unknown): unknown => {
+			if (Array.isArray(value)) return value.map(stripAppliedStop)
+			if (value !== null && typeof value === "object") {
+				const out: Record<string, unknown> = {}
+				for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
+					if (key === "appliedStop") continue
+					out[key] = stripAppliedStop(child)
+				}
+				return out
+			}
+			return value
+		}
+
+		const SESSION = "SESSION-OPD03-C3-E22-BUDGET"
+		const outcome = await driveRealRuntime(SESSION, true)
+		expect(outcome.status).toBe("aborted")
+		const strippedEvents = stripAppliedStop(outcome.runtimeEvents) as typeof outcome.runtimeEvents
+
+		// --- FIRST PROCESS: the single bounded attempt is counted. ---
+		const h1 = makeHarness(SESSION, { stateManager })
+		const first = await deliverRuntimeEvents(h1, strippedEvents, h1.activeSessionId)
+		expect(first.terminalReason).toBe("aborted")
+
+		const occurrence = h1.translatorState.turnInterruptedOccurrence()
+		expect(occurrence, "the accepted occurrence must be bound for the budget to be keyed by it").not.toBeNull()
+
+		const durableBudget = persisted.get("clineLifecycleReconciliationAttempts") as string[] | undefined
+		expect(Array.isArray(durableBudget), "the attempt must be counted into the DURABLE budget").toBe(true)
+		expect(durableBudget).toContain(occurrence)
+		expect(durableBudget!.filter((o) => o === occurrence).length, "one identity, one attempt").toBe(1)
+		expect(budgetWrites, "the attempt is counted exactly once").toBe(1)
+
+		// Exhausted => honest terminal failure, never a pause / spinner.
+		expect(h1.tracker.currentPhase).toBe("terminal_non_success")
+		expect(h1.phaseWrites().filter((w) => w.phase === "resumable")).toHaveLength(0)
+		expect(
+			h1.appendedMessages().some((m) => (m.text ?? "").includes("internal execution error")),
+			"the terminal failure must present the truthful internal-execution-error envelope",
+		).toBe(true)
+
+		// --- RESTART: a brand-new coordinator over the SAME durable budget. ---
+		const h2 = makeHarness(SESSION, { stateManager })
+		const second = await deliverRuntimeEvents(h2, strippedEvents, h2.activeSessionId)
+		expect(second.terminalReason).toBe("aborted")
+
+		// NO second reconciliation attempt: the budget was NOT reset.
+		expect(budgetWrites, "a restart must NOT re-count the attempt (the budget is durable and monotone)").toBe(1)
+		const budgetAfterRestart = persisted.get("clineLifecycleReconciliationAttempts") as string[]
+		expect(budgetAfterRestart.filter((o) => o === occurrence).length).toBe(1)
+
+		// the same honest terminal failure, never an actionable pause.
+		expect(h2.tracker.currentPhase).toBe("terminal_non_success")
+		expect(h2.phaseWrites().filter((w) => w.phase === "resumable")).toHaveLength(0)
 	})
 })
