@@ -20,17 +20,21 @@ import { CTX01C5_C1_MODEL_ROSTER } from "./ctx01c5.model-segments.ts";
 
 const REPO = process.cwd();
 
-describe("CTX01-C8 — fresh C8 execution identity (C7 sealed historical)", () => {
-	it("reads the SINGLE fresh C8 ACT owner, its own confined evidence root and the frozen subject/scope", () => {
-		// ACT-CLINEMM-CTX-01-C8 (Q03): the writer, the plan, the manifests, the
-		// receiving validator and the selector share ONE fresh execution identity.
+describe("CTX01-C9 — fresh C9 execution identity (C8 and C7 sealed historical)", () => {
+	it("reads the SINGLE fresh C9 ACT owner, its own confined evidence root and the frozen subject/scope", () => {
+		// ACT-CLINEMM-CTX-01-C9 (S01): the writer, the plan, the manifests, the
+		// receiving validator and the selector share ONE fresh execution identity,
+		// rebound once from the sealed C8 root to the fresh C9 root.
 		expect(ctx01c6ExecutionOwnerAct()).toBe(
-			"ACT-CLINEMM-CTX-01-C8-EMPTY-DIAGNOSTIC-ARTIFACT-AND-NATIVE-CURRENT-CLOSURE-01",
+			"ACT-CLINEMM-CTX-01-C9-BOUNDED-HISTORICAL-SUPERSESSION-AND-NATIVE-CURRENT-CLOSURE-01",
 		);
 		expect(ctx01c6EvidenceRoot()).toBe(
 			`.factory/evidence/${ctx01c6ExecutionOwnerAct()}`,
 		);
-		// The historical C7 and C6 roots are NOT fresh C8 write destinations.
+		// The sealed C8, C7 and C6 roots are NOT fresh C9 write destinations.
+		expect(ctx01c6EvidenceRoot()).not.toBe(
+			".factory/evidence/ACT-CLINEMM-CTX-01-C8-EMPTY-DIAGNOSTIC-ARTIFACT-AND-NATIVE-CURRENT-CLOSURE-01",
+		);
 		expect(ctx01c6EvidenceRoot()).not.toBe(
 			".factory/evidence/ACT-CLINEMM-CTX-01-C7-SOURCE-BOUND-SEGMENT-AND-NATIVE-CURRENT-CLOSURE-01",
 		);

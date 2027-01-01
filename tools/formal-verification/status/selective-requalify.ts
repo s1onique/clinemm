@@ -1794,7 +1794,40 @@ const CTX01C2_COMPOSED_FRESH_CANDIDATE_CODES = new Set([
 	"CTX01C2_RECEIPT_TOOLCHAIN_PINNED_ENV_MISSING",
 	"CTX01C2_RECEIPT_TOOLCHAIN_BLOCK_MISSING",
 	"CTX01C2_RECEIPT_TOOLCHAIN_PROBE_UNREADABLE",
+	// ACT-CLINEMM-CTX-01-C9 (S01) — the THREE measured diagnostics of the
+	// HISTORICAL incomplete-closure refusal. MEASURED on the admitted committed
+	// subject, never inferred: the authoritative applicability reason set names the
+	// recorded closure as incomplete with the EXACT incumbent acceptance id, the
+	// accepted binding as not indexed for this EXACT subject, and the two newly
+	// required segment authorities as SOURCE_INPUT_REQUIRED_MISSING.
+	//
+	// They are admitted ONLY inside the narrow `admitsCtx01C2ProvenanceSupersession`
+	// contract below: the closure-incomplete and not-indexed pair must be the EXACT
+	// two baseline selection diagnostics, and the SOURCE_INPUT_REQUIRED_MISSING
+	// paths must be the EXACT measured two-path unrecorded set. No generic
+	// understood-unknown allowance is extended here.
+	"ACCEPTED_RECEIPT_INPUT_CLOSURE_INCOMPLETE",
+	"CTX01C2_BINDING_ACCEPTANCE_NOT_INDEXED",
+	"CTX01C2_SOURCE_INPUT_REQUIRED_MISSING",
 ]);
+
+/**
+ * ACT-CLINEMM-CTX-01-C9 (S01) — the EXACT two whole-file inputs the historical C2
+ * closure did NOT record and the current CTX closure requires.
+ *
+ * MEASURED, never guessed: on the admitted committed subject the authoritative
+ * applicability diagnostics name precisely this pair, both as the two
+ * `CTX01C2_SOURCE_INPUT_REQUIRED_MISSING` details and as the single
+ * `LEGACY_UNRECORDED_REQUIRED_INPUTS` detail. They are the segment authorities
+ * added to the CTX closure by ACT-CLINEMM-CTX-01-C7 (Q01).
+ *
+ * A THIRD unrecorded input, or any other missing/changed required input, is NOT
+ * admissible and is refused below.
+ */
+const CTX01C2_HISTORICAL_UNRECORDED_REQUIRED: readonly string[] = [
+	"tools/formal-verification/verification/ctx01c5.model-segments.ts",
+	"tools/formal-verification/verification/ctx01c6.segment-writer.ts",
+];
 
 function admitsCtx01C2ProvenanceSupersession(
 	observation: SubjectObservation,
@@ -1839,21 +1872,56 @@ function admitsCtx01C2ProvenanceSupersession(
 	if (!sameRequiredScopeSet(row.requiredScopes, inc.requiredScopes)) return false;
 	if ((row.supersedesAcceptanceId ?? null) !== null) return false;
 	// The status authority must still REFUSE this incumbent: the accepted index
-	// entry is SELECTED and its receipt is invalid. A valid incumbent baseline,
-	// or a refused/missing selection, never reaches this admission.
+	// entry is not a usable CURRENT baseline. A valid incumbent baseline never
+	// reaches this admission.
 	if (observation.baseline.valid !== false) return false;
 	const selection = observation.baseline.selection;
-	if (selection.source !== "ACCEPTED_INDEX_ENTRY") return false;
 	if (selection.acceptanceId !== inc.acceptanceId) return false;
-	if (selection.receiptPath !== inc.receiptPath) return false;
-	if (selection.qualifiedSubjectCommit !== inc.qualifiedSubjectCommit) return false;
-	if (selection.qualifiedSubjectTree !== inc.qualifiedSubjectTree) return false;
-	// Every observed drift must be confined to the CTX closure itself.
+	// Every observed drift must be confined to the CTX closure itself, and no
+	// REQUIRED input may be absent from the ACTUAL committed source.
 	const ctxRoster = new Set(family.requiredInputs.map((i) => i.path));
 	const changed = observation.sourceFreshness.changed;
 	if (!changed.every((p) => ctxRoster.has(p))) return false;
 	if (observation.sourceFreshness.missing.length > 0) return false;
-	if (observation.sourceFreshness.unrecordedRequired.length > 0) return false;
+	// (a) SELECTED BUT INVALID — the pre-C9 shape, preserved unchanged: the index
+	// entry is selected, its receipt is invalid, and nothing is unrecorded.
+	if (selection.source === "ACCEPTED_INDEX_ENTRY") {
+		if (selection.receiptPath !== inc.receiptPath) return false;
+		if (selection.qualifiedSubjectCommit !== inc.qualifiedSubjectCommit) return false;
+		if (selection.qualifiedSubjectTree !== inc.qualifiedSubjectTree) return false;
+		if (observation.sourceFreshness.unrecordedRequired.length > 0) return false;
+		return true;
+	}
+	// (b) ACT-CLINEMM-CTX-01-C9 (S01) — the HISTORICAL INCOMPLETE-CLOSURE refusal.
+	//
+	// The incumbent C2 acceptance recorded a 26-input closure while the current CTX
+	// closure requires 28 whole-file inputs, so the authority REFUSES the baseline
+	// outright (source REFUSED) instead of selecting an invalid receipt. That
+	// refusal is UNDERSTOOD — but ONLY for this exact audited incumbent tuple, this
+	// exact subject/scope, this exact fresh confined root and this exact measured
+	// closure delta. Acquisition only: nothing is accepted, promoted or
+	// reinterpreted, and the historical receipt stays refused.
+	if (selection.source !== "REFUSED") return false;
+	// EXACTLY the two measured baseline-selection diagnostics, nothing else.
+	if (selection.reasons.length !== 2) return false;
+	const closure = selection.reasons.find(
+		(r) => r.code === "ACCEPTED_RECEIPT_INPUT_CLOSURE_INCOMPLETE",
+	);
+	const notIndexed = selection.reasons.find(
+		(r) => r.code === "CTX01C2_BINDING_ACCEPTANCE_NOT_INDEXED",
+	);
+	if (closure === undefined || notIndexed === undefined) return false;
+	// The closure-incomplete diagnostic must name the EXACT incumbent acceptance,
+	// and the not-indexed diagnostic the EXACT CTX subject. No partial match, no
+	// reason-string spoofing.
+	if (closure.detail !== inc.acceptanceId) return false;
+	if (notIndexed.detail !== admission.subjectId) return false;
+	// The ONLY unrecorded required inputs are the EXACT measured two segment
+	// authorities (exact multiplicity, no third path, no substitution).
+	const unrecorded = [...observation.sourceFreshness.unrecordedRequired].sort();
+	if (unrecorded.length !== CTX01C2_HISTORICAL_UNRECORDED_REQUIRED.length) return false;
+	if (!unrecorded.every((p, i) => p === CTX01C2_HISTORICAL_UNRECORDED_REQUIRED[i]))
+		return false;
 	return true;
 }
 
