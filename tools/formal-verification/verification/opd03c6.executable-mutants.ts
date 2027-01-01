@@ -30,12 +30,25 @@ interface ExecMutant {
 	readonly find?: string
 	readonly replace: string
 	readonly witness: string
+	/** Default 'bun'; 'vitest' runs from apps/vscode/webview-ui. */
+	readonly runner?: "bun" | "vitest"
 	/** Optional LINE-INDEXED mutation, used when the text anchor is not unique. */
 	readonly line?: number
 	readonly expectLine?: string
 }
 
 const MUTANTS: readonly ExecMutant[] = [
+	{
+		id: "M13",
+		property: "I07: a terminal NON-SUCCESS action panel must NOT offer Resume Task",
+		file: "apps/vscode/webview-ui/src/components/chat/chat-view/shared/buttonConfig.ts",
+		find: "",
+		replace: '\t\tprimaryAction: "resume_task",',
+		line: 200,
+		expectLine: '\t\tprimaryAction: "new_task",',
+		witness: "src/components/chat/chat-view/__tests__/opd03-c3-e11.terminal-surface.test.tsx",
+		runner: "vitest",
+	},
 	{
 		id: "M15",
 		property: "I02/I04: a terminal NON-SUCCESS must never be published through the success route",
@@ -109,8 +122,12 @@ for (const m of MUTANTS) {
 	let verdict = "SURVIVED"
 	let detail = ""
 	try {
-		execFileSync(BUN, ["test", m.witness], {
-			cwd: TESTS,
+		const isVitest = m.runner === "vitest"
+		const cwd = isVitest ? join(REPO, "apps/vscode/webview-ui") : TESTS
+		const bin = isVitest ? join(cwd, "node_modules/.bin/vitest") : BUN
+		const args = isVitest ? ["run", m.witness] : ["test", m.witness]
+		execFileSync(bin, args, {
+			cwd,
 			env: { ...process.env, PATH: `/opt/homebrew/bin:${process.env.HOME}/.bun/bin:${process.env.PATH}` },
 			encoding: "utf8",
 			stdio: ["ignore", "pipe", "pipe"],
