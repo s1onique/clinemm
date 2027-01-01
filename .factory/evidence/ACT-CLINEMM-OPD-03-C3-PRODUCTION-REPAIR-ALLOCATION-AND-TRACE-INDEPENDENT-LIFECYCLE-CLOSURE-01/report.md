@@ -1373,3 +1373,43 @@ source-admission digest mismatch shown above.
 Not established: the exact count of affected manifests (a shell loop to
 enumerate them was refused by the host, `authority_not_established`); the
 single-manifest comparison above is the evidence actually held.
+
+## S5 addendum, part 10 — post-repair witness rows E04, E05, E17 GREEN
+
+Commit **`43f89c24e844dfc416f3fbeee342d552fe1e6a1e`** (tree
+`cfd4405f14b8ca863ddea381b4a2134e427b5d02`), working tree clean.
+
+New suite
+`apps/vscode/src/sdk/__tests__/opd03-c3-e04e05e17.occurrence-and-failclosed.test.ts`
+— **6 tests, 6 passed**. Real seam only: the real production resolver
+`buildPauseAuthorityFacts` (the I10-repaired function) and the real compiled Elm
+kernel through the real bridge `classifyPauseAuthority` and its real closed-wire
+decoder `decodePauseAuthorityOutbound`.
+
+| Row | Delivered assertion |
+| --- | --- |
+| **E04** | a FOREIGN occurrence's applied stop establishes nothing: evidence state `none` → `no_matching_applied_terminal`; never `caused`, never `restored_legacy_interrupted_task`, never success. CONTROL: the same record bound to the ACCEPTED occurrence yields `caused`/`completion_hold_dead_end`. |
+| **E04** | with NO accepted occurrence the resolver returns `identity_missing` → `missing_expected_occurrence` (no evidence substituted). |
+| **E05** | a SUPERSEDED run's applied stop is refused: `none` → `no_matching_applied_terminal`. |
+| **E05** | AMBIGUOUS evidence → `ambiguous_applied_terminal`; never a cause, never a legacy restore. |
+| **E17** | 11 malformed / unknown / mismatched outbound documents all decode to `kernel_execution_failure`; none admits a cause, success or resume. CONTROL: a well-formed document round-trips. |
+| **E17** | an UNAVAILABLE kernel path → `kernel_execution_failure`, fail closed. |
+
+### Cumulative executed rows on the repaired subject (54)
+
+| Suite | Result |
+| --- | --- |
+| `task-work-ledger.completion-hold-dead-end05.host-lifecycle` | 15/15 |
+| `opd03-c3-e20.integrity-fault-admission` | 11/11 |
+| `opd03-c3-e26.pause-admission-census` | 9/9 |
+| webview `opd03-c3-e11.terminal-surface` | 4/4 |
+| webview `opd03-c3-e25.activity-status` | 4/4 |
+| `opd03-c3-w2c.host-resume-guard` | 5/5 |
+| `opd03-c3-e04e05e17.occurrence-and-failclosed` | 6/6 |
+
+### Roster gap remaining (measured census)
+
+No dedicated C3-named witness yet for: **E06, E07, E08, E09, E10, E13, E14,
+E15, E16 (family), E18, E21**. Some behaviours are exercised inside the passing
+suites (a genuine completion in W3.4, drain in E23, faults in E20, recovery
+budget in E22/E24), but they are not separately asserted roster rows.
