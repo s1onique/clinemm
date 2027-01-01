@@ -201,21 +201,122 @@ interface Row {
 	readonly target: string;
 	readonly clause: string;
 	readonly modelSha256: string;
-	readonly outcome: "PROOF_DETECTED" | "DIFFERENTIAL_DETECTED" | "SURVIVED";
+	readonly outcome: "PROOF_DETECTED" | "DIFFERENTIAL_DETECTED" | "SURVIVED" | "INVALID_ARM";
 	readonly exitCode: number | null;
 	readonly detail: string;
+	/** Raw per-child evidence that discriminates the semantic outcome (B02). */
+	readonly evidence?: Readonly<Record<string, unknown>>;
+}
+
+/**
+ * ACT-CLINEMM-CTX-01-C5 (B01) — STRICT bounded selection.
+ *
+ * The incumbent filter silently intersected the requested ids with `MUTANTS`,
+ * so an unknown, duplicated, malformed or empty selection could run the WRONG
+ * population (or none at all) and still report success. A segmented invocation
+ * must name an explicit, NONEMPTY, DISTINCT set of REGISTERED ids. Anything
+ * else is refused BEFORE any arm executes.
+ *
+ * Incumbent default preserved EXACTLY: no filter argument at all (`argv` has no
+ * argv[3]) still means the whole roster.
+ */
+export function ctx01c1ParseStrictSelection(
+	argv: readonly string[],
+	registered: readonly string[],
+): { readonly ok: true; readonly ids: readonly string[] } | { readonly ok: false; readonly reason: string } {
+	if (argv.length <= 3) return { ok: true, ids: [] };
+	const raw = (argv[3] ?? "").trim();
+	if (raw.length === 0) return { ok: false, reason: "EMPTY_SELECTION" };
+	const tokens = raw.split(",").map((s) => s.trim());
+	if (tokens.some((t) => t.length === 0)) return { ok: false, reason: "EMPTY_ID" };
+	const seen = new Set<string>();
+	const dup: string[] = [];
+	for (const t of tokens) {
+		if (seen.has(t)) dup.push(t);
+		seen.add(t);
+	}
+	if (dup.length > 0) return { ok: false, reason: `DUPLICATE_ID:${dup.join(",")}` };
+	const reg = new Set(registered);
+	const unknown = tokens.filter((t) => !reg.has(t));
+	if (unknown.length > 0) return { ok: false, reason: `UNKNOWN_ID:${unknown.join(",")}` };
+	return { ok: true, ids: tokens };
+}
+
+/** Raw child evidence kept per arm so an outcome is never a bare status code. */
+interface ChildEvidence {
+	readonly argv: readonly string[];
+	readonly status: number | null;
+	readonly signal: string | null;
+	readonly error: string | null;
+	readonly stdoutSha: string;
+	readonly stderrSha: string;
+	readonly tail: string;
+}
+
+function captureChild(
+	argv: readonly string[],
+	result: ReturnType<typeof spawnSync>,
+): ChildEvidence {
+	const stdout = (result.stdout ?? "") as string;
+	const stderr = (result.stderr ?? "") as string;
+	return {
+		argv,
+		status: result.status,
+		signal: result.signal ?? null,
+		error: result.error === undefined ? null : String(result.error),
+		stdoutSha: sha256(stdout),
+		stderrSha: sha256(stderr),
+		tail: `${stdout}${stderr}`.trim().slice(-600),
+	};
+}
+
+/** Verifier summary: how many ERRORS the Dafny verifier actually reported. */
+export function verifierErrors(text: string): number | null {
+	const m = /Dafny program verifier finished with (\d+) verified, (\d+) errors/.exec(text);
+	return m === null ? null : Number(m[2]);
+}
+
+/** Non-verification failures that must NEVER be read as a semantic kill. */
+export function isToolFailure(text: string): boolean {
+	return (
+		/Error: [^\n]*syntax/i.test(text) ||
+		/\bparse error/i.test(text) ||
+		/resolution errors?\b/i.test(text) ||
+		/Error: Unable to open|No such file|cannot open|ENOENT/i.test(text) ||
+		/out of memory|UnknownError|InternalError/i.test(text)
+	);
 }
 
 function main(): number {
 	const outPath = process.argv[2];
-	// Optional bounded roster filter (ACT-CLINEMM-CTX-01-C2 renewal): a
-	// comma-separated list of mutant ids executes only those variants. An
-	// EMPTY filter preserves the incumbent full-roster behaviour exactly.
-	const only = (process.argv[3] ?? "")
-		.split(",")
-		.map((id) => id.trim())
-		.filter((id) => id.length > 0);
+	// Optional bounded roster filter (ACT-CLINEMM-CTX-01-C2 renewal).
+	//
+	// ACT-CLINEMM-CTX-01-C5 (B01): a SUPPLIED filter is now STRICT — an explicit,
+	// nonempty, DISTINCT set of REGISTERED ids, or the run is refused with ZERO
+	// arm executions. The incumbent default is preserved EXACTLY: with NO filter
+	// argument at all the whole frozen roster runs.
+	const selection = ctx01c1ParseStrictSelection(
+		process.argv,
+		MUTANTS.map((m) => m.id),
+	);
+	if (!selection.ok) {
+		console.error(`MUTANT SELECTION REFUSED (${selection.reason}) — zero arms executed`);
+		return 3;
+	}
+	const only = selection.ids;
 	const roster = MUTANTS.filter((m) => only.length === 0 || only.includes(m.id));
+	// EXACT requested == executed intersection, asserted BEFORE any work.
+	if (only.length > 0) {
+		const executedIds = roster.map((m) => m.id);
+		const exact =
+			executedIds.length === only.length && only.every((id) => executedIds.includes(id));
+		if (!exact) {
+			console.error(
+				`MUTANT SELECTION REFUSED (requested/executed mismatch) — zero arms executed`,
+			);
+			return 3;
+		}
+	}
 	const modelSource = readFileSync(MODEL, "utf8");
 	const harnessSource = readFileSync(HARNESS, "utf8");
 	const baseline = spawnSync("dafny", ["verify", MODEL], { encoding: "utf8" });
@@ -224,7 +325,14 @@ function main(): number {
 		console.error(baseline.stdout, baseline.stderr);
 		return 1;
 	}
+	const baselineEvidence = captureChild(["dafny", "verify", MODEL], baseline);
 	console.log(`baseline verify: exit ${baseline.status}`);
+
+	// Gate-owned module resolution (bignumber.js) supplied EXPLICITLY, exactly as
+	// the composed campaign does, so the compiled Dafny runtime resolves its
+	// dependency in EVERY invoked child rather than relying on ambient NODE_PATH.
+	const gateNodePath = join(process.cwd(), "tools/formal-verification/node_modules");
+	const childEnv = { ...process.env, NODE_PATH: gateNodePath };
 
 	rmSync(DISPOSABLE, { recursive: true, force: true });
 	mkdirSync(DISPOSABLE, { recursive: true });
@@ -252,58 +360,105 @@ function main(): number {
 		}
 		writeFileSync(join(dir, "ctx01c1.context-accounting.dfy"), modelText);
 		writeFileSync(join(dir, "ctx01c1.correspondence-harness.dfy"), harnessText);
-		const translate = spawnSync(
+		const translateArgv = [
 			"dafny",
-			[
-				"translate",
-				"js",
-				"--include-runtime",
-				join(dir, "ctx01c1.correspondence-harness.dfy"),
-				"-o",
-				join(dir, "oracle"),
-			],
-			{ encoding: "utf8" },
-		);
+			"translate",
+			"js",
+			"--include-runtime",
+			join(dir, "ctx01c1.correspondence-harness.dfy"),
+			"-o",
+			join(dir, "oracle"),
+		];
+		const translate = spawnSync(translateArgv[0], translateArgv.slice(1), { encoding: "utf8" });
+		const translateEvidence = captureChild(translateArgv, translate);
 		if (translate.status !== 0) {
+			// ACT-CLINEMM-CTX-01-C5 (B02) — a NONZERO translate is NOT, by itself,
+			// proof detection. Establish the CAUSE: run a genuine verification of
+			// the mutated model and require a substantive verification failure
+			// attributable to the semantic change. Syntax/parse/resolution/tool
+			// failures are an INVALID arm, never a kill.
+			const verifyArgv = ["dafny", "verify", join(dir, "ctx01c1.context-accounting.dfy")];
+			const verify = spawnSync(verifyArgv[0], verifyArgv.slice(1), { encoding: "utf8" });
+			const verifyText = `${verify.stdout ?? ""}${verify.stderr ?? ""}`;
+			const errors = verifierErrors(verifyText);
+			const translateText = `${translate.stdout ?? ""}${translate.stderr ?? ""}`;
+			const substantive = verify.status !== 0 && errors !== null && errors > 0;
+			const outcome: Row["outcome"] = substantive
+				? "PROOF_DETECTED"
+				: isToolFailure(translateText) || isToolFailure(verifyText)
+					? "INVALID_ARM"
+					: "INVALID_ARM";
 			rows.push({
 				id: mutant.id,
 				target: mutant.target,
 				clause: mutant.clause,
 				modelSha256: sha256(modelText),
-				outcome: "PROOF_DETECTED",
+				outcome,
 				exitCode: translate.status,
-				detail: `${(translate.stdout || "").trim()} ${(translate.stderr || "").trim()}`.trim().slice(0, 400),
+				detail: `${substantive ? `verify errors=${errors}` : "translate failure NOT attributable to the semantic change"} | translate[${translateEvidence.stdoutSha}/${translateEvidence.stderrSha}/signal=${translateEvidence.signal ?? "none"}] verify[exit=${verify.status} errors=${errors ?? "UNESTABLISHED"}]`,
+				evidence: { translate: translateEvidence, verify: captureChild(verifyArgv, verify) },
 			});
-			console.log(`${mutant.id}: PROOF_DETECTED (translate exit ${translate.status})`);
+			console.log(
+				`${mutant.id}: ${outcome} (translate exit ${translate.status}, verify errors ${errors ?? "UNESTABLISHED"})`,
+			);
 			continue;
 		}
-		const oracle = spawnSync(process.execPath, [join(dir, "oracle.js")], { encoding: "utf8" });
-		const run = spawnSync(process.execPath, [RUNNER, join(dir, "oracle.js")], { encoding: "utf8" });
+		// The compiled oracle must actually RUN. A nonzero oracle is an invalid
+		// arm, not a behavioural mismatch.
+		const oracleArgv = [process.execPath, join(dir, "oracle.js")];
+		const oracle = spawnSync(oracleArgv[0], oracleArgv.slice(1), { encoding: "utf8", env: childEnv });
+		const oracleEvidence = captureChild(oracleArgv, oracle);
+		const runArgv = [process.execPath, RUNNER, join(dir, "oracle.js")];
+		const run = spawnSync(runArgv[0], runArgv.slice(1), { encoding: "utf8", env: childEnv });
+		const runEvidence = captureChild(runArgv, run);
 		const combined = `${run.stdout || ""}${run.stderr || ""}`;
-		const detected = run.status !== 0;
+		// Registered mismatch evidence: the comparator's own reported counts and
+		// MISMATCH rows — never a bare status code.
+		const comparedMatch = /compared=(\d+)/.exec(combined);
+		const mismatchesMatch = /mismatches=(\d+)/.exec(combined);
+		const compared = comparedMatch === null ? null : Number(comparedMatch[1]);
+		const mismatchCount = mismatchesMatch === null ? null : Number(mismatchesMatch[1]);
+		const hasMismatchRows = /^MISMATCH /m.test(combined);
+		const oracleGateFailed = /ORACLE GATE FAILED/.test(combined);
+		let outcome: Row["outcome"];
+		if (oracle.status !== 0) outcome = "INVALID_ARM";
+		else if (run.status === 0) outcome = "SURVIVED";
+		else if (oracleGateFailed || compared === null || compared === 0) outcome = "INVALID_ARM";
+		else if (mismatchCount !== null && mismatchCount > 0 && hasMismatchRows) outcome = "DIFFERENTIAL_DETECTED";
+		else outcome = "INVALID_ARM";
 		rows.push({
 			id: mutant.id,
 			target: mutant.target,
 			clause: mutant.clause,
 			modelSha256: sha256(modelText),
-			outcome: detected ? "DIFFERENTIAL_DETECTED" : "SURVIVED",
+			outcome,
 			exitCode: run.status,
-			detail: (detected
-				? combined.trim().split("\n").slice(-3).join(" | ")
-				: "correspondence exit 0"
-			).slice(0, 400) + ` [oracle exit ${oracle.status}]`,
+			detail: `${outcome === "DIFFERENTIAL_DETECTED" ? `registered behavioural mismatch: compared=${compared} mismatches=${mismatchCount}` : outcome === "SURVIVED" ? "correspondence exit 0 (survived)" : "not attributable to the semantic change"} | oracle[exit=${oracle.status} signal=${oracleEvidence.signal ?? "none"}] runner[exit=${run.status}]`,
+			evidence: { oracle: oracleEvidence, runner: runEvidence },
 		});
 		console.log(
-			`${mutant.id}: ${detected ? "DIFFERENTIAL_DETECTED" : "SURVIVED"} (runner exit ${run.status}, oracle exit ${oracle.status})`,
+			`${mutant.id}: ${outcome} (runner exit ${run.status}, oracle exit ${oracle.status}, compared=${compared}, mismatches=${mismatchCount})`,
 		);
 	}
 	rmSync(DISPOSABLE, { recursive: true, force: true });
-	const detectedCount = rows.filter((r) => r.outcome !== "SURVIVED").length;
-	const summary = { baselineVerifyExit: baseline.status, total: rows.length, detected: detectedCount, rows };
+	const detectedCount = rows.filter(
+		(r) => r.outcome === "PROOF_DETECTED" || r.outcome === "DIFFERENTIAL_DETECTED",
+	).length;
+	const invalidCount = rows.filter((r) => r.outcome === "INVALID_ARM").length;
+	const summary = {
+		baselineVerifyExit: baseline.status,
+		baselineVerify: baselineEvidence,
+		total: rows.length,
+		detected: detectedCount,
+		invalid: invalidCount,
+		requested: only.length === 0 ? null : only,
+		executed: rows.map((r) => r.id),
+		rows,
+	};
 	const text = JSON.stringify(summary, null, 2);
 	if (outPath) writeFileSync(outPath, `${text}\n`);
-	console.log(`MODEL MUTANTS: ${detectedCount}/${rows.length} detected`);
-	return detectedCount === rows.length ? 0 : 2;
+	console.log(`MODEL MUTANTS: ${detectedCount}/${rows.length} detected (${invalidCount} invalid)`);
+	return detectedCount === rows.length && invalidCount === 0 ? 0 : 2;
 }
 
 if (import.meta.main) {
