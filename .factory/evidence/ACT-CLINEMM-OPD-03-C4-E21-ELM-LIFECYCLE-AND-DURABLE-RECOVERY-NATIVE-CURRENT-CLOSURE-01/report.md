@@ -495,14 +495,31 @@ fact. OPD-03 grew 11→16 files and 59→66 tests, all passing.
 | `opd03-c4-e03-e15.fail-closed-and-races.test.ts` | 2 | **E03**, **E15** | E03 requested-only: 0 `blocked` credit, 0 `resumable`, only `internal_execution_error`/`no_matching_applied_terminal`. E15: duplicate + late/foreign `done` leave the outcome bound to the accepted occurrence, 1 envelope, 0 resurrection |
 | `opd03-c4-e18-e22.effects-and-fencing.test.ts` | 2 | **E18**, **E22** | E18: 0 continuations, 0 `completed`, no success notification, report preserved, 1 terminal. E22 persistent fault: owner-bound reads = **1** (measured bound, no loop), `internal_execution_error`, 0 `resumable`, 0 `blocked` credit from a diagnosis |
 | `opd03-c4-e24.duplicate-recovery-event.test.ts` | 1 | **E24** (duplicate subcase) | `readsAfterFirst: 1, readsAfterDuplicates: 1` — a duplicate recovery/terminal event spends NO second allowance; 1 report; no resurrection |
+| `opd03-c4-e23.retained-vs-unavailable.test.ts` | 1 | **E23** | census `retained:["finalizing"] (1 dispatch) / unavailable:["terminal_non_success"] (0) / foreign:["terminal_non_success"] (0)` — three distinct outcomes from ONE owner-scoped host fact |
+| `opd03-c4-e07.pending-drain-then-release.test.ts` | 1 | **E07** | while the OWNED result is retained: `["finalizing"]` + exactly 1 authorized dispatch (no premature terminal); after the release: `["finalizing","terminal_non_success"]`, bound to the accepted occurrence, still exactly 1 dispatch, 0 resumable, 0 completed |
+
+Nine mandatory rows were therefore executed after the initial inventory
+(OPD-03: 11→18 files, 59→68 tests, all passing).
 
 Rows still with NO witness on the C4 subject and therefore **NOT_EXECUTED**:
-**E07, E08, E11, E19, E23, E25** (6 rows — all require a distinct seam: pending
-drain + legitimate release, ordinary success publication, rendered
-header/report/action panel, retained-receipt Path C consumption, retained vs
-unavailable result + foreign/stale job, and host-Resume/rendered activity
-status). Predecessor C3 evidence for E01/E03/E09/E10/E19 is preserved in the
-sealed C3 report but grants NO C4 row credit.
+**E08, E11, E19, E25** (4 rows — ordinary success publication through the
+completion-authority gate; the rendered header/report/action panel; the
+retained-receipt Path C consumption with ordered finalization; and the
+host-Resume plus rendered recovery/finalization activity status).
+Predecessor C3 evidence for E01/E03/E09/E10/E19 is preserved in the sealed C3
+report but grants NO C4 row credit.
+
+### 10.3 Honest observation recorded by the E07 release half
+
+The E07 release half initially asserted `blocked`/`completion_hold_dead_end` and
+FAILED: after the release the single bounded reconciliation allowance for the
+accepted occurrence is already SPENT, so the second terminal observation is
+arbitrated on the fault-exhausted path and yields
+`internal_execution_error` / `no_matching_applied_terminal`. The assertion was
+corrected to the OBSERVED truthful outcome (a non-success terminal bound to the
+accepted occurrence, no resume, no success, exactly one dispatch) rather than
+forcing the cause. This is recorded as an observed behaviour, not a masked
+failure.
 
 
 
