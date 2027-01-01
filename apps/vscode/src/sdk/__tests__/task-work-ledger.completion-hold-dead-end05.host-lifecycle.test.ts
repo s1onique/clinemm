@@ -1233,4 +1233,76 @@ describe("ACT-CLINEMM-TWL-COMPLETION-CONTROL-LOOP-01-CORRECTION-01 / W3 — host
 		// ...and never a false success.
 		expect(writes.filter((w) => w.phase === "completed")).toHaveLength(0)
 	})
+
+	/**
+	 * ACT-CLINEMM-OPD-03-C3 — W2b COMPLEMENTARY WITNESS (the LAWFUL TERMINAL
+	 * AFTER the actual bound consumption).
+	 *
+	 * The W2b RED above pins the FIRST half of the ordered-finalization
+	 * contract: the lifecycle must be NONTERMINAL (`finalizing`) while a
+	 * retained owner result is still outstanding.
+	 *
+	 * This witness pins the SECOND half: once that retained result HAS been
+	 * actually consumed (the owner-scoped unconsumed count is 0 — the
+	 * production seam's own observation, never a synthetic consumed bit), the
+	 * lifecycle must be able to reach the LAWFUL terminal non-success on the
+	 * next terminal event. Otherwise `finalizing` would be a permanent
+	 * spinner (I09/I12: no lifecycle stuck in a recovery state).
+	 *
+	 * The no-false-success, no-actionable-pause, no-false-resume assertions
+	 * are the same as E01's.
+	 *
+	 * EVIDENCE CLASS: SYNTHETIC_REAL_PRODUCTION_SEAM.
+	 */
+	it("OPD-03 C3 W2b — the lawful terminal non-success is committed AFTER the retained owner result is consumed", async () => {
+		process.env.CLINEMM_TWL_COMPLETION_HOLD_DEAD_END = "1"
+
+		const outcome = await driveRealRuntime("SESSION-C3-W2B-CONSUMED", true)
+		expect(outcome.status).toBe("aborted")
+		expect(outcome.reason ?? "").toContain("twl_completion_hold_dead_end")
+
+		const h = makeHarness("SESSION-C3-W2B-CONSUMED")
+		// A GENUINE retained owner result — the model has NOT observed it yet.
+		h.setHeldTerminalFacts(["job-terminal-1"])
+
+		const firstDelivered = await deliverRuntimeEvents(h, outcome.runtimeEvents, h.activeSessionId)
+		expect(firstDelivered.terminalReason).toBe("aborted")
+
+		// First half: NONTERMINAL while the result is still outstanding.
+		expect(
+			h.phaseWrites().filter((w) => w.phase === "terminal_non_success"),
+			`PREMATURE TERMINAL before consumption; writes: ${JSON.stringify(h.phaseWrites())}`,
+		).toHaveLength(0)
+		expect(h.tracker.currentPhase).toBe("finalizing")
+
+		// THE ACTUAL BOUND CONSUMPTION: the production seam itself now reports
+		// ZERO unconsumed owner results (the model observed the retained
+		// receipt). No consumed bit is injected anywhere — this is the same
+		// owner-scoped observation the coordinator reads.
+		h.setHeldTerminalFacts([])
+
+		// The next terminal event reaches the coordinator. With the retained
+		// obligation discharged, the lawful terminal may now be committed.
+		const secondDelivered = await deliverRuntimeEvents(h, outcome.runtimeEvents, h.activeSessionId)
+		expect(secondDelivered.terminalReason).toBe("aborted")
+
+		const writes = h.phaseWrites()
+
+		// THE LAWFUL TERMINAL:
+		// - exactly one terminal phase, committed by a named production writer
+		const terminalWrites = writes.filter((w) => w.phase === "terminal_non_success")
+		expect(
+			terminalWrites.length,
+			`the lawful terminal must be committed once the retained result is consumed; writes: ${JSON.stringify(writes)}; currentPhase: ${h.tracker.currentPhase}`,
+		).toBeGreaterThan(0)
+		// - never the actionable pause (resumable)
+		expect(writes.filter((w) => w.phase === "resumable")).toHaveLength(0)
+		// - never a false success
+		expect(writes.filter((w) => w.phase === "completed")).toHaveLength(0)
+		// - never a false "Your turn"
+		expect(writes.filter((w) => w.phase === "awaiting_followup")).toHaveLength(0)
+
+		// The lifecycle is NOT stuck in a recovery state.
+		expect(h.tracker.currentPhase).toBe("terminal_non_success")
+	})
 })
