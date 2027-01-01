@@ -1,0 +1,12 @@
+mutants/opd02_m16.leak_unbounded_prose.dfy(24,2): Error: a postcondition could not be proved on this return path
+   |
+24 |   { }
+   |   ^
+
+mutants/opd02_m16.leak_unbounded_prose.dfy(23,12): Related location: this is the postcondition that could not be proved
+   |
+23 |     ensures !ProjectDetailM16(d, raw).UnboundedProseM16?
+   |             ^
+
+
+Dafny program verifier finished with 0 verified, 1 error

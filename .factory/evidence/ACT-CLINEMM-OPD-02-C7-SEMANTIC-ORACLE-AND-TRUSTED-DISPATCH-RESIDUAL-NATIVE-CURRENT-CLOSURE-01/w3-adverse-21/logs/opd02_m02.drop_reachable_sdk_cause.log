@@ -1,0 +1,12 @@
+mutants/opd02_m02.drop_reachable_sdk_cause.dfy(20,2): Error: a postcondition could not be proved on this return path
+   |
+20 |   { }
+   |   ^
+
+mutants/opd02_m02.drop_reachable_sdk_cause.dfy(19,62): Related location: this is the postcondition that could not be proved
+   |
+19 |     ensures DecideRuntimeHookM2(RTwlWorkPlaneAdmissionDenied) == Caused(TwlWorkPlaneAdmissionDenied)
+   |                                                               ^^
+
+
+Dafny program verifier finished with 0 verified, 1 error

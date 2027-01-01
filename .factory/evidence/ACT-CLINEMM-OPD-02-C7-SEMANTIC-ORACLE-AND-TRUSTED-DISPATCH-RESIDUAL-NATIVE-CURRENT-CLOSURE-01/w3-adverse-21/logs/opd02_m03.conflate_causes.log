@@ -1,0 +1,12 @@
+mutants/opd02_m03.conflate_causes.dfy(21,2): Error: a postcondition could not be proved on this return path
+   |
+21 |   { }
+   |   ^
+
+mutants/opd02_m03.conflate_causes.dfy(19,74): Related location: this is the postcondition that could not be proved
+   |
+19 |     ensures DecideTerminalAuthorityM3(RStagnationReconnaissanceExhausted) ==
+   |                                                                           ^^
+
+
+Dafny program verifier finished with 0 verified, 1 error

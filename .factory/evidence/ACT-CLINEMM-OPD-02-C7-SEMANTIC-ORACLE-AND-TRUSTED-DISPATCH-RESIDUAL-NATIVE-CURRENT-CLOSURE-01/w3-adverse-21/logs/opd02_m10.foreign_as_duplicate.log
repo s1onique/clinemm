@@ -1,0 +1,12 @@
+mutants/opd02_m10.foreign_as_duplicate.dfy(19,2): Error: a postcondition could not be proved on this return path
+   |
+19 |   { }
+   |   ^
+
+mutants/opd02_m10.foreign_as_duplicate.dfy(18,44): Related location: this is the postcondition that could not be proved
+   |
+18 |     ensures AcquireEvidenceM10(snaps, s, o) == EvidenceNone
+   |                                             ^^
+
+
+Dafny program verifier finished with 1 verified, 1 error

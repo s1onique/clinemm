@@ -1,0 +1,12 @@
+mutants/opd02_m08.use_latest_not_expected.dfy(19,2): Error: a postcondition could not be proved on this return path
+   |
+19 |   { }
+   |   ^
+
+mutants/opd02_m08.use_latest_not_expected.dfy(18,43): Related location: this is the postcondition that could not be proved
+   |
+18 |     ensures AcquireEvidenceM8(snaps, s, o) == EvidenceNone
+   |                                            ^^
+
+
+Dafny program verifier finished with 2 verified, 1 error

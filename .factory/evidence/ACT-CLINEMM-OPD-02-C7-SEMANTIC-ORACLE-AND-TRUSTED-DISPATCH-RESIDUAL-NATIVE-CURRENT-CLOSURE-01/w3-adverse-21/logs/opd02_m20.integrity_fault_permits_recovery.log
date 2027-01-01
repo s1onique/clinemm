@@ -1,0 +1,12 @@
+mutants/opd02_m20.integrity_fault_permits_recovery.dfy(19,2): Error: a postcondition could not be proved on this return path
+   |
+19 |   { }
+   |   ^
+
+mutants/opd02_m20.integrity_fault_permits_recovery.dfy(18,12): Related location: this is the postcondition that could not be proved
+   |
+18 |     ensures !RecoveryAuthorizedM20(phase, d)
+   |             ^
+
+
+Dafny program verifier finished with 0 verified, 1 error

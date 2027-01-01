@@ -1,0 +1,12 @@
+mutants/opd02_m04.accept_request_only.dfy(21,2): Error: a postcondition could not be proved on this return path
+   |
+21 |   { }
+   |   ^
+
+mutants/opd02_m04.accept_request_only.dfy(19,81): Related location: this is the postcondition that could not be proved
+   |
+19 |     ensures DecideAppliedM4(AppliedEvidence(SfAborted, OfOtherOutcome, o, a, r)) ==
+   |                                                                                  ^^
+
+
+Dafny program verifier finished with 0 verified, 1 error

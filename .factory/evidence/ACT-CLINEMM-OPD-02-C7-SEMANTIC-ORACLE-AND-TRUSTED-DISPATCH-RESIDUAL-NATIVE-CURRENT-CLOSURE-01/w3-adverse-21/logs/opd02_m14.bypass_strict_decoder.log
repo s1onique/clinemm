@@ -1,0 +1,12 @@
+mutants/opd02_m14.bypass_strict_decoder.dfy(22,2): Error: a postcondition could not be proved on this return path
+   |
+22 |   { }
+   |   ^
+
+mutants/opd02_m14.bypass_strict_decoder.dfy(21,44): Related location: this is the postcondition that could not be proved
+   |
+21 |     ensures DecodeWireM14(WireUnknownShape) == DiagnosisIntegrityFault(KernelExecutionFailure)
+   |                                             ^^
+
+
+Dafny program verifier finished with 0 verified, 1 error

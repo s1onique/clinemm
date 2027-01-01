@@ -1,0 +1,12 @@
+mutants/opd02_m17.publish_reason_asynchronously.dfy(18,2): Error: a postcondition could not be proved on this return path
+   |
+18 |   { }
+   |   ^
+
+mutants/opd02_m17.publish_reason_asynchronously.dfy(17,32): Related location: this is the postcondition that could not be proved
+   |
+17 |     ensures PublishM17(w, h, e) == Resumable(Decide(w, h, e))
+   |                                 ^^
+
+
+Dafny program verifier finished with 0 verified, 1 error

@@ -1,0 +1,12 @@
+mutants/opd02_m21.collapse_hold_reason.dfy(19,2): Error: a postcondition could not be proved on this return path
+   |
+19 |   { }
+   |   ^
+
+mutants/opd02_m21.collapse_hold_reason.dfy(17,49): Related location: this is the postcondition that could not be proved
+   |
+17 |     ensures HoldReasonOfM21(HtOwnerStillRunning) == HoldOwnerStillRunning
+   |                                                  ^^
+
+
+Dafny program verifier finished with 0 verified, 1 error

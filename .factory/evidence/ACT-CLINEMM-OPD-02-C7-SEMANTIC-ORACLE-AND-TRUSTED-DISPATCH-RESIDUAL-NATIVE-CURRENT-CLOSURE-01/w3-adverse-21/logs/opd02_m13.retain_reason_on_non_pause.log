@@ -1,0 +1,12 @@
+mutants/opd02_m13.retain_reason_on_non_pause.dfy(19,2): Error: a postcondition could not be proved on this return path
+   |
+19 |   { }
+   |   ^
+
+mutants/opd02_m13.retain_reason_on_non_pause.dfy(18,12): Related location: this is the postcondition that could not be proved
+   |
+18 |     ensures !CarriesDiagnosisM13(ActiveOrTerminal)
+   |             ^
+
+
+Dafny program verifier finished with 0 verified, 1 error

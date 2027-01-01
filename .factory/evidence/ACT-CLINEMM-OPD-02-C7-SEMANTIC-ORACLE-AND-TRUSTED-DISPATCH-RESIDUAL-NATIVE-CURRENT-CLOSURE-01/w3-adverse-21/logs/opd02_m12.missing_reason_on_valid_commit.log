@@ -1,0 +1,17 @@
+mutants/opd02_m12.missing_reason_on_valid_commit.dfy(27,2): Error: a postcondition could not be proved on this return path
+   |
+27 |   { }
+   |   ^
+
+mutants/opd02_m12.missing_reason_on_valid_commit.dfy(26,31): Related location: this is the postcondition that could not be proved
+   |
+26 |     ensures CarriesDiagnosisM12(p)
+   |                                ^
+
+mutants/opd02_m12.missing_reason_on_valid_commit.dfy(19,36): Related location: this proposition could not be proved
+   |
+19 |     case ResumableNoDiagnosisM12 => false
+   |                                     ^^^^^
+
+
+Dafny program verifier finished with 0 verified, 1 error

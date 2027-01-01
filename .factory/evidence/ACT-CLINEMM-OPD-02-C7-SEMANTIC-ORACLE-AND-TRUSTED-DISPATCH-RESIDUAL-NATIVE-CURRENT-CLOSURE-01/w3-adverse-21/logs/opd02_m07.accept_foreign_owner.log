@@ -1,0 +1,12 @@
+mutants/opd02_m07.accept_foreign_owner.dfy(21,2): Error: a postcondition could not be proved on this return path
+   |
+21 |   { }
+   |   ^
+
+mutants/opd02_m07.accept_foreign_owner.dfy(20,43): Related location: this is the postcondition that could not be proved
+   |
+20 |     ensures AcquireEvidenceM7(snaps, s, o) == EvidenceNone
+   |                                            ^^
+
+
+Dafny program verifier finished with 2 verified, 1 error

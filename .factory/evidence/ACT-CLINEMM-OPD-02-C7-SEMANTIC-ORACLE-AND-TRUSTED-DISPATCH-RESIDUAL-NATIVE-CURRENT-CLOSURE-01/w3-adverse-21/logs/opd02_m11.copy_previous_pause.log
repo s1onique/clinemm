@@ -1,0 +1,12 @@
+mutants/opd02_m11.copy_previous_pause.dfy(22,2): Error: a postcondition could not be proved on this return path
+   |
+22 |   { }
+   |   ^
+
+mutants/opd02_m11.copy_previous_pause.dfy(20,54): Related location: this is the postcondition that could not be proved
+   |
+20 |     ensures DecideRuntimeM11(EvidenceIdentityMissing) ==
+   |                                                       ^^
+
+
+Dafny program verifier finished with 0 verified, 1 error

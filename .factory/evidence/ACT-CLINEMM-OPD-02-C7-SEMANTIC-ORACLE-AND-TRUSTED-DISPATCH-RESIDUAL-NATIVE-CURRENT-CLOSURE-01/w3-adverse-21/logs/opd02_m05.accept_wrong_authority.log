@@ -1,0 +1,12 @@
+mutants/opd02_m05.accept_wrong_authority.dfy(21,2): Error: a postcondition could not be proved on this return path
+   |
+21 |   { }
+   |   ^
+
+mutants/opd02_m05.accept_wrong_authority.dfy(19,98): Related location: this is the postcondition that could not be proved
+   |
+19 |     ensures DecideTripleM5(ORuntimeControlledStop, AOtherAuthority, RStagnationRecoveryExhausted) ==
+   |                                                                                                   ^^
+
+
+Dafny program verifier finished with 0 verified, 1 error

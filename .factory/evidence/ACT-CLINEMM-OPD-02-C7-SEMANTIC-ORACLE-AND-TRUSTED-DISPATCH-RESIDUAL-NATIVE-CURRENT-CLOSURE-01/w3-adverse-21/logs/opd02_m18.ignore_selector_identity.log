@@ -1,0 +1,12 @@
+mutants/opd02_m18.ignore_selector_identity.dfy(19,2): Error: a postcondition could not be proved on this return path
+   |
+19 |   { }
+   |   ^
+
+mutants/opd02_m18.ignore_selector_identity.dfy(18,44): Related location: this is the postcondition that could not be proved
+   |
+18 |     ensures SelectDiagnosisM18(sel, car, d) == DiagnosisIntegrityFault(PublicationIdentityMismatch)
+   |                                             ^^
+
+
+Dafny program verifier finished with 0 verified, 1 error
