@@ -4513,7 +4513,7 @@ export class Controller {
 					)
 				})
 			},
-			setTurnPhase: (phase, anchorTs, writerId, interruptionOccurrence, holdReason, terminalOutcome) =>
+			setTurnPhase: (phase, anchorTs, writerId, interruptionOccurrence, holdReason, terminalOutcome) => {
 				this.turnStateTracker.setWithWriter(
 					phase,
 					anchorTs,
@@ -4524,7 +4524,17 @@ export class Controller {
 						holdReason,
 						terminalOutcome,
 					),
-				),
+				)
+				// ACT-CLINEMM-OPD-03-C3 — W2c: make the TERMINAL disposition
+				// DURABLE so the host Resume guard can reject a same-occurrence
+				// resume after a restart / history reopen (the committed phase
+				// itself is process-local). Fire-and-forget and REPORTED: a
+				// failing disk must never block the lifecycle commit, and a
+				// failure is logged rather than represented as a persist.
+				if (phase === "terminal_non_success" && terminalOutcome !== undefined) {
+					this.persistTerminalDisposition(terminalOutcome, interruptionOccurrence)
+				}
+			},
 			getTurnPhase: () => this.turnStateTracker.currentPhase,
 			// ACT-CLINEMM-EAC-07-C1-CONTINUATION-02 (W1): CONNECT the coordinator's
 			// own completion-authority decision to the production durable recorder.
@@ -6749,6 +6759,46 @@ export class Controller {
 			return CLOUD_SESSION_MODE
 		}
 		return this.stateManager.getGlobalSettingsKey("mode") === "plan" ? "plan" : "act"
+	}
+
+	/**
+	 * ACT-CLINEMM-OPD-03-C3 — W2c: persist the DURABLE terminal non-success
+	 * disposition on the task's history record.
+	 *
+	 * The committed turn phase is process-local, so this durable record is what
+	 * the host Resume guard (`SdkTaskStartCoordinator.reinitExistingTaskFromId`)
+	 * consults after a restart / history reopen. It carries the SAME typed
+	 * facts as the live `TerminalOutcome` commit (disposition, cause,
+	 * occurrence) — never a lossy label.
+	 *
+	 * FIRE-AND-FORGET and REPORTED: a failing disk must never block the
+	 * lifecycle commit, and a failure is logged rather than represented as a
+	 * successful persist.
+	 */
+	private persistTerminalDisposition(
+		outcome: import("@shared/ExtensionMessage").TerminalOutcome,
+		interruptionOccurrence: string | undefined,
+	): void {
+		const taskId = this.task?.taskId ?? this.sessions.getActiveSession()?.sessionId
+		if (taskId === undefined) return
+		const historyItem = this.stateManager.getGlobalStateKey("taskHistory")?.find((item) => item.id === taskId)
+		if (historyItem === undefined) return
+		const occurrence = outcome.occurrence ?? interruptionOccurrence
+		const next: import("@shared/HistoryItem").HistoryItem = {
+			...historyItem,
+			terminalDisposition: {
+				kind: "terminal_non_success",
+				disposition: outcome.disposition,
+				cause: outcome.cause,
+				...(occurrence !== undefined ? { occurrence } : {}),
+				recordedAt: Date.now(),
+			},
+		}
+		void this.taskHistory.updateTaskHistoryItem(next).catch((error) => {
+			Logger.warn(
+				`[OPD-03-C3] could not persist the terminal disposition for ${taskId}: ${error instanceof Error ? error.message : String(error)}`,
+			)
+		})
 	}
 
 	async reinitExistingTaskFromId(taskId: string): Promise<void> {

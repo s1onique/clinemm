@@ -731,6 +731,34 @@ export class SdkTaskStartCoordinator {
 	}
 
 	async reinitExistingTaskFromId(taskId: string): Promise<void> {
+		// ACT-CLINEMM-OPD-03-C3 — W2c: HOST RESUME GUARD.
+		//
+		// A TERMINAL NON-SUCCESS occurrence must NOT be resumed. The committed
+		// turn phase is process-local (TurnStateTracker), so this DURABLE
+		// disposition on the task record is the authority the host consults
+		// after a restart / history reopen — including when a stale frontend
+		// or a direct control request asks for the resume (I07, E12).
+		//
+		// The rejection happens BEFORE the operation token is taken and BEFORE
+		// `clearTaskForOperation`, so a rejected resume performs NO launch, NO
+		// tool dispatch and NO ledger / shared-state mutation.
+		//
+		// Deliberately NARROW: ordinary new tasks, a task stopped at a genuinely
+		// actionable pause, and a lawful success carry NO such disposition and
+		// keep their incumbent resume semantics unchanged. A separately
+		// authorized new task/occurrence with a fresh identity is likewise not
+		// blocked by this record.
+		const guardedHistoryItem = await this.options.taskHistory.findHistoryItem(taskId)
+		const durableTerminal = guardedHistoryItem?.terminalDisposition
+		if (durableTerminal?.kind === "terminal_non_success") {
+			Logger.warn(
+				`[SdkController] reinitExistingTaskFromId(${taskId}): REFUSED — the last accepted occurrence is a TERMINAL NON-SUCCESS ` +
+					`(${durableTerminal.disposition}: ${durableTerminal.cause}` +
+					`${durableTerminal.occurrence !== undefined ? `; occurrence=${durableTerminal.occurrence}` : ""}). ` +
+					`A same-occurrence Resume is rejected before any launch.`,
+			)
+			return
+		}
 		// ACT-CLINEMM-TASK-CONTROL-LIVENESS01-FIX01: capture the originating
 		// task-operation token at entry; internal `clearTask()` inherits it.
 		const operationToken = this.options.taskOperationFence.begin()

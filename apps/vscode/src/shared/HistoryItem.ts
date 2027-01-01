@@ -65,6 +65,55 @@ export type HistoryItem = {
 	 * would fabricate continuity across a restart.
 	 */
 	duration?: TaskDurationPersistence
+
+	/**
+	 * ACT-CLINEMM-OPD-03-C3 — W2c: the DURABLE TERMINAL DISPOSITION of this
+	 * task's last accepted occurrence.
+	 *
+	 * OPTIONAL. Its ABSENCE means "no OPD-03 terminal non-success was ever
+	 * recorded for this task" — a legacy record, a task that ended in lawful
+	 * success, or one stopped at a genuinely actionable pause. Consumers MUST
+	 * NOT infer any disposition from the absence.
+	 *
+	 * WHY THIS EXISTS: the committed turn phase lives in the process-local
+	 * `TurnStateTracker`, so a host Resume (`reinitExistingTaskFromId`, which
+	 * runs after a restart / history reopen) cannot consult it. Without a
+	 * durable record the host would LAUNCH a new execution quantum for an
+	 * occurrence whose lifecycle is already TERMINAL (I07/I08).
+	 *
+	 * ONLY the OPD-03 terminal non-success is recorded here: it is the one
+	 * disposition that forbids a same-occurrence resume. Lawful success, a
+	 * genuinely actionable pause, ordinary new tasks and a separately
+	 * authorized successor are NOT represented here and keep their incumbent
+	 * resume semantics unchanged.
+	 */
+	terminalDisposition?: PersistedTerminalDisposition
+}
+
+/**
+ * ACT-CLINEMM-OPD-03-C3 — W2c: the persisted form of a TERMINAL NON-SUCCESS
+ * disposition.
+ *
+ * It mirrors the typed `TerminalOutcome` that travels with the committed
+ * `terminal_non_success` phase, so the durable record and the live commit
+ * carry the SAME typed facts (disposition, cause, occurrence) rather than a
+ * lossy label.
+ */
+export type PersistedTerminalDisposition = {
+	/** Closed discriminator: only the OPD-03 terminal non-success is persisted. */
+	kind: "terminal_non_success"
+	/** The typed non-success disposition exactly as committed to the TurnState. */
+	disposition: "blocked" | "internal_execution_error"
+	/** The closed cause token the applied decision was bound to. */
+	cause: string
+	/**
+	 * The exact accepted execution occurrence the terminal was committed for,
+	 * when the coordinator could bind one. It is the identity a same-occurrence
+	 * resume is rejected against.
+	 */
+	occurrence?: string
+	/** Wall-clock ms when the disposition was recorded. */
+	recordedAt: number
 }
 
 /**
