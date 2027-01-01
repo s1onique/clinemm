@@ -1,0 +1,130 @@
+[0m[2m[35m$[0m [2m[1mvitest run --config vitest.config.ts "src/sdk/__tests__/opd03-c5-r1r2r3.production-recovery-red.test.ts"[0m
+(node:39486) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /Volumes/UserData/Users/chistyakov/Projects/SPbNIX/clinemm-review/apps/vscode
+
+(node:39507) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+stdout | src/sdk/__tests__/opd03-c5-r1r2r3.production-recovery-red.test.ts > ACT-CLINEMM-OPD-03-C5 — genuine pre-repair production REDs (P0-A/B/C) > C5-A RED: the PRODUCTION SdkController composition supplies NO owner-bound operational applied-stop provider
+C5_A_PRODUCTION_COMPOSITION {"productionSuppliesProvider":false,"coordinatorDeclaresOption":true}
+
+stderr | src/sdk/__tests__/opd03-c5-r1r2r3.production-recovery-red.test.ts > ACT-CLINEMM-OPD-03-C5 — genuine pre-repair production REDs (P0-A/B/C) > C5-A RED: with the production-shaped composition a committed runtime applied-stop fact is never observed
+Compiled in DEV mode. Follow the advice at https://elm-lang.org/0.19.2/optimize for better performance and smaller assets.
+
+stdout | src/sdk/__tests__/opd03-c5-r1r2r3.production-recovery-red.test.ts > ACT-CLINEMM-OPD-03-C5 — genuine pre-repair production REDs (P0-A/B/C) > C5-A RED: with the production-shaped composition a committed runtime applied-stop fact is never observed
+C5_A_UNOBSERVED {"turnAppliedStopRetained":true,"acceptedOccurrence":"run-opd03-c5-accepted-owner","phaseWrites":[{"phase":"terminal_non_success","writerId":"session-event-turn-complete-terminal-non-success","terminalOutcome":{"kind":"terminal_non_success","disposition":"internal_execution_error","cause":"no_matching_applied_terminal","occurrence":"run-opd03-c5-accepted-owner"}}],"finalPhase":"terminal_non_success","reservationWrites":null}
+
+stdout | src/sdk/__tests__/opd03-c5-r1r2r3.production-recovery-red.test.ts > ACT-CLINEMM-OPD-03-C5 — genuine pre-repair production REDs (P0-A/B/C) > C5-B1 RED: the reservation is an unacknowledged cache write (500 ms debounce) that outruns the effect
+C5_B1_DEBOUNCE {"stateManagerDebounceMs":500,"coordinatorDeadlineMs":250,"cacheUpdated":false,"durableAfterDeadline":false}
+
+stdout | src/sdk/__tests__/opd03-c5-r1r2r3.production-recovery-red.test.ts > ACT-CLINEMM-OPD-03-C5 — genuine pre-repair production REDs (P0-A/B/C) > C5-B2 RED: after >100 occurrences `retiredCount > 0` poisons a GENUINELY FRESH independent owner
+C5_B2_POISON {"freshOwner":"run-opd03-c5-fresh-independent-owner","phaseWrites":[{"phase":"terminal_non_success","writerId":"session-event-turn-complete-terminal-non-success","terminalOutcome":{"kind":"terminal_non_success","disposition":"internal_execution_error","cause":"no_matching_applied_terminal","occurrence":"run-opd03-c5-fresh-independent-owner"}}],"finalPhase":"terminal_non_success","cacheAfter":{"v":2,"retained":["run-opd03-c5-old-0","run-opd03-c5-old-1","run-opd03-c5-old-2","run-opd03-c5-old-3","run-opd03-c5-old-4","run-opd03-c5-old-5","run-opd03-c5-old-6","run-opd03-c5-old-7","run-opd03-c5-old-8","run-opd03-c5-old-9","run-opd03-c5-old-10","run-opd03-c5-old-11","run-opd03-c5-old-12","run-opd03-c5-old-13","run-opd03-c5-old-14","run-opd03-c5-old-15","run-opd03-c5-old-16","run-opd03-c5-old-17","run-opd03-c5-old-18","run-opd03-c5-old-19","run-opd03-c5-old-20","run-opd03-c5-old-21","run-opd03-c5-old-22","run-opd03-c5-old-23","run-opd03-c5-old-24","run-opd03-c5-old-25","run-opd03-c5-old-26","run-opd03-c5-old-27","run-opd03-c5-old-28","run-opd03-c5-old-29","run-opd03-c5-old-30","run-opd03-c5-old-31","run-opd03-c5-old-32","run-opd03-c5-old-33","run-opd03-c5-old-34","run-opd03-c5-old-35","run-opd03-c5-old-36","run-opd03-c5-old-37","run-opd03-c5-old-38","run-opd03-c5-old-39","run-opd03-c5-old-40","run-opd03-c5-old-41","run-opd03-c5-old-42","run-opd03-c5-old-43","run-opd03-c5-old-44","run-opd03-c5-old-45","run-opd03-c5-old-46","run-opd03-c5-old-47","run-opd03-c5-old-48","run-opd03-c5-old-49","run-opd03-c5-old-50","run-opd03-c5-old-51","run-opd03-c5-old-52","run-opd03-c5-old-53","run-opd03-c5-old-54","run-opd03-c5-old-55","run-opd03-c5-old-56","run-opd03-c5-old-57","run-opd03-c5-old-58","run-opd03-c5-old-59","run-opd03-c5-old-60","run-opd03-c5-old-61","run-opd03-c5-old-62","run-opd03-c5-old-63","run-opd03-c5-old-64","run-opd03-c5-old-65","run-opd03-c5-old-66","run-opd03-c5-old-67","run-opd03-c5-old-68","run-opd03-c5-old-69","run-opd03-c5-old-70","run-opd03-c5-old-71","run-opd03-c5-old-72","run-opd03-c5-old-73","run-opd03-c5-old-74","run-opd03-c5-old-75","run-opd03-c5-old-76","run-opd03-c5-old-77","run-opd03-c5-old-78","run-opd03-c5-old-79","run-opd03-c5-old-80","run-opd03-c5-old-81","run-opd03-c5-old-82","run-opd03-c5-old-83","run-opd03-c5-old-84","run-opd03-c5-old-85","run-opd03-c5-old-86","run-opd03-c5-old-87","run-opd03-c5-old-88","run-opd03-c5-old-89","run-opd03-c5-old-90","run-opd03-c5-old-91","run-opd03-c5-old-92","run-opd03-c5-old-93","run-opd03-c5-old-94","run-opd03-c5-old-95","run-opd03-c5-old-96","run-opd03-c5-old-97","run-opd03-c5-old-98","run-opd03-c5-old-99"],"retiredCount":3}}
+
+stdout | src/sdk/__tests__/opd03-c5-r1r2r3.production-recovery-red.test.ts > ACT-CLINEMM-OPD-03-C5 — genuine pre-repair production REDs (P0-A/B/C) > C5-C RED: TS reserves and schedules BEFORE the compiled Elm decision, and Elm `admit_reconciliation` is a no-op
+C5_C_ORDER {"reservesInTs":true,"schedulesInTs":true,"consultsElmBeforeReserving":false}
+
+ ❯ src/sdk/__tests__/opd03-c5-r1r2r3.production-recovery-red.test.ts (5 tests | 5 failed) 152ms
+     × C5-A RED: the PRODUCTION SdkController composition supplies NO owner-bound operational applied-stop provider 7ms
+     × C5-A RED: with the production-shaped composition a committed runtime applied-stop fact is never observed 75ms
+     × C5-B1 RED: the reservation is an unacknowledged cache write (500 ms debounce) that outruns the effect 2ms
+     × C5-B2 RED: after >100 occurrences `retiredCount > 0` poisons a GENUINELY FRESH independent owner 65ms
+     × C5-C RED: TS reserves and schedules BEFORE the compiled Elm decision, and Elm `admit_reconciliation` is a no-op 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/opd03-c5-r1r2r3.production-recovery-red.test.ts > ACT-CLINEMM-OPD-03-C5 — genuine pre-repair production REDs (P0-A/B/C) > C5-A RED: the PRODUCTION SdkController composition supplies NO owner-bound operational applied-stop provider
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/sdk/__tests__/opd03-c5-r1r2r3.production-recovery-red.test.ts:218:61
+    216|    })}`,
+    217|   )
+    218|   expect(block.includes("readOwnedOperationalAppliedStop")).toBe(true)
+       |                                                             ^
+    219|  })
+    220|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/sdk/__tests__/opd03-c5-r1r2r3.production-recovery-red.test.ts > ACT-CLINEMM-OPD-03-C5 — genuine pre-repair production REDs (P0-A/B/C) > C5-A RED: with the production-shaped composition a committed runtime applied-stop fact is never observed
+AssertionError: expected 'internal_execution_error' to be 'blocked' // Object.is equality
+
+Expected: "blocked"
+Received: "internal_execution_error"
+
+ ❯ src/sdk/__tests__/opd03-c5-r1r2r3.production-recovery-red.test.ts:254:53
+    252|   const terminal = h.phaseWrites().filter((w) => w.phase === "terminal…
+    253|   expect(terminal.length).toBe(1)
+    254|   expect(terminal[0]?.terminalOutcome?.disposition).toBe("blocked")
+       |                                                     ^
+    255|   expect(terminal[0]?.terminalOutcome?.cause).toBe("completion_hold_de…
+    256|  })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/sdk/__tests__/opd03-c5-r1r2r3.production-recovery-red.test.ts > ACT-CLINEMM-OPD-03-C5 — genuine pre-repair production REDs (P0-A/B/C) > C5-B1 RED: the reservation is an unacknowledged cache write (500 ms debounce) that outruns the effect
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/sdk/__tests__/opd03-c5-r1r2r3.production-recovery-red.test.ts:280:47
+    278|   store.dispose()
+    279|   // RED: the durable record is NOT on disk at the effect boundary.
+    280|   expect(disk.has(RECONCILIATION_BUDGET_KEY)).toBe(true)
+       |                                               ^
+    281|  })
+    282|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/sdk/__tests__/opd03-c5-r1r2r3.production-recovery-red.test.ts > ACT-CLINEMM-OPD-03-C5 — genuine pre-repair production REDs (P0-A/B/C) > C5-B2 RED: after >100 occurrences `retiredCount > 0` poisons a GENUINELY FRESH independent owner
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/sdk/__tests__/opd03-c5-r1r2r3.production-recovery-red.test.ts:312:52
+    310|   // key, so the genuinely fresh owner never gets its own allowance re…
+    311|   const recorded = store.cache.get(RECONCILIATION_BUDGET_KEY) as { ret…
+    312|   expect(recorded?.retained?.includes(freshOwner)).toBe(true)
+       |                                                    ^
+    313|  })
+    314|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/sdk/__tests__/opd03-c5-r1r2r3.production-recovery-red.test.ts > ACT-CLINEMM-OPD-03-C5 — genuine pre-repair production REDs (P0-A/B/C) > C5-C RED: TS reserves and schedules BEFORE the compiled Elm decision, and Elm `admit_reconciliation` is a no-op
+AssertionError: expected -1 to be greater than -1
+ ❯ src/sdk/__tests__/opd03-c5-r1r2r3.production-recovery-red.test.ts:338:68
+    336|   // RED: the reservation and the scheduling happen in TypeScript with…
+    337|   // compiled Elm lifecycle decision consulted first.
+    338|   expect(resolveBody.indexOf("resolveLifecycleDecisionForWriter")).toB…
+       |                                                                    ^
+    339|   expect(resolveBody).toContain("this.recordReconciliationAttempt(expe…
+    340|   expect(resolveBody).toContain("setTimeout(() => {")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed (5)
+   Start at  20:33:39
+   Duration  4.05s (transform 2.71s, setup 2.91s, import 917ms, tests 152ms, environment 0ms)
+
+[0m[31merror[0m[2m:[0m script [1m"test:vitest"[0m exited with code 1[0m
