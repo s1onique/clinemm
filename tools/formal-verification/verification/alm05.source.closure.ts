@@ -124,6 +124,21 @@ export const ALM05_SOURCE_CLOSURE: readonly Alm05SourceClosureEntry[] = [
 	{ path: "apps/vscode/webview-ui/src/components/chat/__tests__/alm05c6.genuine-host-decision-refused-row.json", role: "renderer-fixture:c6-genuine-row" },
 	{ path: "apps/vscode/webview-ui/src/components/chat/__tests__/alm05c6.genuine-host-decision-renderer.test.tsx", role: "renderer-witness:c6-genuine-renderer" },
 	{ path: "sdk/packages/agents/src/alm05.policy-refusal.test.ts", role: "shared-runtime-witness:policy-refusal" },
+
+	// ---- C10/W2 — the executed C10 witness, fixture and producer inputs --------
+	// These are load-bearing inputs of the joined correspondence run: the W1d
+	// observation producer and its controls, and the W2a-W2f witnesses that
+	// actually emit the per-cell observations. C9 declared 55 paths and C10/R1
+	// widened that to 76 without these, so the closure was not yet complete.
+	{ path: "tools/formal-verification/verification/alm05.observation.producer.ts", role: "observation-producer" },
+	{ path: "tools/formal-verification/status/alm05.observation.producer.test.ts", role: "observation-producer-controls" },
+	{ path: "tools/formal-verification/status/alm05c10.e-q05.witness.test.ts", role: "qualification-witness:c10-e-q05" },
+	{ path: "apps/vscode/src/sdk/__tests__/alm05c10.w2b.q06b-c.witness.test.ts", role: "qualification-witness:c10-r-q06b-q06c" },
+	{ path: "apps/vscode/src/sdk/__tests__/alm05c10.w2e.q14-admitted-unknown-exec.witness.test.ts", role: "qualification-witness:c10-r-q14" },
+	{ path: "apps/vscode/src/sdk/__tests__/alm05c10.w2f.q15-refusal-renderer.witness.test.ts", role: "qualification-witness:c10-r-q15" },
+	{ path: "apps/vscode/webview-ui/src/components/chat/__tests__/alm05c10.w2f.refused-command-renderer.test.tsx", role: "renderer-witness:c10-r-q15" },
+	{ path: "apps/vscode/webview-ui/src/components/chat/__tests__/alm05c10.w2f.refused-command-row.run_commands.json", role: "renderer-fixture:c10-r-q15-run-commands" },
+	{ path: "apps/vscode/webview-ui/src/components/chat/__tests__/alm05c10.w2f.refused-command-row.execute_command.json", role: "renderer-fixture:c10-r-q15-execute-command" },
 ] as const
 
 /** The canonical closure paths, in order. */

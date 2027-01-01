@@ -109,11 +109,11 @@ describe("ALM-05 C9 W4/R3 — canonical closure and roster consistency", () => {
 		// summary, correspondence witness, content validator) and the remaining
 		// registered ALM-05 receiving/renderer witnesses — 21 further load-bearing
 		// paths beyond the C9 closure of 55.
-		expect(ALM05_SOURCE_CLOSURE_PATHS.length).toBe(76)
+		expect(ALM05_SOURCE_CLOSURE_PATHS.length).toBe(85)
 		expect(ALM05_C8_COMPOSED_ROSTER_PATHS.length).toBe(35)
 		expect(ALM05_C8_CORRESPONDENCE_ROSTER_PATHS.length).toBe(6)
-		expect(alm05AddedSinceC8ComposedRoster().length).toBe(41)
-		expect(alm05AddedSinceC8CorrespondenceRoster().length).toBe(70)
+		expect(alm05AddedSinceC8ComposedRoster().length).toBe(50)
+		expect(alm05AddedSinceC8CorrespondenceRoster().length).toBe(79)
 	})
 
 	it("every C10-added load-bearing input is present exactly once", () => {
