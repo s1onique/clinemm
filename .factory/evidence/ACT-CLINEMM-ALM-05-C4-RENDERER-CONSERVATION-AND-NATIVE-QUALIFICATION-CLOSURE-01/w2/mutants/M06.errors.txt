@@ -1,0 +1,2 @@
+mutants/M06.dfy(282,0): Error: a postcondition could not be proved on this return path
+mutants/M06.dfy(290,0): Error: a postcondition could not be proved on this return path

@@ -1,0 +1,16 @@
+ACT-CLINEMM-ALM-05-C4 (W2) — intended-cause map from the COMPLETE per-mutant verifier output
+mutants=14  ids_with_intended_lemma_failure=14  ids_without=0
+M01	intended=TrustedRefusalProvenance	intended_lemma_failed=YES	errors=1	locations=[171:TrustedRefusalProvenance]	related=[169:this is the postcondition that could not be proved]
+M02	intended=OccurrenceIsolation	intended_lemma_failed=YES	errors=1	locations=[189:OccurrenceIsolation]	related=[188:this is the postcondition that could not be proved]
+M03	intended=ClosedRefusalDecode	intended_lemma_failed=YES	errors=1	locations=[200:ClosedRefusalDecode]	related=[199:this is the postcondition that could not be proved]
+M04	intended=ResultClassDistinct	intended_lemma_failed=YES	errors=1	locations=[223:ResultClassDistinct]	related=[219:this is the postcondition that could not be proved]
+M05	intended=NoStartClaimSound	intended_lemma_failed=YES	errors=2	locations=[257:NoStartClaimSound, 264:UnknownDispatchCannotClaimNoStart]	related=[255:this is the postcondition that could not be proved | 263:this is the postcondition that could not be proved]
+M06	intended=OccurrenceExecutionConserved	intended_lemma_failed=YES	errors=2	locations=[282:OccurrenceExecutionConserved, 290:BatchNoStartPositive]	related=[281:this is the postcondition that could not be proved | 289:this is the postcondition that could not be proved | 275:this proposition could not be proved]
+M07	intended=RefusalNoAutomaticRetry	intended_lemma_failed=YES	errors=3	locations=[301:RefusalNoAutomaticRetry, 308:DuplicateReplayNoExtraEffect, 399:BlockedObjectiveReported]	related=[300:this is the postcondition that could not be proved | 307:this is the postcondition that could not be proved | 398:this is the postcondition that could not be proved]
+M08	intended=NoApprovalEscalation	intended_lemma_failed=YES	errors=1	locations=[321:NoApprovalEscalation]	related=[318:this is the postcondition that could not be proved]
+M09	intended=RecoveryCannotAuthorize	intended_lemma_failed=YES	errors=2	locations=[332:RecoveryCannotAuthorize, 340:IndependentAlternativeStillGated]	related=[331:this is the postcondition that could not be proved | 339:this is the postcondition that could not be proved]
+M10	intended=FreshAuthorityConserved	intended_lemma_failed=YES	errors=1	locations=[351:FreshAuthorityConserved]	related=[350:this is the postcondition that could not be proved]
+M11	intended=EquivalenceRequiresWitness	intended_lemma_failed=YES	errors=1	locations=[368:EquivalenceRequiresWitness]	related=[367:this is the postcondition that could not be proved]
+M12	intended=ObjectiveDeliveryAndContinuation	intended_lemma_failed=YES	errors=1	locations=[384:ObjectiveDeliveryAndContinuation]	related=[383:this is the postcondition that could not be proved]
+M13	intended=RefusalProjectionConserved	intended_lemma_failed=YES	errors=1	locations=[414:RefusalProjectionConserved]	related=[412:this is the postcondition that could not be proved]
+M14	intended=PresentationClassConserved	intended_lemma_failed=YES	errors=3	locations=[209:OperatorSentenceNotPolicy, 238:OperatorDenialStaysDenial, 433:PresentationClassConserved]	related=[208:this is the postcondition that could not be proved | 237:this is the postcondition that could not be proved | 431:this is the postcondition that could not be proved]

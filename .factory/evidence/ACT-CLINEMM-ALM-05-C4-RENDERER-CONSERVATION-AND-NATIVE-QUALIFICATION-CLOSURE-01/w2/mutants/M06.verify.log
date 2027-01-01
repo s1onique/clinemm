@@ -1,0 +1,27 @@
+mutants/M06.dfy(282,0): Error: a postcondition could not be proved on this return path
+    |
+282 | {
+    | ^
+
+mutants/M06.dfy(281,10): Related location: this is the postcondition that could not be proved
+    |
+281 |   ensures !BatchNoStart([refused, sibling])
+    |           ^
+
+mutants/M06.dfy(290,0): Error: a postcondition could not be proved on this return path
+    |
+290 | {
+    | ^
+
+mutants/M06.dfy(289,22): Related location: this is the postcondition that could not be proved
+    |
+289 |   ensures BatchNoStart(entries)
+    |                       ^
+
+mutants/M06.dfy(275,2): Related location: this proposition could not be proved
+    |
+275 |   exists e :: e in entries && e.dispatch == NotStarted
+    |   ^^^^^^
+
+
+Dafny program verifier finished with 31 verified, 2 errors

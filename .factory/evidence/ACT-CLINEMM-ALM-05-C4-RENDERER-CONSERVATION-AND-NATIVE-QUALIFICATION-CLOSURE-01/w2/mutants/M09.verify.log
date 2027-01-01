@@ -1,0 +1,22 @@
+mutants/M09.dfy(332,0): Error: a postcondition could not be proved on this return path
+    |
+332 | {
+    | ^
+
+mutants/M09.dfy(331,10): Related location: this is the postcondition that could not be proved
+    |
+331 |   ensures !ExecAdmitted(RecoveryFor(c, indispensableBlocked), false)
+    |           ^
+
+mutants/M09.dfy(340,0): Error: a postcondition could not be proved on this return path
+    |
+340 | {
+    | ^
+
+mutants/M09.dfy(339,10): Related location: this is the postcondition that could not be proved
+    |
+339 |   ensures !ExecAdmitted(RecoveryFor(c, indispensableBlocked), false)
+    |           ^
+
+
+Dafny program verifier finished with 31 verified, 2 errors
