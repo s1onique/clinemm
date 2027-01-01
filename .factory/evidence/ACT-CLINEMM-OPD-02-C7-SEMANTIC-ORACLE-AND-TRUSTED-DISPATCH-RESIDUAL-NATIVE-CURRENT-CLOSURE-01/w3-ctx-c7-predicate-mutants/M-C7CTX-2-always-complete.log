@@ -1,0 +1,12 @@
+/tmp/c7-clinemm/w3-ctx-c7-mutants/M-C7CTX-2-always-complete/ctx01c7.identified-delivery.dfy(43,2): Error: a postcondition could not be proved on this return path
+   |
+43 |   {
+   |   ^
+
+/tmp/c7-clinemm/w3-ctx-c7-mutants/M-C7CTX-2-always-complete/ctx01c7.identified-delivery.dfy(42,37): Related location: this is the postcondition that could not be proved
+   |
+42 |     ensures CoverageOf(u, otherLoss) == Partial
+   |                                      ^^
+
+
+Dafny program verifier finished with 3 verified, 1 error
