@@ -1003,7 +1003,16 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14 (P14/A7) path-fact construction 
 		seam.store.setOverride(seam.state.sessionId, "all")
 
 		const toolCallId = "tc_x14_1_inside_positive"
-		const insideInput = { command: `cat ${pkgPath}`, requires_approval: false }
+		// C5 W1 fixture correction (fixture drift only, NOT a production
+		// change): the supported `run_commands` wire contract is
+		// `RunCommandsInputSchema = { commands: string[] }` (strict). The
+		// singular `command` key is rejected by the canonical normalizer
+		// (`Unrecognized key: "command"`), so a singular fixture only reached
+		// the evidence builder through its unguarded NormalizedCommand fast
+		// path and produced 0 operands vs the policy's 1 -> ASK. The exact
+		// same command string, requires_approval, ALL override, toolCallId and
+		// assertions are preserved.
+		const insideInput = { commands: [`cat ${pkgPath}`], requires_approval: false }
 		const runtime = buildRuntime(seam, [toolCallStep(toolCallId, insideInput), finishStep])
 
 		const result = await runExpectingAutoDispatch(runtime, seam, "X14-1 inside positive")
@@ -1082,7 +1091,7 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14 (P14/A7) path-fact construction 
 			seam.store.setOverride(seam.state.sessionId, "all")
 			const toolCallId = `tc_x14_2_${negative.label.replace(/\W+/g, "_")}`
 			const runtime = buildRuntime(seam, [
-				toolCallStep(toolCallId, { command: negative.command, requires_approval: false }),
+				toolCallStep(toolCallId, { commands: [negative.command], requires_approval: false }),
 				finishStep,
 			])
 
@@ -1104,7 +1113,7 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14 (P14/A7) path-fact construction 
 
 	it("X14-2b: the production builder's directory-type gate rejects a regular file used as a cd target (false directory fact)", async () => {
 		const evidence = await buildSdkControllerPathAuthorityEvidence({
-			toolInput: { command: `cd ${pkgPath}`, requires_approval: false },
+			toolInput: { commands: [`cd ${pkgPath}`], requires_approval: false },
 			getLastKnownWorkspaceRoot: () => workspaceRoot,
 			getWorkspacePaths: async () => [workspaceRoot],
 			getWorkspaceRoot: async () => workspaceRoot,
@@ -1128,7 +1137,7 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14 (P14/A7) path-fact construction 
 		expect(aliasPath).toContain("/./")
 		const toolCallId = "tc_x14_2c_alias_positive"
 		const runtime = buildRuntime(seam, [
-			toolCallStep(toolCallId, { command: `cat ${aliasPath}`, requires_approval: false }),
+			toolCallStep(toolCallId, { commands: [`cat ${aliasPath}`], requires_approval: false }),
 			finishStep,
 		])
 
@@ -1536,7 +1545,15 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14 (P14/A7) path-fact construction 
 describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14-4 (A7) evidence substitution pressure", () => {
 	async function realEvidenceFor(command: string) {
 		const ev = await buildSdkControllerPathAuthorityEvidence({
-			toolInput: { command, requires_approval: false },
+			// C5 W1 fixture correction (fixture drift only): the canonical
+			// `run_commands` wire shape is the `commands` array. With the
+			// stale singular `{ command }` input the evidence builder's
+			// unguarded NormalizedCommand fast path accepted the raw object,
+			// so no canonical safe rule matched and ZERO operands were
+			// emitted (X14-4a's `operands[0].operand` was undefined). The
+			// command string, requires_approval and every assertion are
+			// unchanged.
+			toolInput: { commands: [command], requires_approval: false },
 			getLastKnownWorkspaceRoot: () => workspaceRoot,
 			getWorkspacePaths: async () => [workspaceRoot],
 			getWorkspaceRoot: async () => workspaceRoot,
@@ -1556,7 +1573,7 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14-4 (A7) evidence substitution pre
 			pathAuthorityEvidence: evidenceA,
 		})
 		const result = evaluateCommandToolApprovalWithPlan(
-			{ command: `cat ${outsideFilePath}`, requires_approval: false },
+			{ commands: [`cat ${outsideFilePath}`], requires_approval: false },
 			authWithA,
 		)
 		expect(result.approved, "X14_4A_OPERAND_SUBSTITUTION_MUST_NOT_GRANT").toBe(false)
@@ -1621,7 +1638,7 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14-4 (A7) evidence substitution pre
 		}
 		const runtime = buildRuntime(seam, [
 			toolCallStep("tc_x14_4d_inside", {
-				command: `cat ${pkgPath}`,
+				commands: [`cat ${pkgPath}`],
 				requires_approval: false,
 				...forgedFields,
 			}),
@@ -1643,7 +1660,7 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 X14-4 (A7) evidence substitution pre
 		negSeam.store.setOverride(negSeam.state.sessionId, "all")
 		const negRuntime = buildRuntime(negSeam, [
 			toolCallStep("tc_x14_4d_outside", {
-				command: `cat ${outsideFilePath}`,
+				commands: [`cat ${outsideFilePath}`],
 				requires_approval: false,
 				...forgedFields,
 			}),
@@ -1714,7 +1731,7 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 T01-T04 temporary external roots", (
 		seam.store.setOverride(seam.state.sessionId, "all")
 		const toolCallId = "tc_t01_temp_root_inside"
 		const runtime = buildRuntime(seam, [
-			toolCallStep(toolCallId, { command: `cat ${outsideFilePath}`, requires_approval: false }),
+			toolCallStep(toolCallId, { commands: [`cat ${outsideFilePath}`], requires_approval: false }),
 			finishStep,
 		])
 
@@ -1789,7 +1806,7 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 T01-T04 temporary external roots", (
 		seam.store.setOverride(seam.state.sessionId, "all")
 
 		const runtimeA = buildRuntime(seam, [
-			toolCallStep("tc_t03_first", { command: `cat ${outsideFilePath}`, requires_approval: false }),
+			toolCallStep("tc_t03_first", { commands: [`cat ${outsideFilePath}`], requires_approval: false }),
 			finishStep,
 		])
 		const resultA = await runExpectingAutoDispatch(runtimeA, seam, "T03 first")
@@ -1805,7 +1822,7 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 T01-T04 temporary external roots", (
 		seam.executor.mockClear()
 
 		const runtimeB = buildRuntime(seam, [
-			toolCallStep("tc_t03_second", { command: `cat ${outsideFilePath}`, requires_approval: false }),
+			toolCallStep("tc_t03_second", { commands: [`cat ${outsideFilePath}`], requires_approval: false }),
 			finishStep,
 		])
 		const observedB = await runExpectingAskAndDeny(runtimeB, seam)
@@ -1841,7 +1858,7 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 T01-T04 temporary external roots", (
 		seam.store.setOverride(seam.state.sessionId, "all")
 
 		const runtime = buildRuntime(seam, [
-			toolCallStep("tc_t04_snapshot", { command: `cat ${outsideFilePath}`, requires_approval: false }),
+			toolCallStep("tc_t04_snapshot", { commands: [`cat ${outsideFilePath}`], requires_approval: false }),
 			finishStep,
 		])
 		const result = await runExpectingAutoDispatch(runtime, seam, "T04 snapshot")
@@ -1868,7 +1885,7 @@ describe("ACT-CLINEMM-VTK-AA-01-C3-C3-C5-C1 T01-T04 temporary external roots", (
 		// an invented immediate revocation of the running occurrence.
 		seam.executor.mockClear()
 		const nextRuntime = buildRuntime(seam, [
-			toolCallStep("tc_t04_second", { command: `cat ${outsideFilePath}`, requires_approval: false }),
+			toolCallStep("tc_t04_second", { commands: [`cat ${outsideFilePath}`], requires_approval: false }),
 			finishStep,
 		])
 		const observed = await runExpectingAskAndDeny(nextRuntime, seam)
