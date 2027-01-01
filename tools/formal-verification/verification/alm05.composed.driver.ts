@@ -179,6 +179,23 @@ export const ALM05_PHASE_CHILD_ROSTER: Readonly<
 		},
 	],
 	CORRESPONDENCE_WITNESS: [
+		// C11/W1a (C10-P0-01): the EXISTING observation producer is the ACTUAL
+		// emitter-driven observation source for this phase. It MUST run BEFORE the
+		// witness, because the witness refuses on an absent observations.jsonl and
+		// never launched the producer itself (the C10 defect). Registering it here
+		// is the indispensable integration seam — no manual JSONL prefill is read.
+		{
+			id: "observation-producer",
+			command: alm05ResolveBunExecutable(),
+			args: [
+				"tools/formal-verification/verification/alm05.observation.producer.ts",
+				"--invocation-root",
+				ALM05_INVOCATION_ROOT_PLACEHOLDER,
+				"--run-id",
+				"alm05-c9-witness",
+			],
+			writesArtifacts: ["observations.jsonl", "summary-observation-production.json"],
+		},
 		{
 			id: "correspondence-witness",
 			command: alm05ResolveBunExecutable(),

@@ -35,6 +35,15 @@ const WITNESS_ROSTER: readonly {
 	// C10/W2f: the real host-gate refusal -> adapter -> translator -> renderer
 	// witness for BOTH command tool routes (R:Q15).
 	{ id: "alm05c10.w2f.q15-refusal-renderer", cwd: "apps/vscode", file: "src/sdk/__tests__/alm05c10.w2f.q15-refusal-renderer.witness.test.ts", mode: "test" },
+	// C11/W1a — the SIX previously missing R owners. C10's joined run observed 30
+	// rows and reported these six cells (Q05, Q06b, Q06c, Q08, Q09, Q13) as
+	// MISSING because their emitting owners were absent from this roster.
+	{ id: "alm05c4.trust-recovery-witnesses", cwd: "apps/vscode", file: "src/sdk/__tests__/alm05c4.trust-recovery-witnesses.test.ts", mode: "test" },
+	{ id: "alm05c7.q06-mixed-batch-dispatch", cwd: "apps/vscode", file: "src/sdk/__tests__/alm05c7.q06-mixed-batch-dispatch.test.ts", mode: "test" },
+	{ id: "alm05c10.w2b.q06b-c.witness", cwd: "apps/vscode", file: "src/sdk/__tests__/alm05c10.w2b.q06b-c.witness.test.ts", mode: "test" },
+	{ id: "alm05c8.q08-replay-idempotence", cwd: "apps/vscode", file: "src/sdk/__tests__/alm05c8.q08-replay-idempotence.test.ts", mode: "test" },
+	{ id: "alm05c7.q08-terminal-replay-receiving", cwd: "apps/vscode", file: "src/sdk/__tests__/alm05c7.q08-terminal-replay-receiving.test.ts", mode: "test" },
+	{ id: "alm05c6.q13-held-learn-off", cwd: "apps/vscode", file: "src/sdk/__tests__/alm05c6.q13-held-learn-off.test.ts", mode: "test" },
 	// T arm — the real CONSERVATION producer (ALM-03/ALM-04 rosters + frozen corpus).
 	{
 		id: "alm05.t-conservation",
@@ -138,7 +147,69 @@ async function main(): Promise<number> {
 	}
 
 	const observationsText = existsSync(observations) ? readFileSync(observations, "utf8") : ""
-	const rowCount = observationsText.split(/\r?\n/).filter((line) => line.trim().length > 0).length
+	const rowLines = observationsText.split(/\r?\n/).filter((line) => line.trim().length > 0)
+	const rowCount = rowLines.length
+
+	// C11/W1a (C10-P0-01): `complete` is EXACT REQUIRED-CELL COVERAGE, never
+	// `rowCount > 0`. C10's predicate accepted a ONE-ROW artifact as complete.
+	// The required R roster is derived from the FROZEN MANIFEST (every key that
+	// declares an `R` arm) — it is never inferred from what was observed.
+	const { ALM05_CORRESPONDENCE_KEYS } = await import("./alm05.correspondence.manifest.ts")
+	// The producer's own roster emits TWO arms: the R witnesses and the T
+	// conservation child (T:Q17). Both are REQUIRED observation cells. The E arm
+	// is computed in-process by the collectors and D comes from the oracle, so
+	// neither is produced here. Derived from the frozen manifest — never from
+	// what happened to be observed.
+	const requiredCells = ALM05_CORRESPONDENCE_KEYS.flatMap((spec) =>
+		spec.arms
+			.filter((arm) => arm.arm === "R" || arm.arm === "T")
+			.map((arm) => `${arm.arm}:${spec.key}`),
+	)
+
+	const observedCounts = new Map<string, number>()
+	const provenanceDefects: string[] = []
+	for (const line of rowLines) {
+		let row: Record<string, unknown>
+		try {
+			row = JSON.parse(line) as Record<string, unknown>
+		} catch {
+			provenanceDefects.push("ALM05_OBSERVATION_ROW_MALFORMED")
+			continue
+		}
+		const arm = String(row.arm)
+		const key = String(row.key)
+		const cell = `${arm}:${key}`
+		observedCounts.set(cell, (observedCounts.get(cell) ?? 0) + 1)
+		const provenance = row.provenance as Record<string, unknown> | undefined
+		if (provenance === undefined) {
+			provenanceDefects.push(`ALM05_OBSERVATION_ROW_UNBOUND:${cell}`)
+			continue
+		}
+		// The row must carry THIS invocation's own binding — a stale run, a
+		// foreign source digest or an invented witness id is not an observation.
+		if (provenance.runId !== runId) provenanceDefects.push(`ALM05_OBSERVATION_ROW_STALE_RUN:${cell}`)
+		if (provenance.sourceDigest !== sourceDigest) {
+			provenanceDefects.push(`ALM05_OBSERVATION_ROW_SOURCE_MISMATCH:${cell}`)
+		}
+		if (typeof provenance.witnessId !== "string" || provenance.witnessId.length === 0) {
+			provenanceDefects.push(`ALM05_OBSERVATION_ROW_UNBOUND:${cell}`)
+		}
+	}
+
+	const requiredSet = new Set(requiredCells)
+	const missingCells = requiredCells.filter((cell) => !observedCounts.has(cell))
+	const duplicateCells = [...observedCounts.entries()]
+		.filter(([cell, count]) => count > 1 && requiredSet.has(cell))
+		.map(([cell, count]) => `${cell}:${count}`)
+	const foreignCells = [...observedCounts.keys()].filter((cell) => !requiredSet.has(cell))
+	const complete =
+		!failed &&
+		missingCells.length === 0 &&
+		duplicateCells.length === 0 &&
+		foreignCells.length === 0 &&
+		provenanceDefects.length === 0 &&
+		rowCount > 0
+
 	const summary = {
 		schema: "ALM05_OBSERVATION_PRODUCTION",
 		runId,
@@ -147,7 +218,13 @@ async function main(): Promise<number> {
 		children,
 		observationsSha256: sha256(observationsText),
 		observationRowCount: rowCount,
-		complete: !failed && rowCount > 0,
+		requiredRowCount: requiredCells.length,
+		observedCellCount: observedCounts.size,
+		missingCells,
+		duplicateCells,
+		foreignCells,
+		provenanceDefects,
+		complete,
 	}
 	writeFileSync(join(outDir, "summary-observation-production.json"), `${JSON.stringify(summary, null, 2)}\n`, "utf8")
 	process.stdout.write(`${JSON.stringify(summary, null, 2)}\n`)
