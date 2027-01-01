@@ -331,6 +331,63 @@ and permitted effect, and ONE of three affected receiving writers consumes it
 (the accepted-non-success writer, GREEN with positive assertions). The
 deferred-Q5 release and straggler writers keep the incumbent TS path.
 
+### 7.3 RESOLVED — the regressions were a KERNEL CLASSIFICATION defect, fixed in Elm
+
+The two regressions were NOT rebaselined away; the defect was in my own Elm
+policy. `F8` in `opd02.w3-conservation-matrix` asserts a specific operator
+visible pause header ("Paused — work-ledger work plane admission denied") for
+`twl_work_plane_admission_denied`, and
+`pause-terminal-occurrence-propagation.opd01c3` asserts that an applied
+stagnation stop "is KNOWN to the operator". Those causes carry an INDEPENDENT
+OPERATOR ACTION (admit/allocate TWL work; decide to continue after stagnation),
+so they are genuinely ACTIONABLE pauses — my `Policy.decideCausedLifecycle` had
+wrongly lumped them into `exhausted` and terminalised them, destroying a lawful
+operator action (I05/E16/E26).
+
+Corrected classification in `apps/vscode/elm/pause-authority/src/Policy.elm`:
+
+  - ACTIONABLE pauses (conserved incumbent OPD-02 W3 policy):
+    `TwlWorkPlaneAdmissionDenied`, `TwlControlPlaneBoundExhausted`,
+    `StagnationRecoveryExhausted`, `StagnationReconnaissanceExhausted`,
+    `StagnationRecoveryUndelivered`, `ObservationCapacityExhausted`,
+    `OperatorInterruption`, `OperatorCancellation`, `ModeSwitch`;
+  - TERMINAL: `CompletionHoldDeadEnd` → `TerminalBlocked`;
+    `BoundedRecoveryExhausted` → `TerminalInternalExecutionError`;
+  - AUTONOMOUS (`recovering`, no operator action, no terminal):
+    `ContainmentHold`, `CompletionBarrierHold`.
+
+Verified at the compiled kernel: `TWL_WORK` → `admit_actionable_pause`,
+`TWL_CTRL` → `admit_actionable_pause`, `EXH` → `publish_terminal`
+(`bounded_recovery_exhausted`). Rebuilt with pinned elm 0.19.2
+(`ELM_BIN=/opt/homebrew/bin/elm`); artifact `ee174424871667b31d777bb4a49182353945ead5156c176a0e69a91a1d045921`;
+`elm-stuff` removed and never tracked.
+
+### 7.4 ALL THREE affected receiving writers cut over — CONSERVED
+
+With the corrected kernel, both remaining writers were cut over and are
+baseline-conserving:
+
+| Writer | Commit |
+| --- | --- |
+| accepted-non-success | `1446d2cba` |
+| deferred-Q5 release | `d38fb767b` (with the Policy.elm classification fix) |
+| straggler (`done` with no committed terminal response) | `658011ecd` |
+
+Measured after all three cutovers:
+
+```
+opd03                      → 11 passed (11) / 59 passed (59)
+opd02.w3-conservation-matrix + pause-terminal-occurrence-propagation → 22 passed (22)
+opd01 opd02 completion-hold-dead-end05
+                           → 13 failed | 23 passed (36) files
+                             63 failed | 136 passed | 4 skipped (203) tests
+```
+
+The incumbent set is IDENTICAL to the pre-cutover baseline: ZERO new failures.
+Every affected receiving writer now executes exactly the Elm-permitted effect;
+the TS lifecycle decision tables are gone.
+
+
 
 
 
