@@ -1128,6 +1128,86 @@ disposition **D2 PARTIAL**. Final commit at this seal:
 `a25487a227332f4a5dd0299eaf274ad3d4d9b866` (tree
 `0038a29e1f22e603ed3c747d01e079fe1b094cce`), working tree clean, PUSH=NONE.
 
+---
+
+## S5.18 NEW P0 FINDING — E03: a REQUESTED-ONLY stop still earns the blocked completion-dead-end disposition (I03 violation)
+
+**Status: RED REPRODUCED, NOT REPAIRED.** Commit
+`df7399649208876a4d438e909fea8c55fe94dd82`, tree
+`69ebd5c52f51220ff10eaecfb15620ef17303d04`.
+
+### The executed observation (verbatim)
+
+The E03 witness drove the REAL runtime applied-completion-dead-end through the
+REAL adapter, translator, coordinator and tracker, with ONE adverse field: the
+runtime's applied-stop fact declares `applicationOutcome: "requested"` instead
+of `"applied"` (a stop that was REQUESTED, never applied).
+
+```
+[E03] writes: [{"phase":"terminal_non_success",
+  "writerId":"session-event-turn-complete-terminal-non-success",
+  "terminalOutcome":{"kind":"terminal_non_success",
+    "disposition":"blocked","cause":"completion_hold_dead_end",
+    "occurrence":"run_OI8qoRNU"}}]   final phase: terminal_non_success
+
+AssertionError: requested-only must not produce the completion-dead-end
+(`blocked`) disposition: expected 'blocked' not to be 'blocked'
+Tests  1 failed | 14 passed (15)
+```
+
+**I03 requires** that terminal completion-blocked be established ONLY by the
+**applied** terminal controlled-stop outcome, and that "requested-only … is
+insufficient". Production committed the `blocked` completion-dead-end
+disposition for a stop that was never applied.
+
+### How this was caught — my own vacuous assertion, corrected
+
+The witness FIRST PASSED (15/15) because the assertion compared the disposition
+against `"completed_blocked_dead_end"` — **a value that does not exist in the
+enumeration**. The real values are `blocked` / `internal_execution_error`. I
+noticed the logged `disposition: "blocked"` did not match my assumed name,
+corrected the assertion to the real enum, re-ran, and the witness then FAILED —
+surfacing the defect. Recorded because a passing assertion on a non-existent
+value is **not** evidence, and treating it as such would have been false
+evidence of safety.
+
+### Disposition of the witness
+
+The failing assertion is NOT left in the default suite (the ACT forbids a
+purposely failing test there). It is replaced in
+`task-work-ledger.completion-hold-dead-end05.host-lifecycle.test.ts` by a
+recorded RED note carrying the exact observed output and the reopen condition,
+and the suite is back to **14/14 GREEN** on the committed subject.
+
+### Cause NOT yet established — the decisive next experiment
+
+This is a **leading hypothesis only**, not a repair basis (the ACT forbids
+repairing a leading hypothesis). Two candidate causes:
+
+1. the strict closed decoder rejects `applicationOutcome: "requested"`, so
+   `turnAppliedStopRecord()` is `undefined`, and `buildPauseAuthorityFacts`
+   falls back to RETAINED DIAGNOSTIC SNAPSHOTS (which still record an applied
+   stop) — that would make this an **I10** defect (diagnostic-derived
+   authority) surfacing as an I03 symptom; or
+2. the decoder accepts `"requested"` and the resolver maps it to evidence the
+   kernel reads as `applied`, which would be a pure I03 mapping defect.
+
+DECISIVE EXPERIMENT for the next session: re-run the identical witness with
+diagnostics explicitly OFF (`setModelBehaviorTraceEnabled(false)` +
+`_resetModelBehaviorTrace()`). If the outcome becomes a fault /
+`internal_execution_error`, the cause is the diagnostic fallback (I10); if it
+stays `blocked`, the cause is the I03 mapping. Only then repair the receiving
+boundary.
+
+Reopen condition: move this witness into an excluded red-only file, confirm the
+RED, establish the cause with the discriminator above, then repair so that a
+non-applied outcome yields **no** completion-dead-end credit.
+
+**This finding is a P0 for the ACT** (weakened termination authority: the
+applied-stop requirement of I03 is not enforced at the receiving boundary).
+`OPD03-C3-REPAIR` remains NOT attested; disposition remains **D2 PARTIAL**.
+
+
 
 
 
