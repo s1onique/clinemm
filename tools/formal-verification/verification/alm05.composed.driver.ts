@@ -21,19 +21,26 @@ import { createHash } from "node:crypto"
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import {
+	ALM05_ADVERSE_CONTROL_IDS,
 	ALM05_COMPOSED_EVIDENCE_ROOT,
 	ALM05_COMPOSED_PHASE_ROSTER,
 	ALM05_COMPOSED_RECEIPT_FILENAME,
 	ALM05_EXECUTION_OWNER_ACT_ID,
+	ALM05_MUTATION_IDS,
+	ALM05_MUTATION_OBLIGATIONS,
 	ALM05_ORACLE_SUBKEYS,
 	ALM05_PHASE_ARTIFACT_FILES,
 	ALM05_PHASE_EXPECTED_EXIT,
 	ALM05_ROSTER_PATHS,
 	alm05ClosureFingerprint,
 	collectAlm05ComposedReceipt,
+	type Alm05CollectedAdverseControl,
+	type Alm05CollectedMutation,
 	type Alm05CollectedPhase,
 	type Alm05ComposedPhaseId,
 } from "./alm05.composed.campaign.ts"
+import { ALM05_MODEL_SHA256 } from "./alm05.mutation.roster.ts"
+import { validateAlm05ReceiptContent } from "../status/alm05.composed.content.ts"
 
 /** One declared child process of a phase. */
 export interface Alm05PhaseChildSpec {
@@ -41,9 +48,26 @@ export interface Alm05PhaseChildSpec {
 	readonly command: string
 	readonly args: readonly string[]
 	/** Artifact the child's STDOUT is written to (inside the invocation root). */
-	readonly stdoutArtifact: string
+	readonly stdoutArtifact?: string
 	/** Optional artifact the child's STDERR is written to. */
 	readonly stderrArtifact?: string
+	/**
+	 * Artifacts the CHILD process writes itself into the invocation root. Every
+	 * declared file must exist and be non-empty after the child exits; absence is
+	 * a phase failure, never a silent pass. `{INVOCATION_ROOT}` in `args` is
+	 * replaced with the confined absolute invocation root before execution.
+	 */
+	readonly writesArtifacts?: readonly string[]
+}
+
+/** Placeholder substituted in declared child args with the invocation root. */
+export const ALM05_INVOCATION_ROOT_PLACEHOLDER = "{INVOCATION_ROOT}" as const
+
+export function expandAlm05ChildArgs(
+	args: readonly string[],
+	invocationRootAbs: string,
+): readonly string[] {
+	return args.map((arg) => arg.split(ALM05_INVOCATION_ROOT_PLACEHOLDER).join(invocationRootAbs))
 }
 
 /**
@@ -99,6 +123,47 @@ export const ALM05_PHASE_CHILD_ROSTER: Readonly<
 			args: ["run", "tools/formal-verification/verification/alm05.typed-policy-refusal.oracle.dfy"],
 			stdoutArtifact: "oracle.stdout.log",
 			stderrArtifact: "oracle.stderr.log",
+		},
+	],
+	MUTANT_ROSTER: [
+		{
+			id: "mutant-roster",
+			command: process.env.VTK_BUN_BIN?.trim() || "bun",
+			args: [
+				"tools/formal-verification/verification/alm05.mutation.roster.ts",
+				"--out-dir",
+				ALM05_INVOCATION_ROOT_PLACEHOLDER,
+			],
+			stdoutArtifact: "mutant-roster.stdout.log",
+			writesArtifacts: ALM05_PHASE_ARTIFACT_FILES.MUTANT_ROSTER,
+		},
+	],
+	ADVERSE_CONTROLS: [
+		{
+			id: "adverse-controls",
+			command: process.env.VTK_BUN_BIN?.trim() || "bun",
+			args: [
+				"tools/formal-verification/verification/alm05.adverse.controls.ts",
+				"--out-dir",
+				ALM05_INVOCATION_ROOT_PLACEHOLDER,
+			],
+			stdoutArtifact: "adverse-controls.stdout.log",
+			writesArtifacts: ALM05_PHASE_ARTIFACT_FILES.ADVERSE_CONTROLS,
+		},
+	],
+	CORRESPONDENCE_WITNESS: [
+		{
+			id: "correspondence-witness",
+			command: process.env.VTK_BUN_BIN?.trim() || "bun",
+			args: [
+				"tools/formal-verification/verification/alm05.correspondence.witness.ts",
+				"--invocation-root",
+				ALM05_INVOCATION_ROOT_PLACEHOLDER,
+				"--run-id",
+				"alm05-c9-witness",
+			],
+			stdoutArtifact: "correspondence-witness.stdout.log",
+			writesArtifacts: ALM05_PHASE_ARTIFACT_FILES.CORRESPONDENCE_WITNESS,
 		},
 	],
 }
@@ -198,9 +263,10 @@ export function executeAlm05Phases(options: Alm05PhaseExecutionOptions): Alm05Ph
 		let phaseFailed = false
 		let lastExit = 0
 		for (const spec of specs) {
+			const expandedArgs = expandAlm05ChildArgs(spec.args, options.invocationRootAbs)
 			const result = runChild({
 				command: spec.command,
-				args: spec.args,
+				args: expandedArgs,
 				cwd: options.repoRoot,
 				env: options.env,
 			})
@@ -231,15 +297,19 @@ export function executeAlm05Phases(options: Alm05PhaseExecutionOptions): Alm05Ph
 				phaseFailed = true
 				failures.push(`ALM05_PHASE_CHILD_EXIT:${phaseId}:${spec.id}:${String(result.exit)}`)
 			}
-			const wrote = writeArtifact(options.invocationRootAbs, spec.stdoutArtifact, result.stdout)
-			if (!wrote) {
-				phaseFailed = true
-				failures.push(`ALM05_PHASE_ARTIFACT_PATH_UNCONFINED:${phaseId}:${spec.stdoutArtifact}`)
-			} else if (result.stdout.trim().length === 0) {
-				phaseFailed = true
-				failures.push(`ALM05_PHASE_ARTIFACT_EMPTY:${phaseId}:${spec.stdoutArtifact}`)
-			} else {
-				artifacts.push({ path: spec.stdoutArtifact, sha256: alm05DriverSha256(result.stdout) })
+			if (spec.stdoutArtifact !== undefined) {
+				const wrote = writeArtifact(options.invocationRootAbs, spec.stdoutArtifact, result.stdout)
+				if (!wrote) {
+					phaseFailed = true
+					failures.push(
+						`ALM05_PHASE_ARTIFACT_PATH_UNCONFINED:${phaseId}:${spec.stdoutArtifact}`,
+					)
+				} else if (result.stdout.trim().length === 0) {
+					phaseFailed = true
+					failures.push(`ALM05_PHASE_ARTIFACT_EMPTY:${phaseId}:${spec.stdoutArtifact}`)
+				} else {
+					artifacts.push({ path: spec.stdoutArtifact, sha256: alm05DriverSha256(result.stdout) })
+				}
 			}
 			let stderrSha256: string | null = null
 			if (spec.stderrArtifact !== undefined) {
@@ -252,13 +322,40 @@ export function executeAlm05Phases(options: Alm05PhaseExecutionOptions): Alm05Ph
 					artifacts.push({ path: spec.stderrArtifact, sha256: stderrSha256 })
 				}
 			}
+			for (const declared of spec.writesArtifacts ?? []) {
+				// The child wrote this itself. It MUST exist, stay confined, and be
+				// non-empty — absence is a phase failure, never a silent pass.
+				if (declared.split("/").includes("..") || declared.startsWith("/")) {
+					phaseFailed = true
+					failures.push(`ALM05_PHASE_CHILD_ARTIFACT_UNCONFINED:${phaseId}:${declared}`)
+					continue
+				}
+				const abs = join(options.invocationRootAbs, declared)
+				if (!abs.startsWith(options.invocationRootAbs)) {
+					phaseFailed = true
+					failures.push(`ALM05_PHASE_CHILD_ARTIFACT_UNCONFINED:${phaseId}:${declared}`)
+					continue
+				}
+				if (!existsSync(abs)) {
+					phaseFailed = true
+					failures.push(`ALM05_PHASE_CHILD_ARTIFACT_MISSING:${phaseId}:${declared}`)
+					continue
+				}
+				const text = readFileSync(abs, "utf8")
+				if (text.trim().length === 0) {
+					phaseFailed = true
+					failures.push(`ALM05_PHASE_CHILD_ARTIFACT_EMPTY:${phaseId}:${declared}`)
+					continue
+				}
+				artifacts.push({ path: declared, sha256: alm05DriverSha256(text) })
+			}
 			children.push({
 				phaseId,
 				id: spec.id,
 				command: spec.command,
-				args: spec.args,
+				args: expandedArgs,
 				exit: result.exit,
-				stdoutArtifact: spec.stdoutArtifact,
+				stdoutArtifact: spec.stdoutArtifact ?? null,
 				stdoutSha256: alm05DriverSha256(result.stdout),
 				stderrSha256,
 			})
@@ -294,6 +391,84 @@ export function deriveAlm05OracleSubkeys(oracleStdout: string): { key: string; e
 		if (line.includes("\t")) seen.add(name)
 	}
 	return ALM05_ORACLE_SUBKEYS.map((key) => ({ key, emitted: seen.has(key) }))
+}
+
+/**
+ * Choose the environment the phase children run with. Only the pinned native
+ * environment variables the repository controls are forwarded; nothing is
+ * invented. `observed` records exactly what was present, so the receipt and the
+ * diagnostics state the ACTUAL toolchain contract the children saw.
+ */
+export function selectAlm05PinnedEnvironment(
+	hostEnv: Readonly<Record<string, string | undefined>> = process.env,
+): { readonly env: Readonly<Record<string, string>>; readonly observed: Readonly<Record<string, string>> } {
+	const forwarded: Record<string, string> = {}
+	const observed: Record<string, string> = {}
+	for (const key of [
+		"PATH",
+		"VTK_DAFNY_BIN",
+		"VTK_DAFNY_VERSION",
+		"VTK_Z3_PATH",
+		"VTK_Z3_VERSION",
+		"VTK_BUN_BIN",
+	]) {
+		const value = hostEnv[key]
+		if (value !== undefined && value.length > 0) {
+			forwarded[key] = value
+			observed[key] = value
+		} else {
+			observed[key] = "absent"
+		}
+	}
+	return { env: forwarded, observed }
+}
+
+/**
+ * Derive the 14 mutation outcomes from the ACTUAL `mutant.<ID>.log` content —
+ * never from a printed summary. A mutant is killed only when its log carries a
+ * postcondition error and no syntax/type/resolution error; restoration is
+ * derived from the ACTUAL frozen model digest at the execution subject.
+ */
+export function deriveAlm05MutationsFromArtifacts(
+	read: (name: string) => string | null,
+	modelBlobSha256: string | null,
+): Alm05CollectedMutation[] {
+	return ALM05_MUTATION_IDS.map((id) => {
+		const text = read(`mutant.${id}.log`)
+		const intended = ALM05_MUTATION_OBLIGATIONS[id] ?? ""
+		const restored = modelBlobSha256 === ALM05_MODEL_SHA256
+		if (text === null) {
+			return { id, intendedObligation: intended, killed: false, cause: "artifact_absent", restored }
+		}
+		const lines = text.split(/\r?\n/)
+		const errorLines = lines.filter(
+			(line) => /\berror\b/i.test(line) && !/\d+\s+verified,\s*\d+\s+errors?/i.test(line),
+		)
+		if (errorLines.length === 0) {
+			return { id, intendedObligation: intended, killed: false, cause: "survived", restored }
+		}
+		const joined = errorLines.join("\n")
+		if (/syntax error|type error|cannot resolve|unresolved import|unresolved identifier/i.test(joined)) {
+			return { id, intendedObligation: intended, killed: false, cause: "syntax", restored }
+		}
+		if (!/postcondition/i.test(joined)) {
+			return { id, intendedObligation: intended, killed: false, cause: "unrelated", restored }
+		}
+		return { id, intendedObligation: intended, killed: true, cause: "postcondition", restored }
+	})
+}
+
+/** Derive the 16 adverse-control outcomes from the ACTUAL `adverse.<ID>.log`. */
+export function deriveAlm05AdverseControlsFromArtifacts(
+	read: (name: string) => string | null,
+): Alm05CollectedAdverseControl[] {
+	return ALM05_ADVERSE_CONTROL_IDS.map((id) => {
+		const text = read(`adverse.${id}.log`)
+		if (text === null) return { id, refused: false, cause: "artifact_absent" }
+		if (!/\bREFUSED\b/.test(text)) return { id, refused: false, cause: "none" }
+		if (!/cause\s*=\s*intended/.test(text)) return { id, refused: true, cause: "incidental" }
+		return { id, refused: true, cause: "intended" }
+	})
 }
 
 export interface Alm05CampaignDeps {
@@ -369,20 +544,34 @@ export function runAlm05ComposedCampaign(
 	mkdirSync(invocationRootAbs, { recursive: true })
 	const startedAt = new Date().toISOString()
 
+	const pinned = selectAlm05PinnedEnvironment(process.env)
 	const execution = executeAlm05Phases({
 		repoRoot,
 		invocationRootAbs,
-		env: {},
+		env: pinned.env,
 		...(deps.childRoster !== undefined ? { childRoster: deps.childRoster } : {}),
 		...(deps.runChild !== undefined ? { runChild: deps.runChild } : {}),
 	})
 	failures.push(...execution.failures)
 
-	// content-derived oracle subkeys from the ACTUAL artifact bytes
+	// content-derived facts from the ACTUAL artifact bytes (never a summary)
+	const readInvocationArtifact = (name: string): string | null => {
+		const abs = join(invocationRootAbs, name)
+		if (!abs.startsWith(invocationRootAbs)) return null
+		return existsSync(abs) ? readFileSync(abs, "utf8") : null
+	}
 	const oracleArtifact = join(invocationRootAbs, "oracle.stdout.log")
 	const oracleSubkeys = existsSync(oracleArtifact)
 		? deriveAlm05OracleSubkeys(readFileSync(oracleArtifact, "utf8"))
 		: ALM05_ORACLE_SUBKEYS.map((key) => ({ key, emitted: false }))
+	const modelBlob = git(repoRoot, [
+		"cat-file",
+		"blob",
+		`${executionCommit}:tools/formal-verification/verification/alm05.typed-policy-refusal.dfy`,
+	])
+	const modelBlobSha256 = modelBlob.exit === 0 ? alm05DriverSha256(modelBlob.stdout) : null
+	const mutations = deriveAlm05MutationsFromArtifacts(readInvocationArtifact, modelBlobSha256)
+	const adverseControls = deriveAlm05AdverseControlsFromArtifacts(readInvocationArtifact)
 
 	const statusAfter = git(repoRoot, ["status", "--porcelain"])
 	const worktreeCleanAfter = statusAfter.exit === 0 && statusAfter.stdout.trim().length === 0
@@ -399,15 +588,29 @@ export function runAlm05ComposedCampaign(
 		sourceClosure,
 		phases: execution.phases,
 		oracleSubkeys,
-		mutations: [],
-		adverseControls: [],
+		mutations,
+		adverseControls,
 	})
 	failures.push(...collected.failures)
 
-	const accepted = failures.length === 0 && collected.accepted
+	// INDEPENDENT content-derived re-validation of the collected receipt: the
+	// receipt's own PASS/exit/emitted/refused fields are never trusted.
+	const contentVerdict = collected.accepted
+		? validateAlm05ReceiptContent({
+				receipt: collected.receipt,
+				readArtifact: readInvocationArtifact,
+			})
+		: null
+	if (contentVerdict !== null && !contentVerdict.accepted) {
+		for (const reason of contentVerdict.reasons) {
+			failures.push(`ALM05_CONTENT_REFUSED:${reason.code}${reason.detail !== undefined ? `:${reason.detail}` : ""}`)
+		}
+	}
+
+	const accepted = failures.length === 0 && collected.accepted && contentVerdict?.accepted === true
 	if (!accepted) {
 		// diagnostics are recorded, never an accepted receipt
-		writeArtifact(invocationRootAbs, "campaign/campaign-diagnostics.json", `${JSON.stringify({ accepted: false, failures, closureFingerprint }, null, 2)}\n`)
+		writeArtifact(invocationRootAbs, "campaign/campaign-diagnostics.json", `${JSON.stringify({ accepted: false, failures, closureFingerprint, pinnedEnvironment: pinned.observed }, null, 2)}\n`)
 		return { exitCode: 1, accepted: false, failures, receiptPath: null }
 	}
 	const receiptPath = join(invocationRootAbs, "campaign", ALM05_COMPOSED_RECEIPT_FILENAME)

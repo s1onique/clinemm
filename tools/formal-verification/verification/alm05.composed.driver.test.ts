@@ -48,14 +48,22 @@ const fixtureChild: Alm05ChildRunner = (options) => {
 }
 
 describe("ALM-05 C9 W5/R4 — five-phase orchestration (SYNTHETIC fixture children)", () => {
-	it("the production roster declares only real pinned dafny children; other phases stay undefined (fail closed)", () => {
+	it("the production roster declares ALL FIVE phases with real pinned children", () => {
 		const declared = Object.keys(ALM05_PHASE_CHILD_ROSTER)
-		expect(declared).toContain("MODEL_VERIFY_AUDIT")
-		expect(declared).toContain("ORACLE_GENERATION")
 		for (const phaseId of ALM05_COMPOSED_PHASE_ROSTER) {
+			expect(declared).toContain(phaseId)
 			const specs = ALM05_PHASE_CHILD_ROSTER[phaseId]
-			if (specs === undefined) continue
-			for (const spec of specs) {
+			expect(specs).toBeDefined()
+			for (const spec of specs ?? []) {
+				if (
+					phaseId === "MUTANT_ROSTER" ||
+					phaseId === "ADVERSE_CONTROLS" ||
+					phaseId === "CORRESPONDENCE_WITNESS"
+				) {
+					expect(spec.args).toContain("{INVOCATION_ROOT}")
+					expect(spec.writesArtifacts).toEqual([...ALM05_PHASE_ARTIFACT_FILES[phaseId]])
+					continue
+				}
 				expect(spec.command).toBe("dafny")
 				expect(ALM05_PHASE_ARTIFACT_FILES[phaseId]).toContain(spec.stdoutArtifact)
 			}
@@ -96,17 +104,42 @@ describe("ALM-05 C9 W5/R4 — five-phase orchestration (SYNTHETIC fixture childr
 	it("a phase whose child roster is UNDEFINED fails closed (never skipped, never PASS)", () => {
 		const dir = mkdtempSync(join(tmpdir(), "alm05-c9-driver-"))
 		try {
+			const roster = { ...fixtureRoster() }
+			delete roster.CORRESPONDENCE_WITNESS
+			const result = executeAlm05Phases({
+				repoRoot: process.cwd(),
+				invocationRootAbs: dir,
+				env: {},
+				childRoster: roster,
+				runChild: fixtureChild,
+			})
+			expect(result.failures).toContain("ALM05_PHASE_CHILD_UNDEFINED:CORRESPONDENCE_WITNESS")
+			const phase = result.phases.find((p) => p.phaseId === "CORRESPONDENCE_WITNESS")
+			expect(phase?.status).toBe("NOT_EXECUTED")
+		} finally {
+			rmSync(dir, { recursive: true, force: true })
+		}
+	})
+
+	it("a declared child whose artifacts the synthetic child did NOT write fails closed on MISSING", () => {
+		const dir = mkdtempSync(join(tmpdir(), "alm05-c9-driver-"))
+		try {
 			const result = executeAlm05Phases({
 				repoRoot: process.cwd(),
 				invocationRootAbs: dir,
 				env: {},
 				runChild: fixtureChild,
 			})
-			expect(result.failures).toContain("ALM05_PHASE_CHILD_UNDEFINED:MUTANT_ROSTER")
-			expect(result.failures).toContain("ALM05_PHASE_CHILD_UNDEFINED:ADVERSE_CONTROLS")
-			expect(result.failures).toContain("ALM05_PHASE_CHILD_UNDEFINED:CORRESPONDENCE_WITNESS")
-			const mutantPhase = result.phases.find((p) => p.phaseId === "MUTANT_ROSTER")
-			expect(mutantPhase?.status).toBe("NOT_EXECUTED")
+			// the real roster executes each phase's child, but the SYNTHETIC child
+			// writes no child-authored artifacts ⇒ those phases must NOT pass
+			for (const phaseId of ["MUTANT_ROSTER", "ADVERSE_CONTROLS", "CORRESPONDENCE_WITNESS"] as const) {
+				expect(
+					result.failures.some((f) =>
+						f.startsWith(`ALM05_PHASE_CHILD_ARTIFACT_MISSING:${phaseId}:`),
+					),
+				).toBe(true)
+				expect(result.phases.find((p) => p.phaseId === phaseId)?.status).not.toBe("PASS")
+			}
 		} finally {
 			rmSync(dir, { recursive: true, force: true })
 		}
