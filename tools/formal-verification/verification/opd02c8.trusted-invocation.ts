@@ -150,7 +150,7 @@ const EMPTY_FAMILIES: readonly C8FamilyCount[] = []
 
 /** Every required family must be present EXACTLY ONCE with the roster's own
  * required cardinality. A zero/missing/duplicated/short family is a failure. */
-function assertCompleteRoster(families: readonly C8FamilyCount[], failures: string[]): void {
+export function assertCompleteRoster(families: readonly C8FamilyCount[], failures: string[]): void {
 	for (const required of C8_MANDATORY_FAMILIES) {
 		const found = families.filter((f) => f.family === required)
 		if (found.length === 0) failures.push(`C8_FAMILY_ABSENT:${required}`)
