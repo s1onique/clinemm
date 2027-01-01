@@ -513,11 +513,41 @@ witness bytes ran on the repaired subject):
 | `src/components/chat/chat-view/__tests__/opd03-c3-e11.terminal-surface.test.tsx` | 4 | **E11** | **4 passed** — the real header label, report and action panel present the terminal blocked/partial surface truthfully |
 | `src/components/chat/chat-view/__tests__/opd03-c3-e25.activity-status.test.tsx` | 4 | **E25** | **4 passed** — the rendered activity status during recovery/finalization and the host-resume actionability |
 
-Rows still with NO witness on the C4 subject and therefore **NOT_EXECUTED**:
-**E19** (the retained-receipt Path C consumption with ordered finalization — it
-needs the real receipt/`command_status` consumption path, not the
-coordinator-only harness). Predecessor C3 evidence for E19 is preserved in the
-sealed C3 report but grants NO C4 row credit.
+### 10.5 E19 — a GENUINE RETAINED OWNER RECEIPT, ordered finalization and the real Path C release
+
+NEW WITNESS (written this session):
+`apps/vscode/src/sdk/__tests__/opd03-c4-e19.retained-receipt-path-c.test.ts`
+→ **1 test PASSED**.
+
+Unlike E07/E23 (which modelled the held-result host fact as a counter), E19's
+witness drives the REAL `BackgroundNotifyCoordinator`: the obligation and the
+terminal lifecycle fact are ingested through the PRODUCTION APIs
+(`recordNonNotifyTerminalObservation` + `recordTerminalReceiptFromLifecycle`),
+so the owner-scoped accounting the coordinator reads
+(`unconsumedTerminalCountForOwner` / `unconsumedOwnedTerminalJobIdsForOwner`) is
+real production state — an enqueue-only result creates none of it. The host
+boundary supplies NO matching applied terminal (`readOwnedOperationalAppliedStop`
+→ `undefined`), which is E19's premise.
+
+Observed sequence (real raw census, `E19_CENSUS`):
+
+| Step | Observation |
+| --- | --- |
+| 0 | `observation.kind = "recorded"`, `receipt.kind = "recorded"`, owned retained count `1`, owned job id present |
+| 1 | incident: report + applied-less `done(aborted)` on the accepted occurrence |
+| 2 | phase writes = `["finalizing"]` — **NONTERMINAL**, no terminal outcome, no `resumable`; authorized continuation dispatched **exactly once**; retained count still **1** (result neither consumed, abandoned nor rerun) |
+| 3 | foreign owner's `consumeTerminalReceipt` → **`owner_mismatch`**, retained count still `1` (owner fencing) |
+| 4 | owner-bound `consumeTerminalReceipt` → **`resolved`**, retained count → **0**, job-id list empty (the LAWFUL release) |
+| 5 | next terminal observation → `terminal_non_success` / `disposition: internal_execution_error` / `cause: no_matching_applied_terminal` bound to the accepted occurrence; no `resumable`, no `completed`, dispatch count still `1` |
+| 6 | foreign-owner harness (retained receipt belongs to another owner) → no `finalizing`, **0** dispatches, foreign retained count still `1`, no `resumable` |
+
+That is the required ordering: nonterminal finalization BEFORE the owner-bound
+Path C consumption, the terminal only AFTER the lawful release, no false pause,
+no Resume, no false success, and the residual preserved. Predecessor C3
+evidence for E19 is preserved in the sealed C3 report but grants NO C4 row
+credit; this row is executed on the C4 subject.
+
+**All 26 mandatory E rows now have an executed observation on the C4 subject.**
 
 ### 10.3 Honest observation recorded by the E07 release half
 
