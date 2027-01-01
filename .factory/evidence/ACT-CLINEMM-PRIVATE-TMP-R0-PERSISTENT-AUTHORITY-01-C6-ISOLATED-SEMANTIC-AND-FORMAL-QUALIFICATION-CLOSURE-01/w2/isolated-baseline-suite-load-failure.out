@@ -1,0 +1,22 @@
+(node:19075) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `bun --trace-warnings ...` to show where the warning was created)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.10 /private/tmp/c6-iso-JZDLaNLP/wt/apps/vscode
+
+ ❯ src/sdk/__tests__/act-clinemm-private-tmp-r0-persistent-authority01-c1.durable-revocation.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/sdk/__tests__/act-clinemm-private-tmp-r0-persistent-authority01-c1.durable-revocation.test.ts [ src/sdk/__tests__/act-clinemm-private-tmp-r0-persistent-authority01-c1.durable-revocation.test.ts ]
+Error: Cannot find package '@cline/shared' imported from /private/tmp/c6-iso-JZDLaNLP/wt/sdk/packages/core/src/types/common.ts
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  16:52:53
+   Duration  137ms (transform 54ms, setup 0ms, import 0ms, tests 0ms, environment 0ms)
+
