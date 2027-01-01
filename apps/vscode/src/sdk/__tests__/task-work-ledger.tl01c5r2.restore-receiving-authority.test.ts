@@ -489,6 +489,42 @@ describe("TL01-C5-R2 W1 — mandatory adverse controls on the receiving authorit
 		})
 	}, 240_000)
 
+	it("absent effective executor: a session that NEVER registered an executor claims no route, even with a valid local contract", async () => {
+		const sessionId = "tl01c5r2-adverse-absent-executor"
+		// First occurrence: NOT required, NO executor, NO workspace root. Nothing
+		// is registered anywhere, so the session inherits no executor at all.
+		resetEnv(NOT_REQUIRED, false)
+		const first = await attachTaskWorkLedgerForStartedSession({
+			sessionId,
+			objective: "TL01-C5-R2 adverse control — absent effective executor.",
+			mode: "act",
+			completionCondition: null,
+			sessionsDir,
+			workspaceRoots: [],
+		})
+		attached.add(sessionId)
+		disposeTaskWorkLedgerBinding(sessionId)
+		resetEnv(NOT_REQUIRED, false)
+		const restored = await attachTaskWorkLedgerForStartedSession({
+			sessionId,
+			objective: "TL01-C5-R2 adverse control — absent effective executor.",
+			mode: "act",
+			completionCondition: null,
+			sessionsDir,
+			workspaceRoots: [],
+			localQualificationContract: localContract(),
+		})
+		const atRestore = observe(sessionId, false, false)
+		emit({
+			case: "adverse-absent-executor",
+			firstAdmitted: first !== null,
+			restoredAttached: restored !== null,
+			effExec: atRestore.effectiveExecutor,
+			effWs: atRestore.effectiveWorkspace,
+			route: atRestore.route,
+		})
+	}, 240_000)
+
 	it("cold restore with no prior occurrence has no inherited authority", async () => {
 		const sessionId = "tl01c5r2-adverse-cold-restore"
 		resetEnv(REQUIRED, false)
