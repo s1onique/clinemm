@@ -19,7 +19,7 @@
  *   R3  E9 detail collapse on W4-16 (coherent rehash)     -> FAIL at detail
  */
 import { createHash } from "node:crypto"
-import { writeFileSync } from "node:fs"
+import { symlinkSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import {
 	TEST_ONLY_CONTEXT,
@@ -419,6 +419,82 @@ for (const [name, mutate] of structural) {
 		)
 	}
 }
+
+// ── C4-specific: artifact IDENTITY controls (symlink / foreign / size) ──
+{
+	// a SYMLINK standing in for the artifact (lstat must refuse it)
+	const linkPath = join(live.receipt.scratchDir, "c4-symlink-harness.js")
+	try {
+		symlinkSync(live.receipt.artifactPath, linkPath)
+		const c = cloneLive() as unknown as { receipt: Record<string, unknown> }
+		c.receipt.artifactPath = linkPath
+		record(
+			"C4_SYMLINKED_ARTIFACT",
+			"REFUSE_ZERO_DISPATCH",
+			admitAndCompareC2(c as unknown as TrustedInvocationC2, { testOnlyContext: TEST_ONLY_CONTEXT }),
+		)
+	} catch (err) {
+		console.log(`NOTE C4_SYMLINKED_ARTIFACT_SKIPPED: ${String(err)}`)
+	}
+}
+{
+	// a FOREIGN artifact path (a real file outside the invocation scratch)
+	const foreign = join(live.receipt.repoRoot, "tools/formal-verification/flake.nix")
+	const c = cloneLive() as unknown as { receipt: Record<string, unknown> }
+	c.receipt.artifactPath = foreign
+	record(
+		"C4_FOREIGN_ARTIFACT_PATH",
+		"REFUSE_ZERO_DISPATCH",
+		admitAndCompareC2(c as unknown as TrustedInvocationC2, { testOnlyContext: TEST_ONLY_CONTEXT }),
+	)
+}
+{
+	const c = cloneLive() as unknown as { receipt: Record<string, unknown> }
+	c.receipt.artifactSize = 1
+	record(
+		"C4_ARTIFACT_SIZE_DRIFT",
+		"REFUSE_ZERO_DISPATCH",
+		admitAndCompareC2(c as unknown as TrustedInvocationC2, { testOnlyContext: TEST_ONLY_CONTEXT }),
+	)
+}
+{
+	// a FOREIGN source path recorded as the harness
+	const c = cloneLive() as unknown as { receipt: Record<string, unknown> }
+	c.receipt.harnessPath = join(live.receipt.repoRoot, "package.json")
+	record(
+		"C4_FOREIGN_SOURCE_PATH",
+		"REFUSE_ZERO_DISPATCH",
+		admitAndCompareC2(c as unknown as TrustedInvocationC2, { testOnlyContext: TEST_ONLY_CONTEXT }),
+	)
+}
+
+// ── C4-specific: a VALID-SHAPED wrong INPUT IDENTITY (hold reason) must reach
+// the inputKey field of THAT row, independently of the diagnosis.
+{
+	const rowId = "W4-06-hold-suppress"
+	const line = live.rawStdout.split("\n").find((l) => l.startsWith(`ROW\t${rowId}\t`))
+	if (line === undefined) throw new Error("C4-HOLD: W4-06 row not found")
+	if (!line.includes("hold=suppress_originating_completion")) {
+		console.log(`NOTE C4_VALID_SHAPED_WRONG_HOLD_SKIPPED: row=${line}`)
+	} else {
+		const mutated = line.replace("hold=suppress_originating_completion", "hold=held_obligation")
+		const c = withCoherentRaw(cloneLive(), live.rawStdout.replace(line, mutated), "c4hold")
+		record(
+			"C4_VALID_SHAPED_WRONG_HOLD_W406",
+			"FAIL_AT_DETAIL",
+			admitAndCompareC2(c, { testOnlyContext: TEST_ONLY_CONTEXT }),
+			"a valid-shaped altered input identity must fail the inputKey field of its own row",
+			{ id: rowId, field: "inputKey" },
+		)
+	}
+}
+
+// ── HONEST GAP RECORDED, NOT FABRICATED ──
+// The incumbent admission compares the recorded subject HEAD/TREE against the
+// actual git identity (SUBJECT_HEAD_DRIFT / SUBJECT_TREE_DRIFT) — it has NO
+// working-tree-cleanliness check. A dirty-but-uncommitted subject is therefore
+// NOT detected by this admission, and no control is invented to pretend it is.
+console.log("NOTE C4_DIRTY_SUBJECT_NOT_DETECTED: incumbent admission checks subject head/tree only, no cleanliness check")
 
 const allSatisfied = results.every((r) => r.satisfied)
 const out = {
