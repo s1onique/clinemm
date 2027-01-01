@@ -59,17 +59,30 @@ describe("ALM-05 C9 W5/R4 — five-phase orchestration (SYNTHETIC fixture childr
 			expect(declared).toContain(phaseId)
 			const specs = ALM05_PHASE_CHILD_ROSTER[phaseId]
 			expect(specs).toBeDefined()
+			// C11/W1a: a runner phase may declare MORE THAN ONE child (the
+			// CORRESPONDENCE_WITNESS phase now carries the observation producer
+			// BEFORE the witness). The real constraint is that every artifact the
+			// phase population declares is actually produced by SOME declared child
+			// of that phase — not that one child writes the whole population.
+			const producedByRunner = new Set(
+				(specs ?? []).flatMap((spec) => [...(spec.writesArtifacts ?? [])]),
+			)
 			for (const spec of specs ?? []) {
 				const isRunner = runnerPhases.has(phaseId) || spec.writesArtifacts !== undefined
 				if (isRunner) {
 					if (runnerPhases.has(phaseId)) {
 						expect(spec.args).toContain("{INVOCATION_ROOT}")
-						expect(spec.writesArtifacts).toEqual([...ALM05_PHASE_ARTIFACT_FILES[phaseId]])
+						expect((spec.writesArtifacts ?? []).length).toBeGreaterThan(0)
 					}
 					continue
 				}
 				expect(spec.command).toBe("dafny")
 				expect(ALM05_PHASE_ARTIFACT_FILES[phaseId]).toContain(spec.stdoutArtifact)
+			}
+			if (runnerPhases.has(phaseId)) {
+				for (const declaredArtifact of ALM05_PHASE_ARTIFACT_FILES[phaseId]) {
+					expect(producedByRunner.has(declaredArtifact)).toBe(true)
+				}
 			}
 		}
 		// the six pinned dafny children of MODEL_VERIFY_AUDIT are still declared

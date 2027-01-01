@@ -649,6 +649,15 @@ export function runAlm05ComposedCampaign(
 		? validateAlm05ReceiptContent({
 				receipt: collected.receipt,
 				readArtifact: readInvocationArtifact,
+				// C11/W1b (C10-P0-02): the immutable MODEL SOURCE must be supplied, or
+				// the content validator refuses every receipt with
+				// ALM05_CONTENT_MODEL_SOURCE_ABSENT and derives zero mutant kills — the
+				// exact C10 driver/content contract mismatch. It is read from the
+				// QUALIFYING GIT COMMIT's own blob through the incumbent git reader
+				// (never the worktree, never a manifest/constant, never a fake hash).
+				// The blob was objects-read above and stays the same immutable subject
+				// the closure digests were computed from.
+				readModelSource: () => (modelBlob.exit === 0 ? modelBlob.stdout : null),
 			})
 		: null
 	if (contentVerdict !== null && !contentVerdict.accepted) {
