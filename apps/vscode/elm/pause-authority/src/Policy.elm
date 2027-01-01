@@ -309,26 +309,38 @@ decideCausedLifecycle cause lifecycleFacts =
             else
                 terminalBlocked "completion_hold_dead_end"
 
+        -- CONSERVED incumbent stagnation/observation policy (OPD-02 W3):
+        -- these controlled stops are OPERATOR-VISIBLE with their exact
+        -- stagnation cause, and the operator's own decision to continue is a
+        -- legitimate independent action. Terminalising them would destroy a
+        -- lawful operator action and break the conserved policy (I05, E16).
         StagnationRecoveryExhausted ->
-            exhausted lifecycleFacts "execution_stagnation_recovery_exhausted"
+            actionablePause StagnationRecoveryExhausted
 
         StagnationReconnaissanceExhausted ->
-            exhausted lifecycleFacts "execution_stagnation_reconnaissance_continuation_exhausted"
+            actionablePause StagnationReconnaissanceExhausted
 
         StagnationRecoveryUndelivered ->
-            exhausted lifecycleFacts "execution_stagnation_recovery_undelivered"
+            actionablePause StagnationRecoveryUndelivered
 
+        -- The OPD-03 bounded-recovery budget is NOT an actionable authority:
+        -- it ends honestly as terminal (I05/I12).
         BoundedRecoveryExhausted ->
             exhausted lifecycleFacts "bounded_recovery_exhausted"
 
         ObservationCapacityExhausted ->
-            exhausted lifecycleFacts "observation_capacity_exhausted"
+            actionablePause ObservationCapacityExhausted
 
+        -- The TWL admission causes are INDEPENDENTLY ACTIONABLE operator
+        -- authorities: the operator can allocate/admit the work that the
+        -- prerequisite names (the incumbent OPD-02 conservation matrix shows
+        -- the specific operator action and its plain-language prerequisite).
+        -- Terminalising them would destroy a lawful operator action (I05, E26).
         TwlControlPlaneBoundExhausted ->
-            exhausted lifecycleFacts "twl_control_plane_bound_exhausted"
+            actionablePause TwlControlPlaneBoundExhausted
 
         TwlWorkPlaneAdmissionDenied ->
-            exhausted lifecycleFacts "twl_work_plane_admission_denied"
+            actionablePause TwlWorkPlaneAdmissionDenied
 
 
 {-| An independently actionable operator authority: what the operator can do is

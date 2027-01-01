@@ -3110,19 +3110,19 @@ var $author$project$Policy$decideCausedLifecycle = F2(
 			case 'CompletionHoldDeadEnd':
 				return lifecycleFacts.heldOwnerResultConsumable ? {effect: $author$project$Domain$EffectHoldFinalization, lifecycle: $author$project$Domain$LifecycleFinalizing} : $author$project$Policy$terminalBlocked('completion_hold_dead_end');
 			case 'StagnationRecoveryExhausted':
-				return A2($author$project$Policy$exhausted, lifecycleFacts, 'execution_stagnation_recovery_exhausted');
+				return $author$project$Policy$actionablePause($author$project$Domain$StagnationRecoveryExhausted);
 			case 'StagnationReconnaissanceExhausted':
-				return A2($author$project$Policy$exhausted, lifecycleFacts, 'execution_stagnation_reconnaissance_continuation_exhausted');
+				return $author$project$Policy$actionablePause($author$project$Domain$StagnationReconnaissanceExhausted);
 			case 'StagnationRecoveryUndelivered':
-				return A2($author$project$Policy$exhausted, lifecycleFacts, 'execution_stagnation_recovery_undelivered');
+				return $author$project$Policy$actionablePause($author$project$Domain$StagnationRecoveryUndelivered);
 			case 'BoundedRecoveryExhausted':
 				return A2($author$project$Policy$exhausted, lifecycleFacts, 'bounded_recovery_exhausted');
 			case 'ObservationCapacityExhausted':
-				return A2($author$project$Policy$exhausted, lifecycleFacts, 'observation_capacity_exhausted');
+				return $author$project$Policy$actionablePause($author$project$Domain$ObservationCapacityExhausted);
 			case 'TwlControlPlaneBoundExhausted':
-				return A2($author$project$Policy$exhausted, lifecycleFacts, 'twl_control_plane_bound_exhausted');
+				return $author$project$Policy$actionablePause($author$project$Domain$TwlControlPlaneBoundExhausted);
 			default:
-				return A2($author$project$Policy$exhausted, lifecycleFacts, 'twl_work_plane_admission_denied');
+				return $author$project$Policy$actionablePause($author$project$Domain$TwlWorkPlaneAdmissionDenied);
 		}
 	});
 var $author$project$Policy$faultCode = function (fault) {
