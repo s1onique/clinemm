@@ -1,0 +1,6 @@
+# GREEN targeted strict no-emit typecheck (post-repair)
+# date: 2027-01-01T23:53:38Z
+# entry_head: ad5182266122bfdba57e43963505bf1fd0a2f424
+# argv: /opt/homebrew/bin/node node_modules/typescript/bin/tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --allowImportingTsExtensions --types node,bun tools/formal-verification/verification/ctx01c1.mutation-campaign.ts
+# source_sha256: 2cadabf1887504b9abfb935a0aa01010af4643285e3253f7a5a5bd6e130d9482  tools/formal-verification/verification/ctx01c1.mutation-campaign.ts
+EXIT=0

@@ -1,0 +1,7 @@
+# RED targeted strict no-emit typecheck
+# date: 2027-01-01T23:53:33Z
+# entry_head: ad5182266122bfdba57e43963505bf1fd0a2f424
+# entry_tree: a2920d861352ba628f2c7fbbf8e7c5fe630e3656
+# argv: /opt/homebrew/bin/node node_modules/typescript/bin/tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --allowImportingTsExtensions --types node,bun tools/formal-verification/verification/ctx01c1.mutation-campaign.ts
+tools/formal-verification/verification/ctx01c1.mutation-campaign.ts(542,17): error TS2304: Cannot find name 'existsSync'.
+EXIT=2
